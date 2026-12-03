@@ -117,11 +117,8 @@ namespace TrussFemSolver.Tests
         [TestMethod]
         public void TestStage1NormalForcesCantileverAndSingularity()
         {
-            // TODO [Stufe 1 - Aufgabe 1.4]:
-            // Kommentieren Sie nach Implementierung von TrussElement.ComputeNormalForce() (Aufgabe 1.1)
-            // und CholeskySolver.CreateCantileverStage1Model() (Aufgabe 1.2) den folgenden Testblock ein
-            // und verifizieren Sie alle Ergebnisse mit 'dotnet test':
-            /*
+            // Aufgabe 1.4: vorbereiteter Assertionsblock einkommentiert
+
             // 1. Stabnormalkräfte am 3-Knoten-Dreieck & 1D-Zugstab prüfen
             var triModel = CholeskySolver.CreateStage1Model(loadFy: -10_000.0);
             var triSol = CholeskySolver.Solve(triModel);
@@ -167,7 +164,6 @@ namespace TrussFemSolver.Tests
             unstable.FixDof(u1.DofY);
             unstable.SetExternalForce(u2.DofY, -10_000.0);
             Assert.ThrowsException<InvalidOperationException>(() => CholeskySolver.Solve(unstable));
-            */
         }
     }
 }

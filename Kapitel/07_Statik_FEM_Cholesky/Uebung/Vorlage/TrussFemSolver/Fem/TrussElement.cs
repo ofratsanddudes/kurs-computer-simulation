@@ -98,11 +98,19 @@ namespace TrussFemSolver.Fem
         /// </summary>
         public double ComputeNormalForce(Vector<double> globalDisplacements)
         {
-            // TODO [Stufe 1 - Aufgabe 1.1]:
-            // Berechnen Sie hier die Längenänderung Delta L = n^T * (u2 - u1) = c * (ux2 - ux1) + s * (uy2 - uy1),
-            // die axiale Dehnung strain = deltaL / Length und die Stabnormalkraft N = YoungsModulus * Area * strain!
-            // Hinweis: Verlängerung (deltaL > 0) ergibt Zugkraft N > 0, Verkürzung (deltaL < 0) Druckkraft N < 0.
-            return 0.0;
+            var (c, s) = Direction;
+
+            double ux1 = globalDisplacements[Node1.DofX];
+            double uy1 = globalDisplacements[Node1.DofY];
+            double ux2 = globalDisplacements[Node2.DofX];
+            double uy2 = globalDisplacements[Node2.DofY];
+
+            // Längenänderung = Projektion der Relativverschiebung auf die Stabachse: dL = n^T (u2 - u1)
+            double deltaL = c * (ux2 - ux1) + s * (uy2 - uy1);
+            double strain = deltaL / Length;
+
+            // dL > 0 (Verlängerung) -> Zug N > 0, dL < 0 (Verkürzung) -> Druck N < 0
+            return YoungsModulus * Area * strain;
         }
 
         /// <summary>
@@ -119,8 +127,7 @@ namespace TrussFemSolver.Fem
         public double ComputeEulerBucklingLoad(double outerDiameterM, double wallThicknessM)
         {
             // TODO [Stufe 2 - Track A (Arbeitspaket A.4)]:
-            // Berechnen Sie das Flächenträgheitsmoment I = (pi / 64) * (D^4 - (D - 2*t)^4)
-            // sowie die kritische Knicklast N_knick = pi^2 * YoungsModulus * I / (Length * Length) in [N].
+            // Umgesetzt im eigenen Projekt TrussFemSolver.TrackA (Fem/TrussElement.cs).
             return 0.0;
         }
     }

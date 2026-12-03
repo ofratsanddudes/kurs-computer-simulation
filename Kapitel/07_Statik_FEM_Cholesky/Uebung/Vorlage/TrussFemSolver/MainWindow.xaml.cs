@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using Microsoft.Win32;
 using TrussFemSolver.Fem;
+using TrussFemSolver.Geometry;
 
 namespace TrussFemSolver
 {
@@ -58,16 +59,9 @@ namespace TrussFemSolver
                         // Stufe 1 (1.2): 5-Knoten-Auslegerkran
                         _currentModel = CholeskySolver.CreateCantileverStage1Model(loadFy: loadN);
                     }
-                    else if (selectedIndex == 2)
-                    {
-                        // TODO [Stufe 2 Track A - Industrie]: Portalkran mit Wanderlast
-                        // Implementieren Sie hier die Fachwerktopologie des Krans (Nennlast 50 kN, Überlast >= 100 kN -> Euler-Knicken)
-                        _currentModel = CholeskySolver.CreateStage1Model(loadFy: loadN);
-                    }
                     else
                     {
-                        // TODO [Stufe 2 Track B - Simulation Game]: Bridge Constructor Fachwerk
-                        // Implementieren Sie hier eine Brückengeometrie mit LKW-Wanderlast & Stabbruch (|N| > N_zul)
+                        // Stufe 2: Track A ist im Projekt TrussFemSolver.TrackA (siehe ModelSelector_SelectionChanged)
                         _currentModel = CholeskySolver.CreateStage1Model(loadFy: loadN);
                     }
                 }
@@ -138,11 +132,22 @@ namespace TrussFemSolver
             double height = TrussCanvas.ActualHeight;
             if (width < 10 || height < 10) return;
 
-            // Bounding Box der Geometrie ermitteln
-            double minX = _currentModel.Nodes.Min(n => n.X);
-            double maxX = _currentModel.Nodes.Max(n => n.X);
-            double minY = _currentModel.Nodes.Min(n => n.Y);
-            double maxY = _currentModel.Nodes.Max(n => n.Y);
+            double deformScale = DeformScaleSlider.Value;
+            var u = _currentSolution.Displacements;
+
+            // Bounding Box über unverformte UND überhöht verformte Knoten, damit das verformte System
+            // auch bei großer Last oder großem Überhöhungsfaktor im Bild bleibt (Auto-Zoom)
+            var points = _currentModel.Nodes
+                .SelectMany(n => new[]
+                {
+                    (X: n.X, Y: n.Y),
+                    (X: n.X + u[n.DofX] * deformScale, Y: n.Y + u[n.DofY] * deformScale)
+                })
+                .ToList();
+            double minX = points.Min(p => p.X);
+            double maxX = points.Max(p => p.X);
+            double minY = points.Min(p => p.Y);
+            double maxY = points.Max(p => p.Y);
 
             double spanX = Math.Max(maxX - minX, 1.0);
             double spanY = Math.Max(maxY - minY, 1.0);
@@ -159,8 +164,6 @@ namespace TrussFemSolver
                 double sy = height - (padding + (py - minY) * scale + (height - 2 * padding - spanY * scale) / 2.0);
                 return new Point(sx, sy);
             }
-
-            double deformScale = DeformScaleSlider.Value;
 
             // 1. Unverformtes System (grau gestrichelt)
             foreach (var elem in _currentModel.Elements)
@@ -250,12 +253,38 @@ namespace TrussFemSolver
                 TrussCanvas.Children.Add(nodeLabel);
             }
 
-            // TODO [Stufe 1 - Aufgabe 1.1]:
-            // Zeichnen Sie hier über eine Schleife über _currentModel.Nodes:
-            //   1. Auflager-Symbole (Festlager: FixX && FixY; Loselager Y: FixY; Wand-Loselager X: FixX)
-            //   2. Rote Kraftpfeile für äußere Lasten (fx = ExternalForces[node.DofX] / 1000.0, fy = ExternalForces[node.DofY] / 1000.0)
-            //   3. Grüne Kraftpfeile für Auflagerreaktionen (_currentSolution.ReactionForces, ebenfalls in kN umrechnen mit / 1000.0
-            //      und Rausch-Schwelle > 1e-6 kN beachten, damit bei Resultierenden keine Null-Pfeile gezeichnet werden)!
+            // 4. Auflager, Lasten und Reaktionen (Aufgabe 1.1)
+            //    Schleife über die Knoten, nicht über die DOFs: so entsteht an einem Festlager
+            //    ein einziger Pfeil der Resultierenden (fx, fy) statt zweier Einzelpfeile.
+            const double ArrowThresholdKn = 1e-6;
+            foreach (var node in _currentModel.Nodes)
+            {
+                double ux = _currentSolution.Displacements[node.DofX] * deformScale;
+                double uy = _currentSolution.Displacements[node.DofY] * deformScale;
+                var p = ToScreen(node.X + ux, node.Y + uy);
+
+                bool fixX = _currentModel.FixedDofs.Contains(node.DofX);
+                bool fixY = _currentModel.FixedDofs.Contains(node.DofY);
+                VectorArrow.AddSupport(TrussCanvas, p, fixX, fixY);
+
+                // Äußere Last (rot), SI [N] -> [kN]
+                double fxExt = _currentModel.ExternalForces[node.DofX] / 1000.0;
+                double fyExt = _currentModel.ExternalForces[node.DofY] / 1000.0;
+                if (Math.Sqrt(fxExt * fxExt + fyExt * fyExt) > ArrowThresholdKn)
+                {
+                    VectorArrow.AddForceArrow(TrussCanvas, p, fxExt, fyExt, Brushes.Red, pointsToAnchor: true, gapPx: 8);
+                }
+
+                // Auflagerreaktion (grün), Resultierende aus beiden Richtungen
+                double rx = _currentSolution.ReactionForces.GetValueOrDefault(node.DofX, 0.0) / 1000.0;
+                double ry = _currentSolution.ReactionForces.GetValueOrDefault(node.DofY, 0.0) / 1000.0;
+                if (Math.Abs(rx) < ArrowThresholdKn) rx = 0.0;
+                if (Math.Abs(ry) < ArrowThresholdKn) ry = 0.0;
+                if (rx != 0.0 || ry != 0.0)
+                {
+                    VectorArrow.AddForceArrow(TrussCanvas, p, rx, ry, Brushes.ForestGreen, pointsToAnchor: true, gapPx: 26);
+                }
+            }
         }
 
         private void LoadSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -281,6 +310,18 @@ namespace TrussFemSolver
         private void ModelSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!IsLoaded || ModelSelector == null) return;
+
+            if (ModelSelector.SelectedIndex >= 2)
+            {
+                // Stufe 2 ist nicht in diesem Projekt: Track A = eigenes Projekt, Track B nicht gewählt
+                MessageBox.Show(
+                    "Track A (Portalkran) ist als eigenes Projekt TrussFemSolver.TrackA umgesetzt.\n" +
+                    "Bitte dort als Startprojekt festlegen. Track B wurde nicht gewählt.",
+                    "Stufe 2", MessageBoxButton.OK, MessageBoxImage.Information);
+                ModelSelector.SelectedIndex = 0; // löst diesen Handler erneut aus (Index 0 -> Dreieck)
+                return;
+            }
+
             _loadedJsonPath = null;
             RunSimulation();
         }

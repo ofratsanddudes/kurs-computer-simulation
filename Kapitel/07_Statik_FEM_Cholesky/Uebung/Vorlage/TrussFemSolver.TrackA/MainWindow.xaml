@@ -1,0 +1,166 @@
+<Window x:Class="TrussFemSolver.TrackA.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Termin 07 – Track A: Portalkran-FEM unter Wanderlast"
+        Height="980" Width="1320"
+        MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="#1E1E1E">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*" MinHeight="220"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="270" MinHeight="140"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ================= Header ================= -->
+        <Border Grid.Row="0" Background="#2D2D30" CornerRadius="4" Padding="12" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Portalkran-FEM unter Wanderlast" FontSize="16" FontWeight="Bold" Foreground="#FFFFFF"/>
+                    <TextBlock Text="Systemsimulation / Digitaler Zwilling - Fachhochschule Oberösterreich (Campus Wels)"
+                               FontSize="12" Foreground="#AAAAAA" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Modell:" Foreground="#D4D4D4" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox x:Name="CmbModelSelection" Width="250" SelectionChanged="CmbModelSelection_SelectionChanged">
+                        <ComboBoxItem Content="Portalkran 24 m (18 Knoten)" IsSelected="True"/>
+                        <ComboBoxItem Content="T03: Pratt-Träger (8 Knoten)"/>
+                        <ComboBoxItem Content="T03: Auslegerkran (10 Knoten)"/>
+                    </ComboBox>
+                    <TextBlock Text="Laufbahn:" Foreground="#D4D4D4" VerticalAlignment="Center" Margin="16,0,8,0"/>
+                    <ComboBox x:Name="CmbTrack" Width="110" SelectionChanged="CmbTrack_SelectionChanged">
+                        <ComboBoxItem Content="Obergurt" IsSelected="True"/>
+                        <ComboBoxItem Content="Untergurt"/>
+                    </ComboBox>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ================= Hauptbereich: Canvas + Seitenleiste ================= -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="280"/>
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="CraneBorder" Grid.Column="0" Background="#141414" CornerRadius="4"
+                    BorderBrush="#3F3F46" BorderThickness="1" ClipToBounds="True">
+                <Canvas x:Name="TrussCanvas"
+                        Background="Transparent"
+                        SizeChanged="TrussCanvas_SizeChanged"
+                        MouseDown="TrussCanvas_MouseDown"
+                        MouseMove="TrussCanvas_MouseMove"
+                        MouseUp="TrussCanvas_MouseUp"
+                        MouseWheel="TrussCanvas_MouseWheel"/>
+            </Border>
+
+            <Border Grid.Column="1" Background="#2D2D30" CornerRadius="4" Padding="0,6,2,6" Margin="10,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <!-- Abstand innen statt am Rahmen: die Scrollleiste sitzt am Rand, rechts 18 px Luft zu Reglern und Buttons -->
+                    <StackPanel Margin="12,6,18,6">
+
+                        <!-- Laufkatze -->
+                        <TextBlock Text="Laufkatze" FontSize="14" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock x:Name="TxtLoad" Text="F = 50 kN" Foreground="#D4D4D4" FontSize="12" Margin="0,8,0,0"/>
+                        <Slider x:Name="LoadSlider" Minimum="0" Maximum="150" Value="50"
+                                TickFrequency="5" IsSnapToTickEnabled="True"
+                                ValueChanged="LoadSlider_ValueChanged" Margin="0,2,0,6"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Button Content="Nennlast 50 kN" Padding="8,4" Click="NominalLoad_Click"/>
+                            <Button Content="Überlast 100 kN" Padding="8,4" Margin="6,0,0,0" Click="Overload_Click"/>
+                        </StackPanel>
+
+                        <TextBlock x:Name="TxtPosition" Text="x = 12.00 m" Foreground="#D4D4D4" FontSize="12"/>
+                        <Slider x:Name="PositionSlider" Minimum="0" Maximum="24" Value="12"
+                                ValueChanged="PositionSlider_ValueChanged" Margin="0,2,0,6"/>
+                        <Button x:Name="TravelButton" Content="▶ Lastfahrt starten" Padding="8,4" FontWeight="SemiBold" Click="Travel_Click"/>
+                        <Button Content="Hüllwerte zurücksetzen" Padding="8,4" Margin="0,6,0,0" Click="ResetEnvelope_Click"/>
+
+                        <Separator Margin="0,14,0,14" Background="#3F3F46"/>
+
+                        <!-- Darstellung -->
+                        <TextBlock Text="Darstellung" FontSize="14" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock x:Name="TxtScale" Text="Überhöhung 100x" Foreground="#D4D4D4" FontSize="12" Margin="0,8,0,0"/>
+                        <Slider x:Name="DeformScaleSlider" Minimum="1" Maximum="300" Value="100"
+                                ValueChanged="DeformScaleSlider_ValueChanged" Margin="0,2,0,6"/>
+                        <CheckBox x:Name="ShowLabelsCheck" Content="Stabkräfte beschriften [kN]" IsChecked="True" Foreground="#D4D4D4"
+                                  Checked="ShowLabels_Changed" Unchecked="ShowLabels_Changed"/>
+                        <TextBlock Text="Blau: Zug   Rot: Druck   Gelb/Orange blinkend: |N| ≥ N_knick   Grün: Lagerreaktion"
+                                   Foreground="#AAAAAA" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"/>
+
+                        <Separator Margin="0,14,0,14" Background="#3F3F46"/>
+
+                        <!-- Ansicht (wie in T03) -->
+                        <TextBlock Text="Ansicht" FontSize="14" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="Mausrad: Zoom am Mauszeiger&#x0A;Rechte/Mittlere Maustaste ziehen: Verschieben"
+                                   Foreground="#AAAAAA" FontSize="11" Margin="0,6,0,8" TextWrapping="Wrap"/>
+                        <Button Content="Ansicht zurücksetzen" Padding="8,4" Click="BtnResetView_Click"/>
+
+                        <Separator Margin="0,14,0,14" Background="#3F3F46"/>
+
+                        <!-- Diagramme -->
+                        <TextBlock Text="Diagramme" FontSize="14" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="Die Kurve wächst mit jeder Laststellung (Lastfahrt oder Slider). Neue Laststufe = neue Kurve."
+                                   Foreground="#AAAAAA" FontSize="11" Margin="0,6,0,8" TextWrapping="Wrap"/>
+                        <Button Content="Kurve festhalten" Padding="8,4" Click="BtnFreezeCurve_Click"/>
+                        <Button Content="Festgehaltene löschen" Padding="8,4" Margin="0,6,0,0" Click="BtnClearFrozen_Click"/>
+                        <Button Content="Diagramme als PNG speichern" Padding="8,4" Margin="0,6,0,0" Click="BtnSaveCharts_Click"/>
+                        <Button Content="Kranbild als PNG speichern" Padding="8,4" Margin="0,6,0,0" Click="BtnSaveCrane_Click"/>
+
+                        <Separator Margin="0,14,0,14" Background="#3F3F46"/>
+
+                        <!-- JSON (Format aus T03) -->
+                        <TextBlock Text="Datei (T03-JSON)" FontSize="14" FontWeight="Bold" Foreground="White"/>
+                        <Button Content="JSON Laden" Padding="8,4" Margin="0,8,0,6" Click="BtnLoadJson_Click"/>
+                        <Button Content="JSON Speichern" Padding="8,4" Click="BtnSaveJson_Click"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- ================= Diagramme (Höhe per Trennlinie verstellbar) ================= -->
+        <GridSplitter Grid.Row="2" Height="8" HorizontalAlignment="Stretch" ResizeDirection="Rows"
+                      Background="Transparent" Cursor="SizeNS"/>
+        <Border x:Name="ChartsBorder" Grid.Row="3" Background="#141414" CornerRadius="4"
+                BorderBrush="#3F3F46" BorderThickness="1" Padding="6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Canvas x:Name="ChartDeflection" Grid.Column="0" ClipToBounds="True" SizeChanged="Charts_SizeChanged"/>
+                <Canvas x:Name="ChartUtilization" Grid.Column="1" ClipToBounds="True" SizeChanged="Charts_SizeChanged"/>
+            </Grid>
+        </Border>
+
+        <!-- ================= Telemetrie ================= -->
+        <Border Grid.Row="4" Background="#2D2D30" CornerRadius="4" Padding="10,6" Margin="0,10,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="1.3*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="DispStatus" Grid.Column="0" Text="Max. Durchbiegung: -" Foreground="#9CDCFE" FontWeight="SemiBold"/>
+                <TextBlock x:Name="ForceStatus" Grid.Column="1" Text="Stabkräfte: -" Foreground="#D4D4D4"/>
+                <TextBlock x:Name="BucklingStatus" Grid.Column="2" Text="Knicknachweis: -" Foreground="#D4D4D4"/>
+                <TextBlock x:Name="ReactionStatus" Grid.Row="1" Grid.ColumnSpan="2" Text="Auflagerkräfte: -" Foreground="#D4D4D4" Margin="0,4,0,0"/>
+                <TextBlock x:Name="EquilibriumStatus" Grid.Row="1" Grid.Column="2" Text="Gleichgewicht: -" Foreground="#D4D4D4" Margin="0,4,0,0"/>
+                <TextBlock x:Name="EnvelopeStatus" Grid.Row="2" Grid.ColumnSpan="2" Text="Hüllwerte: -" Foreground="#888888" Margin="0,4,0,0"/>
+                <TextBlock x:Name="TxtInfo" Grid.Row="2" Grid.Column="2" Text="" Foreground="#CE9178" Margin="0,4,0,0"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -121,8 +121,9 @@ namespace TrussFemSolver.Fem
             model.AddElement(new TrussElement(3, n1, n2, E, A)); // Stab 3: 1 -> 2
 
             // Randbedingungen:
-            // TODO [Stufe 1 - Aufgabe 1.3 (Singularitäts-Test)]:
-            // Kommentieren Sie testweise FixDof(n1.DofX) aus und beobachten Sie, warum Cholesky() fehlschlägt!
+            // Aufgabe 1.3 (Singularitäts-Test): Ohne FixDof(n1.DofX) ist eine horizontale Starrkörperverschiebung
+            // möglich -> K_ff hat einen Eigenwert 0 (nur positiv semidefinit) -> Cholesky() wirft eine Exception.
+            // Getestet und wieder rückgängig gemacht, automatisiert in FemTests (Aufgabe 1.4).
             model.FixDof(n1.DofX); // 0 fest
             model.FixDof(n1.DofY); // 1 fest
             model.FixDof(n2.DofY); // 3 fest (Loselager y=0, x beweglich)
@@ -138,18 +139,44 @@ namespace TrussFemSolver.Fem
         /// Anzeige-Knoten K1 (Id=0, (0,0)) Festlager [DofX, DofY], K2 (Id=1, (0,2)) Horizontal-Führung [DofX],
         /// K3 (Id=2, (2,0)), K4 (Id=3, (2,2)), K5 (Id=4, (4,0)) mit Kraglast loadFy (Standard -10 kN).
         /// 7 Stäbe (Variante mit fallenden Zugdiagonalen K2->K3 und K4->K5), E = 210 GPa, A = 1e-4 m^2.
+        /// Abzählkriterium: 2N = 10 = M + r = 7 + 3 -> statisch bestimmt.
         /// </summary>
         public static GlobalStiffnessMatrix CreateCantileverStage1Model(double loadFy = -10_000.0)
         {
-            // TODO [Stufe 1 - Aufgabe 1.2]:
-            // Bauen Sie hier den 5-Knoten-Auslegerkran mit exakt 7 Stäben auf:
-            //   Knoten (1-basierte UI-Nummer = Id + 1):
-            //     K1(Id=0: 0,0) FixX+FixY, K2(Id=1: 0,2) FixX, K3(Id=2: 2,0), K4(Id=3: 2,2), K5(Id=4: 4,0) mit loadFy
-            //   Stäbe (E = 210e9, A = 1e-4):
-            //     Untergurt: K1->K3, K3->K5 | Obergurt: K2->K4
-            //     Pfosten: K1->K2, K3->K4   | Zugdiagonalen: K2->K3, K4->K5
-            throw new NotImplementedException(
-                "TODO [Stufe 1 - Aufgabe 1.2]: CreateCantileverStage1Model() in CholeskySolver.cs implementieren.");
+            var model = new GlobalStiffnessMatrix();
+
+            var k1 = new Node(0, 0.0, 0.0);
+            var k2 = new Node(1, 0.0, 2.0);
+            var k3 = new Node(2, 2.0, 0.0);
+            var k4 = new Node(3, 2.0, 2.0);
+            var k5 = new Node(4, 4.0, 0.0);
+
+            model.AddNode(k1);
+            model.AddNode(k2);
+            model.AddNode(k3);
+            model.AddNode(k4);
+            model.AddNode(k5);
+
+            double E = 210e9; // 210 GPa
+            double A = 1e-4;   // 1 cm^2
+
+            model.AddElement(new TrussElement(1, k1, k3, E, A)); // Untergurt K1 -> K3
+            model.AddElement(new TrussElement(2, k3, k5, E, A)); // Untergurt K3 -> K5
+            model.AddElement(new TrussElement(3, k2, k4, E, A)); // Obergurt  K2 -> K4
+            model.AddElement(new TrussElement(4, k1, k2, E, A)); // Pfosten   K1 -> K2
+            model.AddElement(new TrussElement(5, k3, k4, E, A)); // Pfosten   K3 -> K4
+            model.AddElement(new TrussElement(6, k2, k3, E, A)); // Diagonale K2 -> K3
+            model.AddElement(new TrussElement(7, k4, k5, E, A)); // Diagonale K4 -> K5
+
+            // Wandlager: K1 fest in X und Y, K2 nur horizontal gehalten
+            model.FixDof(k1.DofX);
+            model.FixDof(k1.DofY);
+            model.FixDof(k2.DofX);
+
+            // Kraglast an der Spitze K5
+            model.SetExternalForce(k5.DofY, loadFy);
+
+            return model;
         }
     }
 }
