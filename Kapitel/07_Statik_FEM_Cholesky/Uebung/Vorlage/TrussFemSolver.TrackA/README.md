@@ -199,7 +199,7 @@ Beim Pratt-Träger aus T03 steigt die Enddiagonale zur Mitte hin an und wird des
 
 ### Hüllkurven der Lastfahrt
 
-Exportiert aus der App mit *Diagramme als PNG speichern*: Lastfahrten bei 50, 100 und 150 kN, jeweils mit *Kurve festhalten* übereinandergelegt. Links die größte Durchbiegung, rechts die Knickausnutzung über der Laufkatzenposition. Die Knicke in den Kurven liegen an den Obergurtknoten (alle 3 m), weil sich dort die Lastverteilung ändert. Die 50-kN-Kurve bleibt überall unter $\eta = 1$. Die 100-kN-Kurve erreicht die Knickgrenze nur in Feldmitte, die 150-kN-Kurve liegt etwa zwischen 5 und 19 m darüber.
+Exportiert aus der App mit *Diagramme als PNG speichern*: Die Lastfahrten bei 50 und 100 kN sind mit *Kurve festhalten* eingefroren (gestrichelt), 150 kN ist die aktuelle Kurve (durchgezogen, Marker an der Laufkatzenposition beim Export). Links die größte Durchbiegung, rechts die Knickausnutzung über der Laufkatzenposition. Die Knicke in den Kurven liegen an den Obergurtknoten (alle 3 m), weil sich dort die Lastverteilung ändert. Die 50-kN-Kurve bleibt überall unter $\eta = 1$. Die 100-kN-Kurve erreicht die Knickgrenze nur in Feldmitte, die 150-kN-Kurve liegt etwa zwischen 5 und 19 m darüber.
 
 ![Lastfahrt – Hüllkurven](docs/lastfahrt_huellkurven.png)
 
