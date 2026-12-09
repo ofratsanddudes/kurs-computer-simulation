@@ -145,6 +145,56 @@ namespace SFunctionSimulation.Tests
                 $"Ohne Anti-Windup muss xi drastisch höher liegen: Unclamped={xiUnclamped}, Clamped={xiClamped}");
         }
 
+        [TestMethod]
+        public void TestEulerExplicitInstabilityAndStabilityLimit()
+        {
+            // (a) Ungedämpfter Oszillator: Euler schaukelt Energie auf (|1 + i*omega*h| > 1 für jedes h > 0),
+            //     RK4 erhält sie praktisch exakt.
+            var osc = new UndampedHarmonicOscillator { Mass = 1.0, Stiffness = 100.0 };
+            double[] xE = { 1.5, 0.0 };
+            double[] xR = { 1.5, 0.0 };
+            double[] noInput = Array.Empty<double>();
+            double e0 = osc.TotalEnergy(xE);
+            double h = 0.01;
+            for (int i = 0; i < 1000; i++)
+            {
+                xE = EulerExplicitSolver.Step(osc, i * h, xE, noInput, h);
+                xR = RungeKutta4Solver.Step(osc, i * h, xR, noInput, h);
+            }
+            double ratioEuler = osc.TotalEnergy(xE) / e0;
+            double relErrRk4 = Math.Abs(osc.TotalEnergy(xR) - e0) / e0;
+            Assert.IsTrue(ratioEuler > 2.0, $"Euler sollte Energie aufschaukeln: E/E0 = {ratioEuler:E3}");
+            Assert.IsTrue(relErrRk4 < 1e-4, $"RK4-Energiefehler zu groß: {relErrRk4:E3}");
+
+            // (b) Steifer Servomotor (24-V-Sprung, ohne Regler): lambda_el ≈ -39 1/s
+            //     => h_max,Euler = 2/|lambda_el| ≈ 51 ms
+            var motor = new DCMotorWithAntiWindup();
+            var model = new MotorStage1Model(motor.RA, motor.LA, motor.Km, motor.Ke, motor.J, motor.D);
+            double[] u = { 24.0, 0.0 };
+
+            double omegaEulerStable = SimulateOmega(model, u, 0.045, useEuler: true);  // unter der Grenze
+            double omegaEulerUnstable = SimulateOmega(model, u, 0.055, useEuler: true); // über der Grenze
+            double omegaRk4 = SimulateOmega(model, u, 0.055, useEuler: false);
+
+            Assert.AreEqual(200.0, omegaEulerStable, 0.5, "Euler muss bei h = 45 ms noch konvergieren.");
+            Assert.IsTrue(!double.IsFinite(omegaEulerUnstable) || Math.Abs(omegaEulerUnstable) > 1e4,
+                $"Euler muss bei h = 55 ms divergieren, omega = {omegaEulerUnstable:E3}");
+            Assert.AreEqual(200.0, omegaRk4, 0.5, "RK4 muss bei h = 55 ms stabil bleiben.");
+        }
+
+        private static double SimulateOmega(ISFunction model, double[] u, double h, bool useEuler, double tEnd = 8.0)
+        {
+            double[] x = new double[model.StateDimension];
+            int steps = (int)Math.Round(tEnd / h);
+            for (int i = 0; i < steps; i++)
+            {
+                x = useEuler
+                    ? EulerExplicitSolver.Step(model, i * h, x, u, h)
+                    : RungeKutta4Solver.Step(model, i * h, x, u, h);
+            }
+            return x[1];
+        }
+
         private class MotorStage1Model : ISFunction
         {
             private readonly double _ra, _la, _km, _ke, _j, _d;

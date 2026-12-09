@@ -27,17 +27,16 @@ namespace SFunctionSimulation.Models
         public double J { get; set; } = 0.005;      // Massentraegheitsmoment [kg*m^2]
         public double D { get; set; } = 0.001;      // Viskose Reibung [N*m*s/rad]
 
-        // PID-Reglerparameter
-        public double Kp { get; set; } = 15.0;
-        public double Ki { get; set; } = 25.0;
-        public double Kd { get; set; } = 1.2;
+        // PID-Regler (Aufgabe 1.2: ausgelagert in eigene Klasse)
+        public PidController Pid { get; } = new PidController();
 
-        // Spannungsbegrenzung des Stellglieds
-        public double UMin { get; set; } = -24.0;   // [V]
-        public double UMax { get; set; } = +24.0;   // [V]
-
-        // Flag zur Aktivierung von Anti-Windup Clamping
-        public bool AntiWindupEnabled { get; set; } = true;
+        // Weiterleitungen, damit bestehender Code/Tests (motor.Kp, motor.AntiWindupEnabled, ...) weiter funktionieren
+        public double Kp { get => Pid.Kp; set => Pid.Kp = value; }
+        public double Ki { get => Pid.Ki; set => Pid.Ki = value; }
+        public double Kd { get => Pid.Kd; set => Pid.Kd = value; }
+        public double UMin { get => Pid.UMin; set => Pid.UMin = value; }
+        public double UMax { get => Pid.UMax; set => Pid.UMax = value; }
+        public bool AntiWindupEnabled { get => Pid.AntiWindupEnabled; set => Pid.AntiWindupEnabled = value; }
 
         public int StateDimension => 4;
         public int InputDimension => 2;
@@ -48,11 +47,13 @@ namespace SFunctionSimulation.Models
         /// </summary>
         public double[] ComputeDerivatives(double t, double[] x, double[] u)
         {
+            // Zustände auslesen
             double iA = x[0];
             double wMotor = x[1];
             double theta = x[2];
             double xi = x[3];
 
+            // Eingänge: Sollwinkel, Störlast
             double wTarget = u[0];
             double mLoad = u[1];
 
@@ -60,29 +61,9 @@ namespace SFunctionSimulation.Models
             double e = wTarget - theta;
             double eDot = -wMotor; // Da d(wTarget)/dt = 0 für stückweise konstanten Sollwert
 
-            // 2. Ungesättigte Rohstellgröße
-            double uRaw = Kp * e + Ki * xi + Kd * eDot;
-
-            // 3. Sättigung (Aktorbegrenzung)
-            double uA = Math.Clamp(uRaw, UMin, UMax);
-
-            // 4. Anti-Windup Clamping Kriterium:
-            // Sättigung aktiv: uRaw > UMax oder uRaw < UMin
-            // Antrieb noch tiefer in die Sättigung: e * uRaw > 0
-            bool isSaturated = (uRaw > UMax) || (uRaw < UMin);
-            bool sameSign = (e * uRaw) > 0.0;
-
-            double dxi_dt;
-            if (AntiWindupEnabled && isSaturated && sameSign)
-            {
-                // Clamping: Integration des I-Anteils anhalten
-                dxi_dt = 0.0;
-            }
-            else
-            {
-                // Standard-Integration
-                dxi_dt = e;
-            }
+            // 2.-4. PID-Regelgesetz, Sättigung und Anti-Windup Clamping (PidController)
+            Pid.ComputeControl(e, eDot, xi, out double uA, out double uRaw);
+            double dxi_dt = Pid.ComputeIntegratorDerivative(e, uRaw);
 
             // 5. Physikalische DGLs
             // Elektrisch: LA * d(iA)/dt = uA - RA * iA - Ke * omega
@@ -113,11 +94,11 @@ namespace SFunctionSimulation.Models
             double theta = x[2];
             double xi = x[3];
 
+            // gleiche Regler-Rechnung wie in ComputeDerivatives (nur für die Anzeige)
             double wTarget = u[0];
             double e = wTarget - theta;
             double eDot = -wMotor;
-            double uRaw = Kp * e + Ki * xi + Kd * eDot;
-            double uA = Math.Clamp(uRaw, UMin, UMax);
+            Pid.ComputeControl(e, eDot, xi, out double uA, out double uRaw);
 
             return new double[] { theta, wMotor, iA, uA, uRaw, xi };
         }
@@ -131,14 +112,6 @@ namespace SFunctionSimulation.Models
             return (Km * uA) / (RA * D + Km * Ke);
         }
 
-        // TODO [Stufe 1 - Aufgabe 1.2]:
-        // Extrahieren Sie die PID- und Clamping-Logik (Zeilen 60-85) in eine eigenständige,
-        // wiederverwendbare Klasse Models/PidController.cs!
-
-        // TODO [Stufe 2 - Track A (Elektro-Thermisches Servomotormodell)]:
-        // Erweitern Sie den Zustandsvektor auf 5 Zustände: x[4] = T_Cu (Wicklungstemperatur in °C, Startwert 20 °C).
-        // - Temperaturabhängiger Ankerwiderstand: R_A(T_Cu) = R_A20 * (1 + 0.00393 * (T_Cu - 20.0))
-        // - Thermische DGL: d(T_Cu)/dt = (R_A(T_Cu) * i_A^2 - (T_Cu - T_Amb) / R_th) / C_th
-        // - Thermisches Derating: Reduzieren Sie UMax ab T_Cu > 80 °C linear!
+        // Track A (5 Zustände mit T_Cu, Derating): siehe Projekt SFunctionSimulation.TrackA, Klasse ThermalServoMotor
     }
 }
