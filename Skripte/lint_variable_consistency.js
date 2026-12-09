@@ -74,6 +74,8 @@ function normalizeUnicode(str) {
     .replace(/Δ/g, 'delta_')
     .replace(/δ/g, 'delta')
     .replace(/σ/g, 'sigma')
+    .replace(/μ/g, 'mu')
+    .replace(/τ/g, 'tau')
     .replace(/x̄/g, 'x_bar')
     .replace(/x̄/g, 'x')
     .replace(/ä/g, 'ae').replace(/Ä/g, 'Ae')

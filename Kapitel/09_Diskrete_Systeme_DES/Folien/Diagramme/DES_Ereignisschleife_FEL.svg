@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-45 0 570 380" width="570" height="380">
+  <defs>
+    <!-- @svg-palette-defs:start -->
+    <linearGradient id="grad-sem-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="grad-sem-primary-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f9ff" />
+      <stop offset="100%" stop-color="#bae6fd" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0369a1" />
+      <stop offset="100%" stop-color="#075985" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4" />
+      <stop offset="100%" stop-color="#dcfce7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#166534" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb" />
+      <stop offset="100%" stop-color="#fef3c7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#92400e" />
+    </linearGradient>
+    <linearGradient id="grad-sem-card" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f1f5f9" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <!-- @svg-palette-defs:end -->
+    <marker id="arr-p" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="sem-primary-fill" d="M 0 1.5 L 8 5 L 0 8.5 z"/>
+    </marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="sem-success-fill" d="M 0 1.5 L 8 5 L 0 8.5 z"/>
+    </marker>
+    <marker id="arr-w" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="sem-warning-fill" d="M 0 1.5 L 8 5 L 0 8.5 z"/>
+    </marker>
+    <style>
+      /* @svg-palette:start */
+      .sem-primary { fill: url(#grad-sem-primary); stroke: #2563eb; }
+      .sem-primary-bg { fill: url(#grad-sem-primary); stroke: none; }
+      .sem-primary-stroke { stroke: #2563eb; }
+      .sem-primary-fill { fill: url(#grad-sem-primary-fill); }
+      .sem-primary-text { fill: #1e40af; }
+      .sem-info { fill: url(#grad-sem-info); stroke: #0369a1; }
+      .sem-info-bg { fill: url(#grad-sem-info); stroke: none; }
+      .sem-info-stroke { stroke: #0369a1; }
+      .sem-info-fill { fill: url(#grad-sem-info-fill); }
+      .sem-info-text { fill: #075985; }
+      .sem-success { fill: url(#grad-sem-success); stroke: #15803d; }
+      .sem-success-bg { fill: url(#grad-sem-success); stroke: none; }
+      .sem-success-stroke { stroke: #15803d; }
+      .sem-success-fill { fill: url(#grad-sem-success-fill); }
+      .sem-success-text { fill: #166534; }
+      .sem-warning { fill: url(#grad-sem-warning); stroke: #b45309; }
+      .sem-warning-bg { fill: url(#grad-sem-warning); stroke: none; }
+      .sem-warning-stroke { stroke: #b45309; }
+      .sem-warning-fill { fill: url(#grad-sem-warning-fill); }
+      .sem-warning-text { fill: #92400e; }
+      .sem-card { fill: url(#grad-sem-card); stroke: #cbd5e1; }
+      .sem-card-bg { fill: url(#grad-sem-card); stroke: none; }
+      .sem-card-stroke { stroke: #cbd5e1; }
+      .sem-card-fill { fill: #cbd5e1; }
+      .sem-card-text { fill: #1e293b; }
+      .sem-neutral { fill: url(#grad-sem-neutral); stroke: #334155; }
+      .sem-neutral-bg { fill: url(#grad-sem-neutral); stroke: none; }
+      .sem-neutral-stroke { stroke: #334155; }
+      .sem-neutral-fill { fill: url(#grad-sem-neutral-fill); }
+      .sem-neutral-text { fill: #0f172a; }
+      /* @svg-palette:end */
+      text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; }
+    </style>
+  </defs>
+
+  <!-- 1. FUTURE EVENT LIST (OBEN) -->
+  <rect class="sem-primary" x="-25" y="12" width="530" height="92" rx="10" stroke-width="2.2"/>
+  <text class="sem-primary-text" x="240" y="38" font-size="16" font-weight="700" text-anchor="middle">Future Event List (PriorityQueue&lt;SimEvent, double&gt;)</text>
+
+  <!-- 3 sortierte Queue-Einträge -->
+  <rect class="sem-warning" x="-5" y="52" width="152" height="38" rx="6" stroke-width="1.8"/>
+  <text class="sem-warning-text mono" x="71" y="76" font-size="14" font-weight="700" text-anchor="middle">(e_A, t=1,0)</text>
+
+  <rect class="sem-card" x="163" y="52" width="152" height="38" rx="6" stroke-width="1.5"/>
+  <text class="sem-neutral-text mono" x="239" y="76" font-size="14" font-weight="700" text-anchor="middle">(e_A, t=2,0)</text>
+
+  <rect class="sem-card" x="331" y="52" width="152" height="38" rx="6" stroke-width="1.5"/>
+  <text class="sem-neutral-text mono" x="407" y="76" font-size="14" font-weight="700" text-anchor="middle">(e_D, t=4,0)</text>
+
+  <!-- Pfeil Dequeue nach unten -->
+  <line class="sem-primary-stroke" x1="71" y1="104" x2="71" y2="144" stroke-width="2.5" marker-end="url(#arr-p)"/>
+  <text class="sem-primary-text mono" x="85" y="131" font-size="13.5" font-weight="700">Dequeue() O(log n)</text>
+
+  <!-- 2. UHR VORRÜCKEN (MITTE LINKS) -->
+  <rect class="sem-info" x="-25" y="150" width="230" height="76" rx="10" stroke-width="2"/>
+  <text class="sem-info-text" x="90" y="177" font-size="15.5" font-weight="700" text-anchor="middle">1. Uhr vorrücken</text>
+  <text class="sem-info-text mono" x="90" y="206" font-size="14" font-weight="700" text-anchor="middle">Clock = ev.Time</text>
+
+  <!-- Pfeil rechts -->
+  <line class="sem-warning-stroke" x1="205" y1="188" x2="258" y2="188" stroke-width="2.5" marker-end="url(#arr-w)"/>
+
+  <!-- 3. ZUSTAND ÄNDERN (MITTE RECHTS) -->
+  <rect class="sem-warning" x="266" y="150" width="239" height="76" rx="10" stroke-width="2"/>
+  <text class="sem-warning-text" x="385" y="177" font-size="15.5" font-weight="700" text-anchor="middle">2. Zustand aktualisieren</text>
+  <text class="sem-warning-text mono" x="385" y="206" font-size="14" font-weight="700" text-anchor="middle">N(t), B(t), areaUnderL</text>
+
+  <!-- Pfeil nach unten -->
+  <line class="sem-success-stroke" x1="385" y1="226" x2="385" y2="270" stroke-width="2.5" marker-end="url(#arr-s)"/>
+
+  <!-- 4. NEUE EVENTS EINPLANEN (UNTEN) -->
+  <rect class="sem-success" x="20" y="278" width="445" height="82" rx="10" stroke-width="2.2"/>
+  <text class="sem-success-text" x="242" y="307" font-size="16" font-weight="700" text-anchor="middle">3. Folge-Ereignisse einplanen</text>
+  <text class="sem-success-text mono" x="242" y="338" font-size="14" font-weight="700" text-anchor="middle">Enqueue(newEvent, Clock + Δt_next)</text>
+
+  <!-- Rückkopplungspfeil links herum nach oben in FEL -->
+  <path class="sem-success-stroke" d="M 20 319 L -36 319 L -36 58 L -27 58" fill="none" stroke-width="2.5" marker-end="url(#arr-s)"/>
+</svg>

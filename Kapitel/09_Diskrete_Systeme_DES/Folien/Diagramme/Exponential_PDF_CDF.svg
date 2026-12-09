@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 6 1044 304" width="1044" height="304">
+  <defs>
+    <!-- @svg-palette-defs:start -->
+    <linearGradient id="grad-sem-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="grad-sem-primary-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4" />
+      <stop offset="100%" stop-color="#dcfce7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#166534" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef2f2" />
+      <stop offset="100%" stop-color="#fee2e2" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dc2626" />
+      <stop offset="100%" stop-color="#b91c1c" />
+    </linearGradient>
+    <linearGradient id="grad-sem-muted" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+    <linearGradient id="grad-sem-muted-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <!-- @svg-palette-defs:end -->
+    <marker id="arr-e" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="sem-neutral-fill" d="M 0 1.5 L 8 5 L 0 8.5 z"/>
+    </marker>
+    <style>
+      /* @svg-palette:start */
+      .sem-primary { fill: url(#grad-sem-primary); stroke: #2563eb; }
+      .sem-primary-bg { fill: url(#grad-sem-primary); stroke: none; }
+      .sem-primary-stroke { stroke: #2563eb; }
+      .sem-primary-fill { fill: url(#grad-sem-primary-fill); }
+      .sem-primary-text { fill: #1e40af; }
+      .sem-success { fill: url(#grad-sem-success); stroke: #15803d; }
+      .sem-success-bg { fill: url(#grad-sem-success); stroke: none; }
+      .sem-success-stroke { stroke: #15803d; }
+      .sem-success-fill { fill: url(#grad-sem-success-fill); }
+      .sem-success-text { fill: #166534; }
+      .sem-danger { fill: url(#grad-sem-danger); stroke: #dc2626; }
+      .sem-danger-bg { fill: url(#grad-sem-danger); stroke: none; }
+      .sem-danger-stroke { stroke: #dc2626; }
+      .sem-danger-fill { fill: url(#grad-sem-danger-fill); }
+      .sem-danger-text { fill: #991b1b; }
+      .sem-muted { fill: url(#grad-sem-muted); stroke: #94a3b8; }
+      .sem-muted-bg { fill: url(#grad-sem-muted); stroke: none; }
+      .sem-muted-stroke { stroke: #94a3b8; }
+      .sem-muted-fill { fill: url(#grad-sem-muted-fill); }
+      .sem-muted-text { fill: #334155; }
+      .sem-neutral { fill: url(#grad-sem-neutral); stroke: #334155; }
+      .sem-neutral-bg { fill: url(#grad-sem-neutral); stroke: none; }
+      .sem-neutral-stroke { stroke: #334155; }
+      .sem-neutral-fill { fill: url(#grad-sem-neutral-fill); }
+      .sem-neutral-text { fill: #0f172a; }
+      /* @svg-palette:end */
+      text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; }
+    </style>
+  </defs>
+
+  <!-- LINKS: PDF f(x) = lambda * exp(-lambda * x) -->
+  <text class="sem-primary-text" x="40" y="30" font-size="16" font-weight="700">Dichte (PDF): f(x) = λ · exp(−λx)</text>
+  <line class="sem-neutral-stroke" x1="70" y1="275" x2="495" y2="275" stroke-width="2" marker-end="url(#arr-e)"/>
+  <line class="sem-neutral-stroke" x1="70" y1="275" x2="70" y2="52" stroke-width="2" marker-end="url(#arr-e)"/>
+  <text class="sem-neutral-text" x="504" y="280" font-size="14" font-weight="700">x</text>
+  <text class="sem-neutral-text" x="34" y="62" font-size="14" font-weight="700">f(x)</text>
+
+  <!-- lambda = 1.5 (rot/danger): exakt gesampelt -->
+  <path class="sem-danger-stroke" d="M 70.0 75.0 L 78.3 98.5 L 86.7 119.2 L 95.0 137.5 L 103.3 153.7 L 111.7 167.9 L 120.0 180.5 L 128.3 191.6 L 136.7 201.4 L 145.0 210.1 L 153.3 217.7 L 161.7 224.4 L 170.0 230.4 L 178.3 235.6 L 186.7 240.2 L 195.0 244.3 L 203.3 247.9 L 211.7 251.1 L 220.0 253.9 L 228.3 256.4 L 236.7 258.6 L 245.0 260.5 L 253.3 262.2 L 261.7 263.7 L 270.0 265.0 L 278.3 266.2 L 286.7 267.2 L 295.0 268.2 L 303.3 269.0 L 311.7 269.7 L 320.0 270.3 L 328.3 270.8 L 336.7 271.3 L 345.0 271.8 L 353.3 272.1 L 361.7 272.5 L 370.0 272.8 L 378.3 273.0 L 386.7 273.3 L 395.0 273.5 L 403.3 273.7 L 411.7 273.8 L 420.0 274.0 L 428.3 274.1 L 436.7 274.2 L 445.0 274.3 L 453.3 274.4 L 461.7 274.4 L 470.0 274.5" fill="none" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- lambda = 1.0 (blau/primary): exakt gesampelt -->
+  <path class="sem-primary-stroke" d="M 70.0 141.7 L 78.3 152.3 L 86.7 162.1 L 95.0 171.2 L 103.3 179.5 L 111.7 187.1 L 120.0 194.1 L 128.3 200.6 L 136.7 206.5 L 145.0 212.0 L 153.3 217.1 L 161.7 221.7 L 170.0 225.9 L 178.3 229.9 L 186.7 233.5 L 195.0 236.8 L 203.3 239.9 L 211.7 242.7 L 220.0 245.2 L 228.3 247.6 L 236.7 249.8 L 245.0 251.8 L 253.3 253.7 L 261.7 255.4 L 270.0 257.0 L 278.3 258.4 L 286.7 259.7 L 295.0 260.9 L 303.3 262.1 L 311.7 263.1 L 320.0 264.1 L 328.3 264.9 L 336.7 265.7 L 345.0 266.5 L 353.3 267.2 L 361.7 267.8 L 370.0 268.4 L 378.3 268.9 L 386.7 269.4 L 395.0 269.8 L 403.3 270.2 L 411.7 270.6 L 420.0 271.0 L 428.3 271.3 L 436.7 271.6 L 445.0 271.9 L 453.3 272.1 L 461.7 272.3 L 470.0 272.6" fill="none" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- lambda = 0.5 (gruen/success): exakt gesampelt -->
+  <path class="sem-success-stroke" d="M 70.0 208.3 L 78.3 211.1 L 86.7 213.7 L 95.0 216.2 L 103.3 218.6 L 111.7 220.9 L 120.0 223.1 L 128.3 225.2 L 136.7 227.2 L 145.0 229.2 L 153.3 231.1 L 161.7 232.8 L 170.0 234.6 L 178.3 236.2 L 186.7 237.8 L 195.0 239.3 L 203.3 240.8 L 211.7 242.2 L 220.0 243.5 L 228.3 244.8 L 236.7 246.0 L 245.0 247.2 L 253.3 248.3 L 261.7 249.4 L 270.0 250.5 L 278.3 251.5 L 286.7 252.4 L 295.0 253.4 L 303.3 254.2 L 311.7 255.1 L 320.0 255.9 L 328.3 256.7 L 336.7 257.4 L 345.0 258.1 L 353.3 258.8 L 361.7 259.5 L 370.0 260.1 L 378.3 260.7 L 386.7 261.3 L 395.0 261.9 L 403.3 262.4 L 411.7 262.9 L 420.0 263.4 L 428.3 263.9 L 436.7 264.3 L 445.0 264.8 L 453.3 265.2 L 461.7 265.6 L 470.0 266.0" fill="none" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Legende links -->
+  <text class="sem-danger-text mono" x="340" y="96" font-size="13.5" font-weight="700">λ = 1,5 (schnell)</text>
+  <text class="sem-primary-text mono" x="340" y="122" font-size="13.5" font-weight="700">λ = 1,0 (mittel)</text>
+  <text class="sem-success-text mono" x="340" y="148" font-size="13.5" font-weight="700">λ = 0,5 (flach)</text>
+  <text class="sem-muted-text mono" x="70" y="298" font-size="13.5" text-anchor="middle">0</text>
+  <text class="sem-muted-text mono" x="270" y="298" font-size="13.5" text-anchor="middle">2</text>
+  <text class="sem-muted-text mono" x="470" y="298" font-size="13.5" text-anchor="middle">4</text>
+
+  <!-- RECHTS: CDF F(x) = 1 - exp(-lambda * x) -->
+  <text class="sem-primary-text" x="580" y="30" font-size="16" font-weight="700">Verteilungsfunktion (CDF): F(x) = 1 − exp(−λx)</text>
+  <line class="sem-muted-stroke" x1="610" y1="80" x2="1020" y2="80" stroke-width="1.4" stroke-dasharray="5,4"/>
+  <text class="sem-muted-text mono" x="598" y="85" font-size="13.5" text-anchor="end">1,0</text>
+  <line class="sem-neutral-stroke" x1="610" y1="275" x2="1035" y2="275" stroke-width="2" marker-end="url(#arr-e)"/>
+  <line class="sem-neutral-stroke" x1="610" y1="275" x2="610" y2="52" stroke-width="2" marker-end="url(#arr-e)"/>
+  <text class="sem-neutral-text" x="1044" y="280" font-size="14" font-weight="700">x</text>
+  <text class="sem-neutral-text" x="568" y="62" font-size="14" font-weight="700">F(x)</text>
+
+  <!-- CDF Kurven (exakt gesampelt) -->
+  <path class="sem-danger-stroke" d="M 610.0 275.0 L 618.3 252.1 L 626.7 231.9 L 635.0 214.0 L 643.3 198.3 L 651.7 184.4 L 660.0 172.1 L 668.3 161.3 L 676.7 151.7 L 685.0 143.3 L 693.3 135.9 L 701.7 129.3 L 710.0 123.5 L 718.3 118.4 L 726.7 113.9 L 735.0 109.9 L 743.3 106.4 L 751.7 103.3 L 760.0 100.6 L 768.3 98.1 L 776.7 96.0 L 785.0 94.1 L 793.3 92.5 L 801.7 91.0 L 810.0 89.7 L 818.3 88.6 L 826.7 87.6 L 835.0 86.7 L 843.3 85.9 L 851.7 85.2 L 860.0 84.6 L 868.3 84.0 L 876.7 83.6 L 885.0 83.2 L 893.3 82.8 L 901.7 82.5 L 910.0 82.2 L 918.3 81.9 L 926.7 81.7 L 935.0 81.5 L 943.3 81.3 L 951.7 81.2 L 960.0 81.0 L 968.3 80.9 L 976.7 80.8 L 985.0 80.7 L 993.3 80.6 L 1001.7 80.5 L 1010.0 80.5" fill="none" stroke-width="2.8" stroke-linejoin="round"/>
+  <path class="sem-primary-stroke" d="M 610.0 275.0 L 618.3 259.4 L 626.7 245.1 L 635.0 231.9 L 643.3 219.7 L 651.7 208.6 L 660.0 198.3 L 668.3 188.8 L 676.7 180.1 L 685.0 172.1 L 693.3 164.7 L 701.7 158.0 L 710.0 151.7 L 718.3 146.0 L 726.7 140.7 L 735.0 135.9 L 743.3 131.4 L 751.7 127.3 L 760.0 123.5 L 768.3 120.0 L 776.7 116.8 L 785.0 113.9 L 793.3 111.2 L 801.7 108.7 L 810.0 106.4 L 818.3 104.3 L 826.7 102.3 L 835.0 100.6 L 843.3 98.9 L 851.7 97.4 L 860.0 96.0 L 868.3 94.7 L 876.7 93.5 L 885.0 92.5 L 893.3 91.5 L 901.7 90.6 L 910.0 89.7 L 918.3 88.9 L 926.7 88.2 L 935.0 87.6 L 943.3 87.0 L 951.7 86.4 L 960.0 85.9 L 968.3 85.4 L 976.7 85.0 L 985.0 84.6 L 993.3 84.2 L 1001.7 83.9 L 1010.0 83.6" fill="none" stroke-width="2.8" stroke-linejoin="round"/>
+  <path class="sem-success-stroke" d="M 610.0 275.0 L 618.3 267.0 L 626.7 259.4 L 635.0 252.1 L 643.3 245.1 L 651.7 238.3 L 660.0 231.9 L 668.3 225.7 L 676.7 219.7 L 685.0 214.0 L 693.3 208.6 L 701.7 203.3 L 710.0 198.3 L 718.3 193.4 L 726.7 188.8 L 735.0 184.4 L 743.3 180.1 L 751.7 176.0 L 760.0 172.1 L 768.3 168.4 L 776.7 164.7 L 785.0 161.3 L 793.3 158.0 L 801.7 154.8 L 810.0 151.7 L 818.3 148.8 L 826.7 146.0 L 835.0 143.3 L 843.3 140.7 L 851.7 138.2 L 860.0 135.9 L 868.3 133.6 L 876.7 131.4 L 885.0 129.3 L 893.3 127.3 L 901.7 125.4 L 910.0 123.5 L 918.3 121.7 L 926.7 120.0 L 935.0 118.4 L 943.3 116.8 L 951.7 115.3 L 960.0 113.9 L 968.3 112.5 L 976.7 111.2 L 985.0 109.9 L 993.3 108.7 L 1001.7 107.5 L 1010.0 106.4" fill="none" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <text class="sem-danger-text mono" x="875" y="198" font-size="13.5" font-weight="700">λ = 1,5</text>
+  <text class="sem-primary-text mono" x="875" y="222" font-size="13.5" font-weight="700">λ = 1,0</text>
+  <text class="sem-success-text mono" x="875" y="246" font-size="13.5" font-weight="700">λ = 0,5</text>
+  <text class="sem-muted-text mono" x="610" y="298" font-size="13.5" text-anchor="middle">0</text>
+  <text class="sem-muted-text mono" x="810" y="298" font-size="13.5" text-anchor="middle">2</text>
+  <text class="sem-muted-text mono" x="1010" y="298" font-size="13.5" text-anchor="middle">4</text>
+</svg>

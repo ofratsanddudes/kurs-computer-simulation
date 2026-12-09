@@ -78,7 +78,7 @@ $$\bar{L} = \lambda_{\text{eff}} \cdot \bar{W}, \quad \bar{L}_{\text{q}} = \lamb
 
 ### Thema: „FEL-Engine, Puffergrenzen, Log-Normal-Kausalität & Monte-Carlo in `DiscreteEventSimulation.sln`“
 
-In der bereitgestellten WPF-Starter-Vorlage (`Vorlage/DiscreteEventSimulation.sln`) sind die ereignisdiskrete Future Event List (`EventQueue`), die Exponentialverteilung (`ExponentialDistribution`), das Basis-Warteschlangenmodell (`QueueSystem`) sowie das `ScottPlot.WPF`-Dashboard (`MainWindow.xaml.cs`) bereits als lauffähige Baseline vorimplementiert. Starten Sie die Anwendung und bearbeiten Sie als ersten Schritt Ihrer Hausübung (Stufe 1) die folgenden **3 Basisaufgaben**:
+In der bereitgestellten WPF-Starter-Vorlage (`Vorlage/DiscreteEventSimulation.sln`) sind die ereignisdiskrete Future Event List (`EventQueue`), die Exponentialverteilung (`ExponentialDistribution`), das Basis-Warteschlangenmodell (`QueueSystem`) sowie das `ScottPlot.WPF`-Dashboard (`MainWindow.xaml.cs`) bereits als lauffähige Baseline vorimplementiert. Starten Sie die Anwendung und bearbeiten Sie als ersten Schritt Ihrer Hausübung (Stufe 1) die folgenden **4 Basisaufgaben**:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -102,7 +102,7 @@ In der bereitgestellten WPF-Starter-Vorlage (`Vorlage/DiscreteEventSimulation.sl
    - Setzen Sie in der GUI die Kapazität auf $K = 10$ (und anschließend im Überlastfall $\lambda = 6{,}0/\text{min} > \mu$). Vergleichen Sie im Dashboard den relativen Fehler von Little's Gesetz mit der **effektiven Ankunftsrate** $\lambda_{\text{eff}} = \lambda (1 - P_{\text{Block}})$ gegenüber dem naiven Einsetzen der Brutto-Ankunftsrate $\lambda$!
 2. **Aufgabe 1.2 – Log-Normalverteilte Bedienzeiten via Box-Muller & $M/G/1$-Effekt (`LogNormalDistribution.cs`):**
    - Öffnen Sie `Random/LogNormalDistribution.cs` bei `// TODO [Aufgabe 1.2]`. Aktuell gibt `Sample()` lediglich den konstanten Mittelwert `Mean` zurück (deterministische Bedienzeit $M/D/1$ – testen Sie dies kurz in der GUI per Checkbox: $\bar{L}_q$ halbiert sich auf $\approx 1{,}60$!).
-   - Implementieren Sie in `Sample()` die **Box-Muller-Transformation** für $Z \sim \mathcal{N}(0, 1)$ und geben Sie $X = \exp(\mu_{\ln} + \sigma_{\ln} Z) > 0$ zurück (vgl. Folienabschnitt 9.6):
+   - Implementieren Sie in `Sample()` die **Box-Muller-Transformation** für $Z \sim \mathcal{N}(0, 1)$ und geben Sie $X = \exp(\mu_{\ln} + \sigma_{\ln} Z) > 0$ zurück (vgl. Folienabschnitt 9.3):
      ```csharp
      double u1 = 1.0 - _random.NextDouble();
      double u2 = 1.0 - _random.NextDouble();
@@ -112,12 +112,17 @@ In der bereitgestellten WPF-Starter-Vorlage (`Vorlage/DiscreteEventSimulation.sl
    - Aktivieren Sie in der GUI die Checkbox *„Log-Normal-Bedienzeit aktivieren“* mit $\sigma_{\text{service}} = 0{,}40\,\text{min}$ (bei gleichem Mittelwert $1/\mu = 0{,}20\,\text{min}$) und beobachten Sie im Histogramm sowie an $\bar{L}_q$, wie stark Rechtsschiefe (Heavy Tail) die Warteschlange trotz unveränderter Auslastung $\rho = 80\,\%$ aufbläht (Pollaczek-Khinchine-Effekt)!
 3. **Aufgabe 1.3 – Parallele Monte-Carlo-Replikationen (`Parallel.For`) & 95%-Konfidenzintervall (`MainWindow.xaml.cs`):**
    - Öffnen Sie `MainWindow.xaml.cs` in der Methode `RunMonteCarloSimulation()` bei `// TODO [Aufgabe 1.3]`.
-   - Erhöhen Sie die Anzahl der Replikationen von `replications = 5` auf `replications = 100` und parallelisieren Sie die Schleife mittels `Parallel.For(0, replications, r => { ... })` unter Verwendung des deterministischen Prime-Stride-Seeds `int seed = 42 + r * 104729;` (vgl. Folienabschnitt 9.7).
+   - Erhöhen Sie die Anzahl der Replikationen von `replications = 5` auf `replications = 100` und parallelisieren Sie die Schleife mittels `Parallel.For(0, replications, r => { ... })` unter Verwendung des deterministischen Prime-Stride-Seeds `int seed = 42 + r * 104729;` (vgl. Folienabschnitt 9.4).
    - Prüfen Sie im unteren ScottPlot-Diagramm, wie sich der Standardfehler $\text{SE} = s_W / \sqrt{R}$ und die Breite des 95%-Konfidenzintervalls $\bar{W} \pm 1{,}96 \cdot \text{SE}$ durch Verzwanzigfachung der Stichprobe verkleinern.
+4. **Aufgabe 1.4 – Automatisierte Unit-Tests & Verifikation (`DesTests.cs`, `dotnet test`):**
+   - Führen Sie die Unit-Test-Suite `DiscreteEventSimulation.Tests/DesTests.cs` über `dotnet test Vorlage/DiscreteEventSimulation.sln` aus und prüfen Sie alle 4 Testmethoden (`TestEventQueueStrictChronologicalOrder`, `TestExponentialDistributionInversionMean`, `TestLittlesLawConvergence`, `TestAnalyticalMM1Formula`).
+   - Ergänzen Sie einen eigenen Unit-Test für Ihre Log-Normal-Implementierung (`LogNormalDistribution.Sample() > 0` für $10\,000$ Stichproben sowie Übereinstimmung des empirischen Mittelwerts mit `Mean` auf $< 5\,\%$) und bringen Sie alle Tests auf Grün.
 
-**Erwartetes Ergebnis nach Stufe 1:**  
-- Bei $K = 10$ gilt $\bar{L} = \lambda_{\text{eff}} \cdot \bar{W}$ exakt ($< 0{,}5\,\%$ Fehler), während $\lambda \cdot \bar{W}$ um die Blockierwahrscheinlichkeit $P_{\text{Block}}$ abweicht.  
-- Bei $R = 100$ parallelen Läufen schrumpft das 95%-Konfidenzintervall für $\mathbb{E}[W]$ auf ca. $\pm 0{,}015\,\text{min}$ um den theoretischen Wert $W = 1{,}00\,\text{min}$.
+> [!TIP]
+> **5-Sekunden-Selbstkontrolle (Golden Reference Numbers für $\lambda = 4{,}0/\text{min},\; \mu = 5{,}0/\text{min},\; c = 1$):**
+> - **Unbegrenztes $M/M/1$ ($K = \infty$):** Auslastung $\rho = \mathbf{0{,}80}$, mittlere Schlangenlänge $\bar{L}_q = \mathbf{3{,}20}$, Gesamtbestand $\bar{L} = \mathbf{4{,}00}$, Verweilzeit $\bar{W} = \mathbf{1{,}00\,\text{min}}$.
+> - **Blocking ($K = 10$):** $\bar{L} = \lambda_{\text{eff}} \cdot \bar{W}$ gilt exakt ($< 0{,}5\,\%$ relativer Fehler), während $\lambda \cdot \bar{W}$ um $P_{\text{Block}}$ abweicht.
+> - **Monte-Carlo ($R = 100$):** Das 95%-Konfidenzintervall für $\mathbb{E}[W]$ schrumpft auf ca. $\pm \mathbf{0{,}015\,\text{min}}$ um $W = 1{,}00\,\text{min}$.
 
 
 ## 4. Stufe 2: Vertiefungsaufgabe / Track-Ausbau (Wahlmodell: Track A ODER Track B)
