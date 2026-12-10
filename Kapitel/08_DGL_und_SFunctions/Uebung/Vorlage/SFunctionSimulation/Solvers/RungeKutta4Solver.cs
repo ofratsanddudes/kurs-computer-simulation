@@ -65,8 +65,6 @@ namespace SFunctionSimulation.Solvers
             return xNext;
         }
 
-        // TODO [Stufe 2 - Track A]:
-        // Erstellen Sie im Ordner Solvers/ eine eigene statische Klasse HeunSolver mit dem 2-stufigen Verfahren von Heun (RK2):
-        //   public static double[] Step(ISFunction system, double t, double[] x, double[] u, double h)
+        // Heun (RK2) für Track A: siehe Projekt SFunctionSimulation.TrackA, Solvers/HeunSolver.cs
     }
 }
