@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 450" width="1080" height="450">
+  <defs>
+    <!-- @svg-palette-defs:start -->
+    <linearGradient id="grad-sem-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="grad-sem-primary-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f9ff" />
+      <stop offset="100%" stop-color="#bae6fd" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0369a1" />
+      <stop offset="100%" stop-color="#075985" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4" />
+      <stop offset="100%" stop-color="#dcfce7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#166534" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef2f2" />
+      <stop offset="100%" stop-color="#fee2e2" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dc2626" />
+      <stop offset="100%" stop-color="#b91c1c" />
+    </linearGradient>
+    <linearGradient id="grad-sem-card" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f1f5f9" />
+    </linearGradient>
+    <linearGradient id="grad-sem-muted" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+    <linearGradient id="grad-sem-muted-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <!-- @svg-palette-defs:end -->
+    <marker id="arr-dng" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="sem-danger-fill" d="M 0 1.5 L 8 5 L 0 8.5 z"/>
+    </marker>
+    <marker id="arr-suc" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="sem-success-fill" d="M 0 1.5 L 8 5 L 0 8.5 z"/>
+    </marker>
+    <style>
+      /* @svg-palette:start */
+      .sem-primary { fill: url(#grad-sem-primary); stroke: #2563eb; }
+      .sem-primary-bg { fill: url(#grad-sem-primary); stroke: none; }
+      .sem-primary-stroke { stroke: #2563eb; }
+      .sem-primary-fill { fill: url(#grad-sem-primary-fill); }
+      .sem-primary-text { fill: #1e40af; }
+      .sem-info { fill: url(#grad-sem-info); stroke: #0369a1; }
+      .sem-info-bg { fill: url(#grad-sem-info); stroke: none; }
+      .sem-info-stroke { stroke: #0369a1; }
+      .sem-info-fill { fill: url(#grad-sem-info-fill); }
+      .sem-info-text { fill: #075985; }
+      .sem-success { fill: url(#grad-sem-success); stroke: #15803d; }
+      .sem-success-bg { fill: url(#grad-sem-success); stroke: none; }
+      .sem-success-stroke { stroke: #15803d; }
+      .sem-success-fill { fill: url(#grad-sem-success-fill); }
+      .sem-success-text { fill: #166534; }
+      .sem-danger { fill: url(#grad-sem-danger); stroke: #dc2626; }
+      .sem-danger-bg { fill: url(#grad-sem-danger); stroke: none; }
+      .sem-danger-stroke { stroke: #dc2626; }
+      .sem-danger-fill { fill: url(#grad-sem-danger-fill); }
+      .sem-danger-text { fill: #991b1b; }
+      .sem-card { fill: url(#grad-sem-card); stroke: #cbd5e1; }
+      .sem-card-bg { fill: url(#grad-sem-card); stroke: none; }
+      .sem-card-stroke { stroke: #cbd5e1; }
+      .sem-card-fill { fill: #cbd5e1; }
+      .sem-card-text { fill: #1e293b; }
+      .sem-muted { fill: url(#grad-sem-muted); stroke: #94a3b8; }
+      .sem-muted-bg { fill: url(#grad-sem-muted); stroke: none; }
+      .sem-muted-stroke { stroke: #94a3b8; }
+      .sem-muted-fill { fill: url(#grad-sem-muted-fill); }
+      .sem-muted-text { fill: #334155; }
+      .sem-neutral { fill: url(#grad-sem-neutral); stroke: #334155; }
+      .sem-neutral-bg { fill: url(#grad-sem-neutral); stroke: none; }
+      .sem-neutral-stroke { stroke: #334155; }
+      .sem-neutral-fill { fill: url(#grad-sem-neutral-fill); }
+      .sem-neutral-text { fill: #0f172a; }
+      /* @svg-palette:end */
+      text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; }
+    </style>
+  </defs>
+
+  <text class="sem-primary-text" x="540" y="30" font-size="18" font-weight="700" text-anchor="middle">Parallel.For: Geteilter Zufallsgenerator vs. isolierte Seed-Str&#246;me</text>
+
+  <!-- LINKS: FALSCH (Geteilter Random) -->
+  <rect class="sem-danger" x="20" y="52" width="500" height="378" rx="12" stroke-width="2.2"/>
+  <text class="sem-danger-text" x="270" y="82" font-size="16.5" font-weight="700" text-anchor="middle">&#10007; Falsch: Geteilter Random &#252;ber Threads</text>
+
+  <!-- 3 Threads links -->
+  <rect class="sem-card" x="42" y="110" width="136" height="48" rx="8" stroke-width="1.6"/>
+  <text class="sem-neutral-text mono" x="110" y="139" font-size="15" font-weight="700" text-anchor="middle">Thread 0 (r=0)</text>
+
+  <rect class="sem-card" x="42" y="182" width="136" height="48" rx="8" stroke-width="1.6"/>
+  <text class="sem-neutral-text mono" x="110" y="211" font-size="15" font-weight="700" text-anchor="middle">Thread 1 (r=1)</text>
+
+  <rect class="sem-card" x="42" y="254" width="136" height="48" rx="8" stroke-width="1.6"/>
+  <text class="sem-neutral-text mono" x="110" y="283" font-size="15" font-weight="700" text-anchor="middle">Thread 2 (r=2)</text>
+
+  <!-- Konvergierende Pfeile auf shared Random -->
+  <line class="sem-danger-stroke" x1="178" y1="134" x2="226" y2="186" stroke-width="2.2" marker-end="url(#arr-dng)"/>
+  <line class="sem-danger-stroke" x1="178" y1="206" x2="226" y2="206" stroke-width="2.2" marker-end="url(#arr-dng)"/>
+  <line class="sem-danger-stroke" x1="178" y1="278" x2="226" y2="226" stroke-width="2.2" marker-end="url(#arr-dng)"/>
+
+  <!-- Shared Random Box -->
+  <rect class="sem-danger" x="232" y="164" width="144" height="84" rx="10" stroke-width="2"/>
+  <text class="sem-danger-text mono" x="304" y="194" font-size="15.5" font-weight="700" text-anchor="middle">sharedRng</text>
+  <text class="sem-danger-text mono" x="304" y="217" font-size="15" text-anchor="middle">NextDouble()</text>
+  <text class="sem-danger-text" x="304" y="238" font-size="15" font-weight="700" text-anchor="middle">Race Condition!</text>
+
+  <!-- Pfeil zur Korruption -->
+  <line class="sem-danger-stroke" x1="376" y1="206" x2="404" y2="206" stroke-width="2.2" marker-end="url(#arr-dng)"/>
+
+  <!-- Korruptes Ergebnis -->
+  <rect class="sem-card" x="410" y="170" width="92" height="72" rx="8" stroke-width="1.8"/>
+  <text class="sem-danger-text mono" x="456" y="198" font-size="16" font-weight="700" text-anchor="middle">0.0</text>
+  <text class="sem-danger-text" x="456" y="224" font-size="15" font-weight="700" text-anchor="middle">Korrupt!</text>
+
+  <!-- Unten links: Erklaerung -->
+  <rect class="sem-card" x="42" y="334" width="456" height="74" rx="8" stroke-width="1.5"/>
+  <text class="sem-danger-text" x="270" y="364" font-size="15" font-weight="700" text-anchor="middle">Gleichzeitige Zugriffe zerst&#246;ren den internen PRNG-Zustand</text>
+  <text class="sem-muted-text mono" x="270" y="390" font-size="15" text-anchor="middle">System.Random nicht thread-sicher &#8594; Datenverlust</text>
+
+  <!-- RECHTS: RICHTIG (Isolierte Threads + Prime-Stride-Seed) -->
+  <rect class="sem-success" x="560" y="52" width="500" height="378" rx="12" stroke-width="2.2"/>
+  <text class="sem-success-text" x="810" y="82" font-size="16.5" font-weight="700" text-anchor="middle">&#10003; Richtig: Isolierte Threads mit Prime-Stride-Seed</text>
+
+  <!-- Lane r = 0 -->
+  <rect class="sem-primary" x="572" y="110" width="124" height="48" rx="8" stroke-width="1.6"/>
+  <text class="sem-primary-text mono" x="634" y="139" font-size="15" font-weight="700" text-anchor="middle">Seed: 42</text>
+  <line class="sem-success-stroke" x1="696" y1="134" x2="708" y2="134" stroke-width="2" marker-end="url(#arr-suc)"/>
+  <rect class="sem-info" x="714" y="110" width="172" height="48" rx="8" stroke-width="1.6"/>
+  <text class="sem-info-text mono" x="800" y="139" font-size="15" font-weight="700" text-anchor="middle">PRNG + QueueSystem</text>
+  <line class="sem-success-stroke" x1="886" y1="134" x2="898" y2="134" stroke-width="2" marker-end="url(#arr-suc)"/>
+  <rect class="sem-card" x="904" y="110" width="142" height="48" rx="8" stroke-width="1.6"/>
+  <text class="sem-success-text mono" x="975" y="139" font-size="15" font-weight="700" text-anchor="middle">meanWPerRun[0]</text>
+
+  <!-- Lane r = 1 -->
+  <rect class="sem-primary" x="572" y="182" width="124" height="48" rx="8" stroke-width="1.6"/>
+  <text class="sem-primary-text mono" x="634" y="211" font-size="15" font-weight="700" text-anchor="middle">Seed: 104771</text>
+  <line class="sem-success-stroke" x1="696" y1="206" x2="708" y2="206" stroke-width="2" marker-end="url(#arr-suc)"/>
+  <rect class="sem-info" x="714" y="182" width="172" height="48" rx="8" stroke-width="1.6"/>
+  <text class="sem-info-text mono" x="800" y="211" font-size="15" font-weight="700" text-anchor="middle">PRNG + QueueSystem</text>
+  <line class="sem-success-stroke" x1="886" y1="206" x2="898" y2="206" stroke-width="2" marker-end="url(#arr-suc)"/>
+  <rect class="sem-card" x="904" y="182" width="142" height="48" rx="8" stroke-width="1.6"/>
+  <text class="sem-success-text mono" x="975" y="211" font-size="15" font-weight="700" text-anchor="middle">meanWPerRun[1]</text>
+
+  <!-- Lane r = 2 -->
+  <rect class="sem-primary" x="572" y="254" width="124" height="48" rx="8" stroke-width="1.6"/>
+  <text class="sem-primary-text mono" x="634" y="283" font-size="15" font-weight="700" text-anchor="middle">Seed: 209500</text>
+  <line class="sem-success-stroke" x1="696" y1="278" x2="708" y2="278" stroke-width="2" marker-end="url(#arr-suc)"/>
+  <rect class="sem-info" x="714" y="254" width="172" height="48" rx="8" stroke-width="1.6"/>
+  <text class="sem-info-text mono" x="800" y="283" font-size="15" font-weight="700" text-anchor="middle">PRNG + QueueSystem</text>
+  <line class="sem-success-stroke" x1="886" y1="278" x2="898" y2="278" stroke-width="2" marker-end="url(#arr-suc)"/>
+  <rect class="sem-card" x="904" y="254" width="142" height="48" rx="8" stroke-width="1.6"/>
+  <text class="sem-success-text mono" x="975" y="283" font-size="15" font-weight="700" text-anchor="middle">meanWPerRun[2]</text>
+
+  <!-- Unten rechts: Erklaerung -->
+  <rect class="sem-card" x="572" y="334" width="474" height="74" rx="8" stroke-width="1.5"/>
+  <text class="sem-success-text mono" x="809" y="364" font-size="15.5" font-weight="700" text-anchor="middle">seed = 42 + r * 104729</text>
+  <text class="sem-muted-text" x="809" y="390" font-size="15" text-anchor="middle">Kein Lock, keine Race Condition, disjunkte &amp; reproduzierbare L&#228;ufe</text>
+</svg>

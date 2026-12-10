@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-45 0 570 380" width="570" height="380">
+  <defs>
+    <!-- @svg-palette-defs:start -->
+    <linearGradient id="grad-sem-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="grad-sem-primary-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f9ff" />
+      <stop offset="100%" stop-color="#bae6fd" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0369a1" />
+      <stop offset="100%" stop-color="#075985" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4" />
+      <stop offset="100%" stop-color="#dcfce7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#166534" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb" />
+      <stop offset="100%" stop-color="#fef3c7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#92400e" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef2f2" />
+      <stop offset="100%" stop-color="#fee2e2" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dc2626" />
+      <stop offset="100%" stop-color="#b91c1c" />
+    </linearGradient>
+    <linearGradient id="grad-sem-card" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f1f5f9" />
+    </linearGradient>
+    <linearGradient id="grad-sem-muted" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+    <linearGradient id="grad-sem-muted-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <!-- @svg-palette-defs:end -->
+    <marker id="arr-ax" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="sem-neutral-fill" d="M 0 1.5 L 8 5 L 0 8.5 z"/>
+    </marker>
+    <style>
+      /* @svg-palette:start */
+      .sem-primary { fill: url(#grad-sem-primary); stroke: #2563eb; }
+      .sem-primary-bg { fill: url(#grad-sem-primary); stroke: none; }
+      .sem-primary-stroke { stroke: #2563eb; }
+      .sem-primary-fill { fill: url(#grad-sem-primary-fill); }
+      .sem-primary-text { fill: #1e40af; }
+      .sem-info { fill: url(#grad-sem-info); stroke: #0369a1; }
+      .sem-info-bg { fill: url(#grad-sem-info); stroke: none; }
+      .sem-info-stroke { stroke: #0369a1; }
+      .sem-info-fill { fill: url(#grad-sem-info-fill); }
+      .sem-info-text { fill: #075985; }
+      .sem-success { fill: url(#grad-sem-success); stroke: #15803d; }
+      .sem-success-bg { fill: url(#grad-sem-success); stroke: none; }
+      .sem-success-stroke { stroke: #15803d; }
+      .sem-success-fill { fill: url(#grad-sem-success-fill); }
+      .sem-success-text { fill: #166534; }
+      .sem-warning { fill: url(#grad-sem-warning); stroke: #b45309; }
+      .sem-warning-bg { fill: url(#grad-sem-warning); stroke: none; }
+      .sem-warning-stroke { stroke: #b45309; }
+      .sem-warning-fill { fill: url(#grad-sem-warning-fill); }
+      .sem-warning-text { fill: #92400e; }
+      .sem-danger { fill: url(#grad-sem-danger); stroke: #dc2626; }
+      .sem-danger-bg { fill: url(#grad-sem-danger); stroke: none; }
+      .sem-danger-stroke { stroke: #dc2626; }
+      .sem-danger-fill { fill: url(#grad-sem-danger-fill); }
+      .sem-danger-text { fill: #991b1b; }
+      .sem-card { fill: url(#grad-sem-card); stroke: #cbd5e1; }
+      .sem-card-bg { fill: url(#grad-sem-card); stroke: none; }
+      .sem-card-stroke { stroke: #cbd5e1; }
+      .sem-card-fill { fill: #cbd5e1; }
+      .sem-card-text { fill: #1e293b; }
+      .sem-muted { fill: url(#grad-sem-muted); stroke: #94a3b8; }
+      .sem-muted-bg { fill: url(#grad-sem-muted); stroke: none; }
+      .sem-muted-stroke { stroke: #94a3b8; }
+      .sem-muted-fill { fill: url(#grad-sem-muted-fill); }
+      .sem-muted-text { fill: #334155; }
+      .sem-neutral { fill: url(#grad-sem-neutral); stroke: #334155; }
+      .sem-neutral-bg { fill: url(#grad-sem-neutral); stroke: none; }
+      .sem-neutral-stroke { stroke: #334155; }
+      .sem-neutral-fill { fill: url(#grad-sem-neutral-fill); }
+      .sem-neutral-text { fill: #0f172a; }
+      /* @svg-palette:end */
+      text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; }
+    </style>
+  </defs>
+
+  <!-- OBEN: Ankunftsprozess (Rate lambda = 4 / min) -->
+  <rect x="-35" y="8" width="550" height="150" rx="10" class="sem-card" stroke-width="1.5"/>
+  <text class="sem-primary-text" x="-20" y="32" font-size="16" font-weight="700">Ankunftsprozess: Rate λ = 4 / min</text>
+
+  <rect x="290" y="14" width="212" height="28" rx="6" class="sem-primary" stroke-width="1.5"/>
+  <text class="sem-primary-text mono" x="396" y="33" font-size="13.5" font-weight="700" text-anchor="middle">1/λ = 0,25 min (15 s)</text>
+
+  <!-- Zeitachse oben -->
+  <line class="sem-neutral-stroke" x1="-10" y1="114" x2="454" y2="114" stroke-width="2" marker-end="url(#arr-ax)"/>
+  <text class="sem-neutral-text" x="460" y="119" font-size="13.5" font-weight="700">t [min]</text>
+
+  <!-- Ankunftsmarker: t = 0.00, 0.10, 0.25, 0.75, 1.00 (x = 15 + 425*t) -->
+  <line class="sem-primary-stroke" x1="15" y1="84" x2="15" y2="114" stroke-width="2.5"/>
+  <circle class="sem-primary-fill" cx="15" cy="84" r="4.5"/>
+
+  <line class="sem-primary-stroke" x1="57.5" y1="84" x2="57.5" y2="114" stroke-width="2.5"/>
+  <circle class="sem-primary-fill" cx="57.5" cy="84" r="4.5"/>
+
+  <line class="sem-primary-stroke" x1="121.3" y1="84" x2="121.3" y2="114" stroke-width="2.5"/>
+  <circle class="sem-primary-fill" cx="121.3" cy="84" r="4.5"/>
+
+  <line class="sem-primary-stroke" x1="333.8" y1="84" x2="333.8" y2="114" stroke-width="2.5"/>
+  <circle class="sem-primary-fill" cx="333.8" cy="84" r="4.5"/>
+
+  <line class="sem-primary-stroke" x1="440" y1="84" x2="440" y2="114" stroke-width="2.5"/>
+  <circle class="sem-primary-fill" cx="440" cy="84" r="4.5"/>
+
+  <!-- Zwischenankunftszeiten T_A -->
+  <text class="sem-info-text mono" x="-22" y="61" font-size="13.5" font-weight="700">T_A:</text>
+
+  <!-- 0,10 (15..57.5) -->
+  <line class="sem-info-stroke" x1="17" y1="70" x2="55.5" y2="70" stroke-width="1.8"/>
+  <line class="sem-info-stroke" x1="17" y1="66" x2="17" y2="74" stroke-width="1.8"/>
+  <line class="sem-info-stroke" x1="55.5" y1="66" x2="55.5" y2="74" stroke-width="1.8"/>
+  <text class="sem-info-text mono" x="36.3" y="60" font-size="13" font-weight="700" text-anchor="middle">0,10</text>
+
+  <!-- 0,15 (57.5..121.3) -->
+  <line class="sem-info-stroke" x1="59.5" y1="70" x2="119.3" y2="70" stroke-width="1.8"/>
+  <line class="sem-info-stroke" x1="59.5" y1="66" x2="59.5" y2="74" stroke-width="1.8"/>
+  <line class="sem-info-stroke" x1="119.3" y1="66" x2="119.3" y2="74" stroke-width="1.8"/>
+  <text class="sem-info-text mono" x="89.4" y="60" font-size="13" font-weight="700" text-anchor="middle">0,15</text>
+
+  <!-- 0,50 (121.3..333.8) -->
+  <line class="sem-warning-stroke" x1="123.3" y1="70" x2="331.8" y2="70" stroke-width="2"/>
+  <line class="sem-warning-stroke" x1="123.3" y1="66" x2="123.3" y2="74" stroke-width="2"/>
+  <line class="sem-warning-stroke" x1="331.8" y1="66" x2="331.8" y2="74" stroke-width="2"/>
+  <text class="sem-warning-text mono" x="227.5" y="60" font-size="13" font-weight="700" text-anchor="middle">0,50 (langer Abstand)</text>
+
+  <!-- 0,25 (333.8..440) -->
+  <line class="sem-info-stroke" x1="335.8" y1="70" x2="438" y2="70" stroke-width="1.8"/>
+  <line class="sem-info-stroke" x1="335.8" y1="66" x2="335.8" y2="74" stroke-width="1.8"/>
+  <line class="sem-info-stroke" x1="438" y1="66" x2="438" y2="74" stroke-width="1.8"/>
+  <text class="sem-info-text mono" x="386.9" y="60" font-size="13" font-weight="700" text-anchor="middle">0,25</text>
+
+  <!-- Zeit-Ticks oben -->
+  <text class="sem-muted-text mono" x="15" y="136" font-size="13" text-anchor="middle">0,00</text>
+  <text class="sem-muted-text mono" x="121.3" y="136" font-size="13" text-anchor="middle">0,25</text>
+  <text class="sem-muted-text mono" x="333.8" y="136" font-size="13" text-anchor="middle">0,75</text>
+  <text class="sem-muted-text mono" x="440" y="136" font-size="13" text-anchor="middle">1,00</text>
+
+  <!-- UNTEN: Bedienprozess (Rate mu = 5 / min, T_S ~ Exp(mu)) -->
+  <rect x="-35" y="170" width="550" height="202" rx="10" class="sem-card" stroke-width="1.5"/>
+  <text class="sem-success-text" x="-20" y="194" font-size="16" font-weight="700">Bedienprozess: Rate μ = 5 / min (T_S ~ Exp(μ))</text>
+
+  <!-- Schattierte Fläche unter f(t) -->
+  <path class="sem-success-bg" opacity="0.75" d="M 15.0 338.0 L 15.0 223.5 L 25.6 236.9 L 36.3 248.8 L 46.9 259.3 L 57.5 268.5 L 68.1 276.7 L 78.8 283.9 L 89.4 290.3 L 100.0 295.9 L 110.6 300.8 L 121.3 305.2 L 131.9 309.0 L 142.5 312.4 L 153.1 315.4 L 163.8 318.1 L 174.4 320.4 L 185.0 322.5 L 195.6 324.3 L 206.3 325.9 L 216.9 327.3 L 227.5 328.6 L 238.1 329.7 L 248.8 330.7 L 259.4 331.5 L 270.0 332.3 L 280.6 333.0 L 291.3 333.6 L 301.9 334.1 L 312.5 334.5 L 323.1 334.9 L 333.8 335.3 L 344.4 335.6 L 355.0 335.9 L 365.6 336.1 L 376.3 336.4 L 386.9 336.6 L 397.5 336.7 L 408.1 336.9 L 418.8 337.0 L 429.4 337.1 L 440.0 337.2 L 440.0 338.0 Z"/>
+
+  <!-- Dichtekurve f(t) = 5 * exp(-5t) -->
+  <path class="sem-success-stroke" d="M 15.0 223.5 L 25.6 236.9 L 36.3 248.8 L 46.9 259.3 L 57.5 268.5 L 68.1 276.7 L 78.8 283.9 L 89.4 290.3 L 100.0 295.9 L 110.6 300.8 L 121.3 305.2 L 131.9 309.0 L 142.5 312.4 L 153.1 315.4 L 163.8 318.1 L 174.4 320.4 L 185.0 322.5 L 195.6 324.3 L 206.3 325.9 L 216.9 327.3 L 227.5 328.6 L 238.1 329.7 L 248.8 330.7 L 259.4 331.5 L 270.0 332.3 L 280.6 333.0 L 291.3 333.6 L 301.9 334.1 L 312.5 334.5 L 323.1 334.9 L 333.8 335.3 L 344.4 335.6 L 355.0 335.9 L 365.6 336.1 L 376.3 336.4 L 386.9 336.6 L 397.5 336.7 L 408.1 336.9 L 418.8 337.0 L 429.4 337.1 L 440.0 337.2" fill="none" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Achsen unten -->
+  <line class="sem-neutral-stroke" x1="15" y1="338" x2="454" y2="338" stroke-width="2" marker-end="url(#arr-ax)"/>
+  <line class="sem-neutral-stroke" x1="15" y1="338" x2="15" y2="206" stroke-width="2" marker-end="url(#arr-ax)"/>
+  <text class="sem-neutral-text" x="460" y="343" font-size="13.5" font-weight="700">t [min]</text>
+  <text class="sem-neutral-text" x="-24" y="218" font-size="13.5" font-weight="700">f(t)</text>
+
+  <!-- y-Tick bei f(0) = 5 -->
+  <line class="sem-muted-stroke" x1="10" y1="223.5" x2="15" y2="223.5" stroke-width="1.5"/>
+  <text class="sem-muted-text mono" x="4" y="228" font-size="13" text-anchor="end">5</text>
+
+  <!-- x-Ticks unten -->
+  <text class="sem-muted-text mono" x="15" y="358" font-size="13" text-anchor="middle">0</text>
+  <text class="sem-danger-text mono" x="100" y="358" font-size="13" font-weight="700" text-anchor="middle">0,20</text>
+  <text class="sem-muted-text mono" x="185" y="358" font-size="13" text-anchor="middle">0,40</text>
+  <text class="sem-muted-text mono" x="270" y="358" font-size="13" text-anchor="middle">0,60</text>
+  <text class="sem-muted-text mono" x="355" y="358" font-size="13" text-anchor="middle">0,80</text>
+  <text class="sem-muted-text mono" x="440" y="358" font-size="13" text-anchor="middle">1,00</text>
+
+  <!-- Mittelwert-Markierung 1/mu = 0,20 min -->
+  <line class="sem-danger-stroke" x1="100" y1="338" x2="100" y2="248" stroke-width="2" stroke-dasharray="5,4"/>
+  <circle class="sem-danger-fill" cx="100" cy="295.9" r="4.5"/>
+  <line class="sem-danger-stroke" x1="100" y1="248" x2="175" y2="248" stroke-width="1.8"/>
+
+  <rect x="175" y="222" width="265" height="52" rx="7" class="sem-danger" stroke-width="1.5"/>
+  <text class="sem-danger-text" x="307.5" y="242" font-size="13.5" font-weight="700" text-anchor="middle">Mittelwert: 1/μ = 0,20 min (12 s)</text>
+  <text class="sem-neutral-text mono" x="307.5" y="263" font-size="13" font-weight="700" text-anchor="middle">f(t) = 5 · exp(−5t)</text>
+</svg>

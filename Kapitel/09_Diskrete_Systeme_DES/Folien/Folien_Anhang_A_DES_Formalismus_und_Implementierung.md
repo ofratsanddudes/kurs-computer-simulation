@@ -20,7 +20,7 @@ Vertiefende Domänenbeispiele, mathematischer DES-Formalismus, vollständige C#-
 
 - Typische DES-Anwendungsfelder: Warteschlangen, Produktionslinien & Computernetzwerke
 - Abstrakter Formalismus ($\vec{z}(t)$, Übergangsfunktion $f$, Ereignisplanung $g$, Liste $L$)
-- Vollständige C#-Klassenstruktur (`State`, `Event`, `Simulation`, `ArrivalEvent`, `DepartureEvent`)
+- Vollständige C#-Klassenstruktur (`State`, `Event`, `ArrivalEvent`, `DepartureEvent`) & Mehrkanal-Erweiterung ($c > 1$)
 - Aufzeichnung von Zeitreihen & Wartezeiten-Histogrammen mit `ScottPlot 5`
 
 ---
@@ -118,6 +118,7 @@ Dieser Abschnitt umfasst die folgenden Inhalte:
 
 - Datenklassen `State` und `Event`-Hierarchie aus dem Vorlesungsbeispiel `DynamischWarteschlange`
 - Vollständige Ereignisbehandlung in `Simulation.Run()`
+- Mehrkanal-Erweiterung ($c > 1$ Server) für Parallelschaltungen und Laborvorlage
 - Visualisierung von $L(t)$ und Wartezeiten-Histogramm $W_i$ mit `ScottPlot 5`
 
 ---
@@ -211,6 +212,48 @@ else
 </div>
 
 > **Kernmuster:** `Arrival` plant bei freier Station eine `Departure` mit `serviceTime`; `Departure` liest `arrivalTime`, misst `waitTime`, zieht die nächste `serviceTime` und plant über `Add(...)` neu ein.
+
+---
+
+### Mehrkanal-Erweiterung ($c > 1$ Server)
+
+<div class="columns top">
+<div class="two">
+
+- **Zustandszähler:** `int busyServers` ($0 \le \text{busyServers} \le c$) ersetzt `bool isBusy` ($c = 1$).
+- **Ankunft:** Bei `busyServers < Servers` folgt `busyServers++` + Abfahrt; sonst `waitingQueue.Enqueue(...)`.
+- **Abfahrt:** Bei `waitingQueue.Count > 0` folgt `var next = waitingQueue.Dequeue()` + neue Abfahrt; sonst `busyServers--`.
+- **Auslastung & Labor:** $\rho = \lambda / (c\mu)$ – z. B. in **Track A** (Lackierstraße, $c = 3$) & **Track B** (Achterbahn, $c = 3$).
+
+</div>
+<div class="two">
+
+<style scoped>
+pre { font-size: 0.52em; line-height: 1.15; }
+</style>
+
+```csharp
+// Ankunft (Arrival)
+if (busyServers < Servers) {
+    busyServers++;
+    ScheduleDeparture(Clock + NextServiceTime());
+} else {
+    waitingQueue.Enqueue(customer);
+}
+
+// Abfahrt (Departure)
+if (waitingQueue.Count > 0) {
+    var next = waitingQueue.Dequeue();
+    ScheduleDeparture(Clock + NextServiceTime());
+} else {
+    busyServers--;
+}
+```
+
+</div>
+</div>
+
+> **Invariante:** $0 \le \text{busyServers} \le c$; `waitingQueue.Count > 0` nur bei `busyServers == Servers`.
 
 ---
 
