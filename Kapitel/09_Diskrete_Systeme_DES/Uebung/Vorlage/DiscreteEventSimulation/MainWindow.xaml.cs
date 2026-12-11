@@ -149,7 +149,7 @@ namespace DiscreteEventSimulation
             // TODO [Stufe 1 - Aufgabe 1.3]:
             // Erhöhen Sie die Anzahl der Replikationen auf R = 100 und parallelisieren Sie
             // die Schleife mittels `Parallel.For(0, replications, r => ...)`!
-            // Nutzen Sie den deterministischen Seed `42 + r * 104729` (vgl. Kapitel 09, Abschnitt 9.7).
+            // Nutzen Sie den deterministischen Seed `42 + r * 104729` (vgl. Kapitel 09, Abschnitt 9.4).
             int replications = 5;
             double[] meanWPerRun = new double[replications];
             double[] meanLqPerRun = new double[replications];

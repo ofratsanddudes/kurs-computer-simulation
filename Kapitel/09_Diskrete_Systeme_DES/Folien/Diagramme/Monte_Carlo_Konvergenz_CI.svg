@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-45 0 570 380" width="570" height="380">
+  <defs>
+    <!-- @svg-palette-defs:start -->
+    <linearGradient id="grad-sem-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="grad-sem-primary-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f9ff" />
+      <stop offset="100%" stop-color="#bae6fd" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0369a1" />
+      <stop offset="100%" stop-color="#075985" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4" />
+      <stop offset="100%" stop-color="#dcfce7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#166534" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb" />
+      <stop offset="100%" stop-color="#fef3c7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#92400e" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef2f2" />
+      <stop offset="100%" stop-color="#fee2e2" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dc2626" />
+      <stop offset="100%" stop-color="#b91c1c" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <!-- @svg-palette-defs:end -->
+    <marker id="arr-ax4" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="sem-neutral-fill" d="M 0 1.5 L 8 5 L 0 8.5 z"/>
+    </marker>
+    <style>
+      /* @svg-palette:start */
+      .sem-primary { fill: url(#grad-sem-primary); stroke: #2563eb; }
+      .sem-primary-bg { fill: url(#grad-sem-primary); stroke: none; }
+      .sem-primary-stroke { stroke: #2563eb; }
+      .sem-primary-fill { fill: url(#grad-sem-primary-fill); }
+      .sem-primary-text { fill: #1e40af; }
+      .sem-info { fill: url(#grad-sem-info); stroke: #0369a1; }
+      .sem-info-bg { fill: url(#grad-sem-info); stroke: none; }
+      .sem-info-stroke { stroke: #0369a1; }
+      .sem-info-fill { fill: url(#grad-sem-info-fill); }
+      .sem-info-text { fill: #075985; }
+      .sem-success { fill: url(#grad-sem-success); stroke: #15803d; }
+      .sem-success-bg { fill: url(#grad-sem-success); stroke: none; }
+      .sem-success-stroke { stroke: #15803d; }
+      .sem-success-fill { fill: url(#grad-sem-success-fill); }
+      .sem-success-text { fill: #166534; }
+      .sem-warning { fill: url(#grad-sem-warning); stroke: #b45309; }
+      .sem-warning-bg { fill: url(#grad-sem-warning); stroke: none; }
+      .sem-warning-stroke { stroke: #b45309; }
+      .sem-warning-fill { fill: url(#grad-sem-warning-fill); }
+      .sem-warning-text { fill: #92400e; }
+      .sem-danger { fill: url(#grad-sem-danger); stroke: #dc2626; }
+      .sem-danger-bg { fill: url(#grad-sem-danger); stroke: none; }
+      .sem-danger-stroke { stroke: #dc2626; }
+      .sem-danger-fill { fill: url(#grad-sem-danger-fill); }
+      .sem-danger-text { fill: #991b1b; }
+      .sem-neutral { fill: url(#grad-sem-neutral); stroke: #334155; }
+      .sem-neutral-bg { fill: url(#grad-sem-neutral); stroke: none; }
+      .sem-neutral-stroke { stroke: #334155; }
+      .sem-neutral-fill { fill: url(#grad-sem-neutral-fill); }
+      .sem-neutral-text { fill: #0f172a; }
+      /* @svg-palette:end */
+      text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; }
+    </style>
+  </defs>
+
+  <text class="sem-primary-text" x="240" y="26" font-size="16" font-weight="700" text-anchor="middle">95%-Konfidenzintervall schrumpft mit 1 / √R</text>
+
+  <!-- Achsen: x=25..490, y=55..300 -->
+  <line class="sem-neutral-stroke" x1="35" y1="295" x2="495" y2="295" stroke-width="2" marker-end="url(#arr-ax4)"/>
+  <line class="sem-neutral-stroke" x1="35" y1="295" x2="35" y2="48" stroke-width="2" marker-end="url(#arr-ax4)"/>
+  <text class="sem-neutral-text" x="502" y="300" font-size="14" font-weight="700">R</text>
+  <text class="sem-neutral-text" x="10" y="58" font-size="14" font-weight="700">W</text>
+
+  <!-- Wahrer Wert W = 1,00 min bei y = 175 -->
+  <line class="sem-primary-stroke" x1="35" y1="175" x2="480" y2="175" stroke-width="2" stroke-dasharray="6,4"/>
+  <text class="sem-primary-text mono" x="22" y="180" font-size="13.5" font-weight="700" text-anchor="end">1,00</text>
+  <text class="sem-primary-text" x="476" y="76" font-size="13.5" font-weight="700" text-anchor="end">Linie: Wahrer Wert E[W] = 1,00</text>
+
+  <!-- R = 5 (x=115): breites CI (+/- 80px symmetrisch um Stichprobenmittel cy=166) -->
+  <line class="sem-danger-stroke" x1="115" y1="86" x2="115" y2="246" stroke-width="4"/>
+  <line class="sem-danger-stroke" x1="99" y1="86" x2="131" y2="86" stroke-width="3"/>
+  <line class="sem-danger-stroke" x1="99" y1="246" x2="131" y2="246" stroke-width="3"/>
+  <circle class="sem-danger-fill" cx="115" cy="166" r="7"/>
+  <text class="sem-danger-text mono" x="115" y="74" font-size="13.5" font-weight="700" text-anchor="middle">±0,068</text>
+  <text class="sem-neutral-text mono" x="115" y="320" font-size="14" font-weight="700" text-anchor="middle">R = 5</text>
+
+  <!-- R = 20 (x=265): halbes CI (+/- 40px symmetrisch um Stichprobenmittel cy=182) -->
+  <line class="sem-warning-stroke" x1="265" y1="142" x2="265" y2="222" stroke-width="4"/>
+  <line class="sem-warning-stroke" x1="249" y1="142" x2="281" y2="142" stroke-width="3"/>
+  <line class="sem-warning-stroke" x1="249" y1="222" x2="281" y2="222" stroke-width="3"/>
+  <circle class="sem-warning-fill" cx="265" cy="182" r="7"/>
+  <text class="sem-warning-text mono" x="265" y="130" font-size="13.5" font-weight="700" text-anchor="middle">±0,034</text>
+  <text class="sem-neutral-text mono" x="265" y="320" font-size="14" font-weight="700" text-anchor="middle">R = 20</text>
+  <text class="sem-warning-text" x="265" y="247" font-size="13" font-weight="700" text-anchor="middle">4× Läufe ⇒ ½ Fehler</text>
+
+  <!-- R = 100 (x=415): enges CI (+/- 18px symmetrisch um Stichprobenmittel cy=174) -->
+  <line class="sem-success-stroke" x1="415" y1="156" x2="415" y2="192" stroke-width="4"/>
+  <line class="sem-success-stroke" x1="399" y1="156" x2="431" y2="156" stroke-width="3"/>
+  <line class="sem-success-stroke" x1="399" y1="192" x2="431" y2="192" stroke-width="3"/>
+  <circle class="sem-success-fill" cx="415" cy="174" r="7"/>
+  <text class="sem-success-text mono" x="415" y="144" font-size="13.5" font-weight="700" text-anchor="middle">±0,015</text>
+  <text class="sem-neutral-text mono" x="415" y="320" font-size="14" font-weight="700" text-anchor="middle">R = 100</text>
+  <text class="sem-success-text" x="415" y="217" font-size="13" font-weight="700" text-anchor="middle">20× Läufe ⇒ ÷4,5</text>
+
+  <!-- Formel unten -->
+  <rect class="sem-info" x="35" y="336" width="445" height="36" rx="7" stroke-width="1.6"/>
+  <text class="sem-info-text mono" x="257" y="359" font-size="13.5" font-weight="700" text-anchor="middle">CI_95% = W̄ ± 1,96 · (s / √R)   [SE = s / √R]</text>
+</svg>

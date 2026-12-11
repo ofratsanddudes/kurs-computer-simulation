@@ -39,7 +39,7 @@ Präsentation der Hausübung aus Termin 09 (**Stufe 1: Basisaufgabe** + **Stufe 
 - Puffer mit Blocking ($K = 25$) & Abweisung
 - Prioritätswarteschlange (Express vs. Standard)
 - Numerische Verifikation via Little's Gesetz
-- *Code-Defense:* Welford-Varianz & Konfidenz
+- *Code-Defense:* Zeitintegral & 95-%-Konfidenz
 
 </div>
 <div class="two">

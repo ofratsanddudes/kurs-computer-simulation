@@ -3,7 +3,7 @@
 Dieses Verzeichnis bündelt alle Unterlagen für **Kapitel 09 (`09_Diskrete_Systeme_DES`)** der Lehrveranstaltung *Systemsimulation / Digitaler Zwilling*:
 
 - **Didaktisches Konzept & Lernziele:** [`Konzept.md`](./Konzept.md)
-- **Vorlesungsfolien (MARP):** [`Folien/Folien.md`](./Folien/Folien.md)
+- **Vorlesungsfolien (MARP):** [`Folien/Folien.md`](./Folien/Folien.md) *(optionale Selbststudium-Anhänge: [Anhang A](./Folien/Folien_Anhang_A_DES_Formalismus_und_Implementierung.md) | [Anhang B](./Folien/Folien_Anhang_B_Verteilungen_und_Herleitungen.md) | [Anhang C](./Folien/Folien_Anhang_C_Welford_Chan_und_Parallele_Reduktion.md))*
 - **Übungsblatt & Programmieraufgabe:** [`Uebung/Aufgabenblatt.md`](./Uebung/Aufgabenblatt.md) (C#-Vorlage: [`Uebung/Vorlage/DiscreteEventSimulation.sln`](./Uebung/Vorlage/DiscreteEventSimulation.sln))
 - **Moodle-Abschnitt (Text & Banner):** [`Moodle/Text.md`](./Moodle/Text.md)
 

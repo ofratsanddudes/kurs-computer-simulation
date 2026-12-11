@@ -24,7 +24,7 @@ namespace DiscreteEventSimulation.Random
             Mean = mean;
             StdDev = stdDev;
 
-            // Parameterumrechnung in den logarithmischen Raum (vgl. Kapitel 09, Abschnitt 9.6):
+            // Parameterumrechnung in den logarithmischen Raum (vgl. Kapitel 09, Abschnitt 9.3):
             // sigma^2 = ln(1 + s^2 / m^2),  mu = ln(m) - 0.5 * sigma^2
             double sigma2 = Math.Log(1.0 + (stdDev * stdDev) / (mean * mean));
             SigmaLog = Math.Sqrt(sigma2);
