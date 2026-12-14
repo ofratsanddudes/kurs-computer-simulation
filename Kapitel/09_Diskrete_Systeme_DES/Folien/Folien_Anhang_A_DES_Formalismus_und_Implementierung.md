@@ -128,9 +128,6 @@ Dieser Abschnitt umfasst die folgenden Inhalte:
 <div class="columns top">
 <div class="two">
 
-<style scoped>
-pre { font-size: 0.64em; line-height: 1.22; }
-</style>
 
 ```csharp
 namespace DynamischWarteschlange.Model
@@ -171,9 +168,6 @@ namespace DynamischWarteschlange.Model
 <div class="columns top">
 <div class="two">
 
-<style scoped>
-pre { font-size: 0.62em; line-height: 1.2; }
-</style>
 
 ```csharp
 // Ankunftsereignis (ArrivalEvent)
@@ -228,9 +222,6 @@ else
 </div>
 <div class="two">
 
-<style scoped>
-pre { font-size: 0.52em; line-height: 1.15; }
-</style>
 
 ```csharp
 // Ankunft (Arrival)

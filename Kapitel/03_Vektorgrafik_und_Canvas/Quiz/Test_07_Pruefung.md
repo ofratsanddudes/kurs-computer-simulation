@@ -128,8 +128,8 @@ Ordnen Sie die folgenden Charakteristika dem jeweils passenden numerischen Konze
 * Zweistufiges Verfahren 2. Ordnung, das den Mittelwert aus Start- und Prädiktor-Steigung bildet. $\to$ **Heun-Verfahren (Runge-Kutta 2. Ordnung)**
 * Modifiziertes Euler-Verfahren, das zuerst v_n+1 berechnet und damit y_n+1 energieerhaltend fortschreibt. $\to$ **Semi-implizites (symplektisches) Euler-Verfahren**
 * Bedingung s <= 0,25, die verhindert, dass sich Fehler im expliziten 2D-Wärmegitter aufschaukeln. $\to$ **2D-Von-Neumann- / CFL-Stabilitätsbedingung**
-* *(Überhang-Distraktor)* $\to$ Cholesky-Matrixfaktorisierung für statische Fachwerke
-* *(Überhang-Distraktor)* $\to$ Ereignisdiskrete Warteschlangen-Simulation (Kendall)
+* *(Überhang-Distraktor)* $\to$ Implizites Euler-Verfahren (unbedingt stabil, erfordert Gleichungssystem)
+* *(Überhang-Distraktor)* $\to$ Robinscher Wärmeübergangs-Koeffizient (3. Art an Fluidgrenzen)
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -151,10 +151,10 @@ Eine rechteckige Platte ist geometrisch und thermisch exakt spiegelsymmetrisch z
   * *Feedback:* Richtig! Wegen T(-x) = T(+x) verschwindet an der Symmetrieachse die horizontale Ableitung dT/dx = 0, was exakt einer adiabaten Neumann-Wand entspricht.
 * [ ] (0%) Eine Dirichlet-Randbedingung mit T = 0 °C, weil sich die Wärmeströme in der Plattenmitte zu Null addieren.
   * *Feedback:* Falsch. An der Symmetrieachse ist der Wärmestrom (die Ableitung dT/dx) gleich Null, nicht aber die Temperatur T selbst!
-* [ ] (0%) Eine zufällig schwankende Temperaturvorgabe, um die fehlende rechte Plattenhälfte statistisch zu ersetzen.
-  * *Feedback:* Falsch. Das Wärmeleitungsproblem ist rein deterministisch; Zufallswerte würden die physikalische Lösung verfälschen.
-* [ ] (0%) Gar keine Randbedingung, sodass der 5-Punkt-Stern am rechten Rand einfach auf nicht existente Indizes zugreift.
-  * *Feedback:* Falsch. Jeder Rand eines diskreten Rechengebiets benötigt eine wohldefinierte Randbedingung, sonst entsteht eine IndexOutOfRangeException.
+* [ ] (0%) Eine inhomogene Neumann-Randbedingung mit konstantem Wärmestrom in Richtung der fehlenden Plattenhälfte.
+  * *Feedback:* Falsch. Wegen der Spiegelsymmetrie heben sich die Flüsse auf; der Wärmestrom über die Symmetrielinie ist exakt Null (homogen).
+* [ ] (0%) Eine Dirichlet-Randbedingung mit der mittleren Umgebungstemperatur, um die Symmetrieachse zu fixieren.
+  * *Feedback:* Falsch. Die Temperatur entlang der Symmetrieachse verändert sich zeitlich mit dem Wärmefeld und darf nicht auf einen Festwert fixiert werden.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -179,10 +179,10 @@ Welcher schwerwiegende Fehler entsteht dadurch ab dem **zweiten** Zeitschritt?
   * *Feedback:* Richtig! T = T_next kopiert nur die Speicherreferenz; ab dem nächsten Schritt zeigen T und T_next auf denselben Speicherblock (für einen echten Swap bräuchte man (T, T_next) = (T_next, T)).
 * [ ] (0%) In C# ist die Zuweisung einer Array-Variablen an eine andere syntaktisch verboten und kompiliert nicht.
   * *Feedback:* Falsch. Arrays sind in C# Referenztypen; die Zuweisung T = T_next ist syntaktisch völlig legal, erzeugt aber das gefährliche Referenz-Aliasing.
-* [ ] (0%) Der Garbage Collector löscht durch diese Zeile sofort beide Arrays noch während des laufenden Schritts.
-  * *Feedback:* Falsch. Solange eine aktive Variable (T und T_next) auf das zweite Array verweist, wird dieses Array niemals vom Garbage Collector freigegeben.
-* [ ] (0%) Die Zuweisung T = T_next setzt alle gespeicherten Temperaturwerte im Array automatisch auf 0.0 zurück.
-  * *Feedback:* Falsch. Eine Referenz-Zuweisung verändert keine Array-Inhalte, sondern biegt lediglich den Zeiger T auf das Objekt von T_next um.
+* [ ] (0%) Die Zuweisung T = T_next kopiert automatisch alle Elemente von T_next nach T, ist aber langsamer als Array.Copy.
+  * *Feedback:* Falsch. Da Arrays in C# Referenztypen sind, kopiert T = T_next keine Elemente, sondern nur den Zeiger auf dasselbe Heap-Objekt.
+* [ ] (0%) Ab Schritt 2 wird nur noch der alte Zustand von T gelesen, sodass sich das Temperaturfeld nicht mehr ändert.
+  * *Feedback:* Falsch. Ab Schritt 2 verweisen T und T_next auf denselben Puffer; jede Änderung in T_next überschreibt sofort auch T (In-Place-Verfälschung).
 
 **Musterherleitung & Gesamt-Feedback:**
 

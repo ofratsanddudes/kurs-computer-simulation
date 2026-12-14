@@ -891,12 +891,12 @@ Die Software- und Visualisierungs-Infrastruktur (**Block 1: T01–T06**) steht v
 </div>
 <div class="two">
 
-#### Stufe 2 – Track B: Zombie-Horde & Boids (Game)
-- **Szenario:** Schwarm-Simulation à la Craig Reynolds
-- $50\,000+$ Boids/Zombies mit Nachbarschaftssuche
-- Single-Thread bricht bei 12 FPS ein
-- Mit `Parallel.For` flüssige 60 FPS auf allen Kernen
-- Reaktives WPF-Dashboard mit Live-FPS-Zähler
+#### Stufe 2 – Track B: Partikel-Schwarm (Game)
+- **Szenario:** Interaktives Partikel-Schwarm-Minispiel auf `ParticleField`
+- $100\,000$ Partikel mit stochastischem Rauschen (`Random.Shared`)
+- Striktes Double-Buffering (`Current` $\to$ `Next`)
+- `Parallel.For`, $v_{\max}$-Limit & Maus-Attraktor
+- Reaktives WPF-Dashboard mit Amdahl-Reihe
 
 </div>
 </div>

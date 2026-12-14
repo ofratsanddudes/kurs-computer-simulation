@@ -137,7 +137,7 @@ Ordnen Sie den vier ingenieurwissenschaftlichen Aufgabenstellungen jeweils das n
 * Berechnung eines räumlichen Tragwerks mit über hunderttausend Freiheitsgraden und überwiegend Nulleinträgen $\to$ **Sparse Cholesky oder iteratives Verfahren Konjugierter Gradienten (CG)**
 * Bestimmung der Gelenkwinkel eines Roboterarms für eine vorgegebene Zielposition im Arbeitsraum $\to$ **Iteratives Newton-Raphson-Verfahren oder Damped Least Squares**
 * *(Überhang-Distraktor)* $\to$ Direktes Anwenden der Cholesky-Faktorisierung auf die ungelagerte Matrix K
-* *(Überhang-Distraktor)* $\to$ Einmalige lineare Cholesky-Lösung der Jacobi-Matrix J ohne Iterationsschleife
+* *(Überhang-Distraktor)* $\to$ Einmalige lineare Cholesky-Lösung der Jacobi-Matrix J für beliebige Zielpunkte
 
 **Musterherleitung & Gesamt-Feedback:**
 

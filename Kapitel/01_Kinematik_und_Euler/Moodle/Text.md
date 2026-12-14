@@ -8,5 +8,5 @@ Zum Auftakt klären wir die Taxonomie technischer Modelle, das Konzept des Digit
 **Übungsaufgaben für diesen Termin:**
 * **Stufe 1 (Basisaufgabe):** C#-Konsolenmodell für den schiefen Wurf im Vakuum mit explizitem Euler-Verfahren, Prädiktor-Korrektor-Verfahren nach Heun (RK2), linearer Auftreff-Interpolation und automatisierter Unit-Test-Prüfung gegen die analytische Referenzlösung.
 * 🏭 **Stufe 2 – Track A (Industrie):** *Hydraulikzylinder-Endlagendämpfung* – Modellierung nichtlinearer Blendenreibung und Kontaktanschlagfeder, Schrittweiten-Stabilitätsstudie und Vergleich von Euler mit Heun (Runge-Kutta 2. Ordnung).
-* 🎮 **Stufe 2 – Track B (Game):** *„Artillery Strike / Retro Tanks“* – 2D-Ballistik mit quadratischem Luftwiderstand, stochastischen Windböen, automatischem Zielwinkelsucher und exakter Geländekollisions-Interpolation.
+* 🎮 **Stufe 2 – Track B (Game):** *„Retro Artillery Duel“* – 2D-Ballistik auf ebenem Boden mit quadratischem Luftwiderstand, Relativwind, Schrittweiten- und Windparameterstudie sowie Vergleich von Euler mit Heun (Runge-Kutta 2. Ordnung).
 * *(Hinweis: Wählen Sie für Stufe 2 genau einen Track – Track A ODER Track B!)*

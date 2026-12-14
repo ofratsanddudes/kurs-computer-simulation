@@ -112,8 +112,8 @@ Ordnen Sie die folgenden Eigenschaften und Methoden der Klasse `WriteableBitmap`
 * Gibt die Speicherbreite einer einzelnen Bildzeile in Bytes inklusive Zeilen-Padding an. $\to$ **BackBufferStride**
 * Gibt die horizontale Auflösung des Bildes als Anzahl der sichtbaren Pixel pro Zeile an. $\to$ **PixelWidth**
 * Markiert ein geändertes Rechteck im Puffer, damit WPF diesen Bereich an die GPU überträgt. $\to$ **AddDirtyRect(Int32Rect)**
-* *(Überhang-Distraktor)* $\to$ SolveLaplaceEquation()
-* *(Überhang-Distraktor)* $\to$ AutoCalculateTimeStep()
+* *(Überhang-Distraktor)* $\to$ PixelHeight
+* *(Überhang-Distraktor)* $\to$ Unlock()
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -137,8 +137,8 @@ Eine quadratische Platte ohne innere Wärmequellen wird an allen vier Außenrän
   * *Feedback:* Falsch. Überschüssige Anfangswärme fließt vollständig über die auf fester Temperatur gehaltenen Dirichlet-Ränder ab.
 * [ ] (0%) Die Anfangstemperatur legt dauerhaft fest, an welchen Rändern später Wärme ein- oder ausströmt.
   * *Feedback:* Falsch. Die Anfangsverteilung beeinflusst nur den transienten Einschwingvorgang, nicht aber das langfristige stationäre Gleichgewicht.
-* [ ] (0%) Ein stationärer Zustand wird nur erreicht, wenn die Anfangstemperatur überall exakt 0 °C beträgt.
-  * *Feedback:* Falsch. Solange die Simulation numerisch stabil ist (s <= 0,25), konvergiert jedes beliebige Anfangsfeld gegen dieselbe stationäre Lösung.
+* [ ] (0%) Bei unterschiedlichen Anfangstemperaturen stellen sich mehrere stabile Endzustände im Inneren ein.
+  * *Feedback:* Falsch. Solange die Simulation stabil ist (s <= 0,25), konvergiert jedes beliebige Anfangsfeld gegen dieselbe eindeutige stationäre Lösung.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -162,8 +162,8 @@ Welcher charakteristische Darstellungsfehler ist dadurch im angezeigten Wärmebi
   * *Feedback:* Richtig! Da jede geschriebene Zeile 44 Bytes zu früh beginnt (404 statt 448), wandert das Bild von Zeile zu Zeile um 11 Pixel schräg nach links (Scherungs-Artefakt).
 * [ ] (0%) Das Bild wird geometrisch völlig korrekt angezeigt, aber die Farben Rot und Blau sind miteinander vertauscht.
   * *Feedback:* Falsch. Ein um ein Vielfaches von 4 Bytes falscher Zeilen-Stride verschiebt die Pixelpositionen horizontal, vertauscht aber nicht R und B.
-* [ ] (0%) WPF wirft beim Aufruf von Unlock sofort eine InvalidStrideException und beendet die gesamte Anwendung.
-  * *Feedback:* Falsch. Da (y * width + x) * 4 kleiner ist als y * BackBufferStride + x * 4, bleibt der Zugriff innerhalb des gültigen Puffers und löst keine Exception aus.
+* [ ] (0%) Die fehlenden 44 Padding-Bytes pro Zeile führen am Bildende zu einer AccessViolationException im Puffer.
+  * *Feedback:* Falsch. Da (y * width + x) * 4 kleiner ist als y * BackBufferStride + x * 4, bleibt der Zugriff innerhalb des Puffers und verschiebt die Zeilen nur schräg.
 * [ ] (0%) Die erste Zeile y = 0 wird komplett schwarz gezeichnet, während alle weiteren Zeilen normal aussehen.
   * *Feedback:* Falsch. Gerade für die erste Zeile (y = 0) ist y * width * 4 = 0 identisch mit y * BackBufferStride = 0; der Versatz wächst erst mit steigendem y!
 
@@ -186,8 +186,8 @@ Welche der folgenden Aussagen zur Verwendung von `unsafe`-Codeblöcken und Zeige
   * *Feedback:* Richtig! Genau dieser Wegfall der Bounds-Checks macht Pointer so schnell, erfordert aber höchste Sorgfalt bei der Indexberechnung.
 * [ ] (-50%) Der BackBuffer eines WriteableBitmap liegt im verwalteten GC-Heap und erfordert ein fixed-Statement.
   * *Feedback:* Falsch! Der BackBuffer von WriteableBitmap liegt bereits im unverwalteten Speicher (IntPtr) und wird durch bmp.Lock() statt durch fixed fixiert.
-* [ ] (-50%) Ein unsafe-Block schaltet automatisch die 2D-Wärmeleitung auf alle Kerne der Grafikkarte frei.
-  * *Feedback:* Falsch! unsafe erlaubt lediglich CPU-seitige Zeigerarithmetik; der Code läuft weiterhin ganz normal auf der CPU.
+* [ ] (-50%) Ein unsafe-Block erzwingt bei WriteableBitmap automatisch die Synchronisation mit dem Render-Thread.
+  * *Feedback:* Falsch! unsafe erlaubt lediglich CPU-seitige Zeigerarithmetik; die Synchronisation mit dem Render-Thread erfolgt ausschließlich über Lock() und Unlock().
 
 **Musterherleitung & Gesamt-Feedback:**
 

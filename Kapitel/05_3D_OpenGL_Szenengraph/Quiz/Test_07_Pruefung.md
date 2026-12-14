@@ -98,11 +98,11 @@ private static SolidColorBrush CreateFrozenBrush(Color color)
 * `[[1]]` (Gruppe 1): `SolidColorBrush`
 * `[[2]]` (Gruppe 2): `SolidColorBrush`
 * `[[3]]` (Gruppe 3): `Freeze`
-* `[[4]]` (Gruppe 1): `WriteableBitmap`
-* `[[5]]` (Gruppe 1): `DoubleCollection`
-* `[[6]]` (Gruppe 2): `LineGeometry`
-* `[[7]]` (Gruppe 2): `TransformGroup`
-* `[[8]]` (Gruppe 3): `Clear`
+* `[[4]]` (Gruppe 1): `Pen`
+* `[[5]]` (Gruppe 1): `Color`
+* `[[6]]` (Gruppe 2): `DrawingVisual`
+* `[[7]]` (Gruppe 2): `Pen`
+* `[[8]]` (Gruppe 3): `InvalidateVisual`
 * `[[9]]` (Gruppe 3): `Clone`
 
 **Musterherleitung & Gesamt-Feedback:**
@@ -167,12 +167,12 @@ Warum belastet dieser Code den .NET Garbage Collector (insbesondere den Large Ob
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Jeder Tick allokiert ein 4 MB großes double-Array auf dem Large Object Heap und verwirft alle Plot-Objekte, statt einen vorallokierten Puffer zu nutzen.
   * *Feedback:* Exakt! 500.000 * 8 Bytes = 4 MB (> 85 KB LOH-Schwelle). Bei 60 Hz werden 240 MB/s auf dem Large Object Heap allokiert, was teure Gen-2/LOH-Collections erzwingt.
-* [ ] (0%) Die Methode MainPlot.Plot.Clear() löscht bei jedem Aufruf die Lizenzdatei von ScottPlot auf der Festplatte und lädt sie aus dem Internet nach.
-  * *Feedback:* Falsch. ScottPlot ist Open Source (MIT) ohne Lizenzdatei oder Netzwerkzugriffe.
-* [ ] (0%) Der Parameter object? sender im Event-Handler zwingt C# dazu, bei jedem Tick den gesamten Maschinencode des Programms neu zu kompilieren.
-  * *Feedback:* Falsch. Nullable-Referenzannotationen (object?) sind reine Compiler-Metadaten ohne Laufzeitkosten.
-* [ ] (0%) Arrays mit mehr als 65.536 Elementen werden in .NET grundsätzlich in die Windows-Auslagerungsdatei auf der SSD ausgelagert.
-  * *Feedback:* Falsch. Solange genügend physischer RAM vorhanden ist, liegen auch große Arrays im schnellen Hauptspeicher (auf dem LOH).
+* [ ] (0%) Die Methode Plot.Add.Signal(copy) sortiert die 500.000 Messwerte vor dem Zeichnen absteigend, um das Min/Max-Downsampling vorzubereiten.
+  * *Feedback:* Falsch. Signal sortiert die Zeitreihe niemals um (das würde den zeitlichen Verlauf zerstören), sondern tastet sie indexbasiert in O(1) ab.
+* [ ] (0%) Der Timer-Event-Handler blockiert den Ringpuffer mittels lock-Anweisung so lange, bis alle 500.000 Pixel einzeln gezeichnet wurden.
+  * *Feedback:* Falsch. Ein lock auf einen vorallokierten DataStreamer-Puffer wäre kurz; die eigentliche Ursache des Stotterns sind die 240 MB/s auf dem LOH.
+* [ ] (0%) Die Methode _ringBuffer.ToArray() kopiert die Werte in einen WPF-Visual-Tree, wodurch 500.000 UIElemente pro Tick angelegt werden.
+  * *Feedback:* Falsch. ScottPlot rendert über SkiaSharp ohne WPF-UIElemente pro Punkt; ToArray() erzeugt aber 4 MB große Arrays auf dem Large Object Heap.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -189,10 +189,10 @@ Welche **zwei** Aussagen über den Umgang mit 2D-Koordinatensystemen in **WPF Ca
   * *Feedback:* Richtig! Ohne Y-Inversion (canvasHeight - y) würden Kräfte und Geometrien vertikal gespiegelt dargestellt.
 * [x] **(50%)** ScottPlot 5 besitzt ein eigenes kartesisches Achsensystem mit nach oben wachsender Y-Achse, sodass Messwerte direkt ohne manuelle Y-Inversion übergeben werden.
   * *Feedback:* Richtig! ScottPlot übernimmt die Transformation von Datenkoordinaten in Pixelkoordinaten (inkl. Y-Inversion) intern automatisch.
-* [ ] (-50%) WPF Canvas verwendet standardmäßig Polarkoordinaten (Radius und Winkel in Grad), sodass kartesische Punkte vor dem Zeichnen umgerechnet werden müssen.
-  * *Feedback:* Falsch. WPF Canvas arbeitet mit kartesischen Bildschirmkoordinaten (X nach rechts, Y nach unten).
-* [ ] (-50%) ScottPlot 5 akzeptiert auf der Y-Achse ausschließlich normierte Werte zwischen 0.0 und 1.0 und schneidet alle größeren physikalischen Messwerte ab.
-  * *Feedback:* Falsch. ScottPlot verarbeitet beliebige double-Wertebereiche und skaliert die Achsen über Axes.AutoScale() automatisch.
+* [ ] (-50%) Auf einem nativen WPF-Canvas liegt der Ursprung (0,0) standardmäßig in der Fenstermitte, sodass negative Weltkoordinaten direkt ohne Offset gezeichnet werden.
+  * *Feedback:* Falsch. Der Ursprung eines WPF-Canvas liegt links oben bei (0,0), sodass ohne OffsetX/OffsetY negative Koordinaten außerhalb des sichtbaren Bereichs liegen.
+* [ ] (-50%) MSAGL berechnet alle Knotenpositionen bereits direkt in WPF-Pixelkoordinaten mit nach unten zeigender Y-Achse, sodass keine Transformation nötig ist.
+  * *Feedback:* Falsch. MSAGL rechnet unabhängig von WPF in einem eigenen Koordinatensystem (Y nach oben), dessen BoundingBox auf das Canvas abgebildet werden muss.
 
 **Musterherleitung & Gesamt-Feedback:**
 

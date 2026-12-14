@@ -9,7 +9,7 @@
 | :--- | :--- | :--- |
 | **Stufe 1 (Basisaufgabe)** | ca. 60 Min. | `EulerIntegrator`, Bodenkontakt-Interpolation & Heun-Verfahren auf `KinematikEuler.sln` (`1.1`–`1.4`) |
 | **Stufe 2 – Track A (Industrie)** | ca. 3–4 h *(Wahl)* | Hydraulikzylinder-Endlagendämpfung & Parameterstudie |
-| **Stufe 2 – Track B (Simulation Game)** | ca. 3–4 h *(Wahl)* | Retro Artillery Duel mit Newton-Luftwiderstand & Windböen |
+| **Stufe 2 – Track B (Simulation Game)** | ca. 3–4 h *(Wahl)* | Retro Artillery Duel mit Newton-Luftwiderstand & Windstudie |
 
 > [!IMPORTANT]
 > **Technische Rahmenbedingungen**
@@ -94,7 +94,7 @@ $$\tau = \frac{0 - y_k}{y_{k+1} - y_k} \in [0, 1] \implies t^* = t_k + \tau \cdo
 ```mermaid
 flowchart TD
     Choice(["<b>Wählen Sie genau einen Track</b><br/><i>Stufe 2 · Wahlmodell</i>"]) -->|Industrie-Fokus| A["<b>Track A: Industrie</b><br/><i>Hydraulikzylinder-Endlagendämpfung & Parameterstudie</i>"]
-    Choice -->|Game-Fokus| B["<b>Track B: Simulation Game</b><br/><i>Retro Artillery Duel mit Newton-Luftwiderstand & Windböen</i>"]
+    Choice -->|Game-Fokus| B["<b>Track B: Simulation Game</b><br/><i>Retro Artillery Duel mit Newton-Luftwiderstand & Windstudie</i>"]
     style Choice fill:#f8fafc,stroke:#475569,stroke-width:2px,color:#0f172a
     style A fill:#eff6ff,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
     style B fill:#f0fdf4,stroke:#15803d,stroke-width:2px,color:#14532d
@@ -137,10 +137,10 @@ $$m \ddot{x} = F_{\text{vor}} - F_{\text{dämpf}}(x, v) - F_{\text{anschlag}}(x)
    - Geben Sie eine ASCII-Übersichtstabelle der Spitzenverzögerung $a_{\min}$ und des maximalen Anschlagwegs $x_{\max}$ auf der Konsole aus.
 
 
-### Track B (Simulation Game): Retro Artillery Duel mit Newton-Luftwiderstand & Windböen
+### Track B (Simulation Game): Retro Artillery Duel mit Newton-Luftwiderstand & Windstudie
 
 #### Gaming-Szenario:
-Im rundenbasierten Klassiker *Retro Tank Duel* feuern zwei Panzer Artilleriegeschosse über unebenes Terrain ab. Die Ballistik soll im Gegensatz zu einfachen Arcade-Titeln auf echter Newtonscher Aerodynamik mit stochastischem Wind basieren.
+Im rundenbasierten Klassiker *Retro Artillery Duel* feuert ein Panzer auf ebenem Boden ($y = 0\,\text{m}$) ein Artilleriegeschoss auf einen Zielbunker bei festem Zielabstand $x_{\text{ziel}} = 1960\,\text{m}$ ab. Die Ballistik soll im Gegensatz zu einfachen Vakuum-Parabeln auf echter Newtonscher Aerodynamik mit konstanter Windströmung $w_x$ basieren.
 
 #### Physikalisches Modell:
 Zustandsvektor: $\mathbf{x} = \begin{bmatrix} x & y & v_x & v_y \end{bmatrix}^\top$.  
@@ -153,23 +153,24 @@ $$\dot{v}_x = -\frac{\rho \, c_{\text{w}} A}{2m} \, v_{\text{rel}} \, (v_x - w_x
 $$\dot{v}_y = -g - \frac{\rho \, c_{\text{w}} A}{2m} \, v_{\text{rel}} \, v_y$$
 Physikalische Parameter:
 - Gravitation: $g = 9{,}81\,\text{m/s}^2$, Luftdichte: $\rho = 1{,}225\,\text{kg/m}^3$
-- Granatenmasse: $m = 10{,}0\,\text{kg}$, Kaliberradius $r = 0{,}06\,\text{m}$ ($A = \pi r^2 \approx 0{,}01131\,\text{m}^2$)
-- Widerstandsbeiwert: $c_{\text{w}} = 0{,}25$
-- Startkoordinate (Abschusspunkt auf dem Gelände): $(x_0, y_0) = (0\,\text{m}, \; y_{\text{terrain}}(0) = 20{,}0\,\text{m})$, Abgangsgeschwindigkeit: $v_0 = 160\,\text{m/s}$
-- Höhenprofil des Geländes:
-  $$y_{\text{terrain}}(x) = 50 \cdot \sin(0{,}002 \cdot x) + 20 \cdot \cos(0{,}005 \cdot x)$$
-- Zielkoordinate: Feindlicher Bunker bei $x_{\text{ziel}} = 1400\,\text{m}, \; y_{\text{ziel}} = y_{\text{terrain}}(1400) \approx 31{,}83\,\text{m}$.
+- Granatenmasse: $m = 10{,}0\,\text{kg}$, Kaliberradius $r = 0{,}06\,\text{m}$ ($A = \pi r^2 \approx 0{,}01131\,\text{m}^2$), Widerstandsbeiwert: $c_{\text{w}} = 0{,}25$
+- Startkoordinate auf ebenem Boden ($y_{\text{boden}} = 0\,\text{m}$): $(x_0, y_0) = (0\,\text{m}, \; 0\,\text{m})$
+- Abgangsgeschwindigkeit: $v_0 = 160\,\text{m/s}$, fester Abschusswinkel: $\alpha = 45^\circ$
+- Zielkoordinate: Feindlicher Bunker bei $x_{\text{ziel}} = 1960\,\text{m}, \; y_{\text{ziel}} = 0\,\text{m}$ (Zielablage $\Delta x_{\text{ziel}} = x_{\text{impact}} - x_{\text{ziel}}$)
 
 #### Aufgabenstellung Track B:
-1. **Arbeitspaket B.1 – Aerodynamik-Modell & Integratoren:** Implementieren Sie die Modellklasse `BallisticEngine` mit gekapselter Vektorrechnung sowie `EulerSolver` und `HeunSolver` (RK2).
-2. **Arbeitspaket B.2 – Kollisionserkennung & Geländeschnittpunkt:**
-   - Überwachen Sie die Höhe über Grund $h_k = y_k - y_{\text{terrain}}(x_k)$ (beim Abschuss $k = 0$ ist $h_0 = 0\,\text{m}$). Ein Geländetreffer liegt im Schritt $k \to k+1$ ($k \ge 1$) vor, sobald $h_k > 0$ und $h_{k+1} \le 0$ gilt, damit der Schuss nicht bereits bei $k = 0$ sofort abbricht.
-   - Berechnen Sie den Einschlagspunkt $(x_{\text{impact}}, y_{\text{impact}})$ über lineare Nullstellen-Interpolation zwischen Schritt $k$ und $k+1$ mit $\tau = \frac{h_k}{h_k - h_{k+1}} \in [0, 1]$.
-3. **Arbeitspaket B.3 – Automatischer Schusswinkel-Finder (KI-Zielrechner):**
-   - Implementieren Sie einen Zielsuch-Algorithmus (Bisektion oder Winkelsweep in Intervallen $[10^\circ, 80^\circ]$ mit Schrittweite $0{,}1^\circ$), der bei gegebener Windgeschwindigkeit $w_x$ den Schusswinkel $\alpha$ ermittelt, bei dem das Projektil das Ziel auf $\pm 1{,}5\,\text{m}$ trifft.
-4. **Arbeitspaket B.4 – Stochastische Runden-Simulation:**
-   - Simulieren Sie 5 Schussfolgen mit stochastischem Wind $w_x \sim \mathcal{U}(-15, +15)\,\text{m/s}$.
-   - Geben Sie pro Schuss den berechneten Zielwinkel $\alpha$, die Flugdauer und eine einfache ASCII-Plot-Darstellung der Flugbahn (Matrix $80 \times 25$ Zeichen) oder einen CSV-Export aus.
+1. **Arbeitspaket B.1 – Aerodynamik-Modell (Zustandsableitung):**
+   - Implementieren Sie die Zustandsableitung $\dot{\mathbf{x}} = \mathbf{f}(t, \mathbf{x})$ mit quadratischem Luftwiderstand und Relativwind $w_x$ in einer separaten Klasse `BallisticModel`.
+   - **Selbsttest-Tipp (Golden Reference Numbers):** Bei Abschuss ($t_0 = 0\,\text{s}, \; v_0 = 160\,\text{m/s}, \; \alpha = 45^\circ, \; w_x = 0\,\text{m/s}$) beträgt $v_{x,0} = v_{y,0} \approx 113{,}137\,\text{m/s}$ und die Anfangsbeschleunigung exakt $a_{x,0} = -3{,}135\,\text{m/s}^2$, $a_{y,0} = -12{,}945\,\text{m/s}^2$.
+2. **Arbeitspaket B.2 – Numerische Integratoren & Bodenkollision:**
+   - Implementieren Sie zwei Solver-Algorithmen: `EulerSolver` (expliziter Euler) und `HeunSolver` (Heun RK2).
+   - Ermitteln Sie den Aufschlagpunkt $(x_{\text{impact}}, y_{\text{impact}} = 0\,\text{m})$ am ebenen Boden über die lineare Nullstellen-Interpolation (`InterpolateGroundImpact` aus Stufe 1), sobald nach dem ersten Schritt ($k \ge 1$) $y_{k+1} < 0$ gilt.
+3. **Arbeitspaket B.3 – Schrittweiten- & Windparameter-Studie:**
+   - Simulieren Sie den Schuss für alle Kombinationen aus Schrittweite $\Delta t \in \{0{,}01\,\text{s}, 0{,}10\,\text{s}, 0{,}50\,\text{s}\}$ und Wind $w_x \in \{-15, 0, +15\}\,\text{m/s}$ mit beiden Solvern.
+   - **Selbsttest-Tipp (Golden Reference Numbers):** Bei Windstille ($w_x = 0\,\text{m/s}$) und $\Delta t = 0{,}10\,\text{s}$ liefert `EulerSolver` $t_{\text{impact}} = 21{,}314\,\text{s}, \; x_{\text{impact}} = 1964{,}96\,\text{m}, \; y_{\max} = 559{,}07\,\text{m}$, während `HeunSolver` deutlich präziser $t_{\text{impact}} = 21{,}233\,\text{s}, \; x_{\text{impact}} = 1958{,}07\,\text{m}, \; y_{\max} = 554{,}27\,\text{m}$ erreicht. Bei Gegenwind ($w_x = -15\,\text{m/s}$, Heun, $\Delta t = 0{,}10\,\text{s}$) sinkt die Reichweite auf $x_{\text{impact}} = 1851{,}87\,\text{m}$ ($\Delta x_{\text{ziel}} \approx -108{,}13\,\text{m}$).
+4. **Arbeitspaket B.4 – Ausgabe & Auswertung:**
+   - Schreiben Sie die Trajektoriedaten ($t, x, y, v_x, v_y, v_{\text{rel}}$) für den Referenzfall ($w_x = 0\,\text{m/s}$, `HeunSolver`, $\Delta t = 0{,}10\,\text{s}$) in eine `.csv`-Datei (`simulation_ballistics.csv`).
+   - Geben Sie eine ASCII-Übersichtstabelle (Solver, $\Delta t$, $w_x$, $t_{\text{impact}}$, $x_{\text{impact}}$, $y_{\max}$, Zielablage $\Delta x_{\text{ziel}}$) auf der Konsole aus.
 
 
 ## 5. Akzeptanzkriterien & Bewertungsrubrik (10 Punkte)
@@ -181,7 +182,7 @@ Die Abnahme erfolgt anhand des lauffähigen Codes und eines kurzen technischen B
 | **Saubere Architektur & Entkopplung** | 2 P. | Physikmodell (`Model`), Integrator (`Solver`) und I/O (`Console`/CSV) sind strikt in Klassen getrennt. Keine globalen Zustände. |
 | **Korrektheit der DGL & Relativbewegung** | 3 P. | Mathematisch exakte Implementierung von Euler und Heun. In Track A korrekte Dämpfungszonen; in Track B korrekte Relativwind-Transformation. |
 | **Ereignis- & Schnittpunktbehandlung** | 2 P. | Exakte Nullstellen-/Kollisions-Interpolation (kein unbemerktes Durchdringen von Boden bzw. Anschlag). |
-| **Stabilitätsanalyse & Parameterstudie** | 2 P. | Track A: Dokumentierter Nachweis der Stabilitätsgrenze $\Delta t_{\text{krit}}$. Track B: Konvergierender Bisektions-Winkelsucher unter Gegen- und Rückenwind. |
+| **Stabilitätsanalyse & Parameterstudie** | 2 P. | Track A: Dokumentierter Nachweis der Stabilitätsgrenze $\Delta t_{\text{krit}}$. Track B: Systematische Schrittweiten- und Windparameter-Studie (Euler vs. Heun, $w_x \in \{-15, 0, +15\}\,\text{m/s}$). |
 | **Dokumentation & Code-Qualität** | 1 P. | Übersichtliche Konsolenausgabe/CSV, nachvollziehbare Dokumentation mit Vergleichstabelle (Euler vs. Heun). |
 | **Gesamt** | **10 P.** | **100 % der Übungseinheit** |
 

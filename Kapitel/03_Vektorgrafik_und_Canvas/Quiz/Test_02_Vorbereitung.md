@@ -149,12 +149,12 @@ Wie lässt sich die explizite 2D-Finite-Differenzen-Simulation der Wärmeleitung
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Es ist ein deterministisches, in der numerischen Berechnung zeitdiskretes Modell mit verteilten Parametern.
   * *Feedback:* Richtig! Es gibt keinen Zufall (deterministisch), Zeitschritte dt (zeitdiskret) und eine Ortsabhängigkeit T(x,y,t) aus einer PDE (verteilte Parameter).
-* [ ] (0%) Es ist ein stochastisches, rein statisches Modell mit konzentrierten Parametern ohne jede Ortsabhängigkeit.
-  * *Feedback:* Falsch. Das Temperaturfeld hängt sowohl von der Zeit t (dynamisch) als auch von den Raumkoordinaten (x,y) ab und enthält keine Zufallsgrößen.
-* [ ] (0%) Es ist ein ereignisdiskretes Warteschlangenmodell, bei dem Zeitschritte nur bei Kundenankünften stattfinden.
+* [ ] (0%) Es ist ein deterministisches, zeitdiskretes Modell mit konzentrierten Parametern und rein zeitlicher Dynamik.
+  * *Feedback:* Falsch. Das Temperaturfeld T(x, y, t) hängt explizit von den Raumkoordinaten ab (PDE) und besitzt daher verteilte statt konzentrierte Parameter.
+* [ ] (0%) Es ist ein ereignisdiskretes Modell, bei dem Zeitschritte nur bei Überschreiten einer Grenztemperatur erfolgen.
   * *Feedback:* Falsch. Das FDM-Wärmeraster rechnet mit äquidistanten Zeitschritten dt (Time-Stepping), nicht ereignisgetrieben (Event-Advance).
-* [ ] (0%) Es ist ein rein analytisches geschlossenes Modell, das völlig ohne räumliche oder zeitliche Diskretisierung auskommt.
-  * *Feedback:* Falsch. Die Finite-Differenzen-Methode beruht gerade auf der räumlichen (dx, dy) und zeitlichen (dt) Gitter-Diskretisierung.
+* [ ] (0%) Es ist ein deterministisches, zeitkontinuierliches Modell mit konzentrierten Parametern auf Basis einer ODE.
+  * *Feedback:* Falsch. Die Finite-Differenzen-Methode diskretisiert die Zeit in Schritte dt und den Raum auf ein 2D-Gitter (PDE).
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -204,7 +204,7 @@ Was passiert in einer expliziten 2D-Wärmeleitungssimulation (5-Punkt-Stern), we
   * *Feedback:* Richtig! Für s > 0,25 wird der Faktor (1 - 4s) < 0, sodass ein heißer Knoten im nächsten Schritt kälter als seine kalten Nachbarn werden kann.
 * [x] **(50%)** Bei einer Halbierung der Gitterweite dx muss die Zeitschrittweite dt mindestens geviertelt werden, um stabil zu bleiben.
   * *Feedback:* Richtig! Da dx im Nenner quadratisch eingeht (s = alpha * dt / dx^2), vervierfacht eine Halbierung von dx den Wert von s bei konstantem dt.
-* [ ] (-50%) Die Simulation bleibt für beliebig große Zeitschritte stabil, verliert aber geringfügig an Genauigkeit.
+* [ ] (-50%) Die Simulation bleibt auch für s > 0,25 stabil, konvergiert aber langsamer gegen das stationäre Gleichgewicht.
   * *Feedback:* Falsch! Unbedingte Stabilität gilt nur für implizite Verfahren; das explizite Verfahren divergiert für s > 0,25 exponentiell.
 * [ ] (-50%) Eine Erhöhung der Temperaturleitfähigkeit alpha vergrößert den zulässigen stabilen Zeitschritt dt_max.
   * *Feedback:* Falsch! Wegen dt_max = dx^2 / (4 * alpha) steht alpha im Nenner: Schnellere Wärmeleitung erfordert kleinere Zeitschritte.

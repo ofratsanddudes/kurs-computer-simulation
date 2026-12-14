@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="36 6 378 354" width="100%" height="100%">
+  <defs>
+    <!-- @svg-palette-defs:start -->
+    <linearGradient id="grad-sem-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="grad-sem-primary-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4" />
+      <stop offset="100%" stop-color="#dcfce7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#166534" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb" />
+      <stop offset="100%" stop-color="#fef3c7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#92400e" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <!-- @svg-palette-defs:end -->
+  </defs>
+  <style>
+    
+/* @svg-palette:start */
+      .sem-primary { fill: url(#grad-sem-primary); stroke: #2563eb; }
+      .sem-primary-bg { fill: url(#grad-sem-primary); stroke: none; }
+      .sem-primary-stroke { stroke: #2563eb; }
+      .sem-primary-fill { fill: url(#grad-sem-primary-fill); }
+      .sem-primary-text { fill: #1e40af; }
+      .sem-success { fill: url(#grad-sem-success); stroke: #15803d; }
+      .sem-success-bg { fill: url(#grad-sem-success); stroke: none; }
+      .sem-success-stroke { stroke: #15803d; }
+      .sem-success-fill { fill: url(#grad-sem-success-fill); }
+      .sem-success-text { fill: #166534; }
+      .sem-warning { fill: url(#grad-sem-warning); stroke: #b45309; }
+      .sem-warning-bg { fill: url(#grad-sem-warning); stroke: none; }
+      .sem-warning-stroke { stroke: #b45309; }
+      .sem-warning-fill { fill: url(#grad-sem-warning-fill); }
+      .sem-warning-text { fill: #92400e; }
+      .sem-neutral { fill: url(#grad-sem-neutral); stroke: #334155; }
+      .sem-neutral-bg { fill: url(#grad-sem-neutral); stroke: none; }
+      .sem-neutral-stroke { stroke: #334155; }
+      .sem-neutral-fill { fill: url(#grad-sem-neutral-fill); }
+      .sem-neutral-text { fill: #0f172a; }
+      /* @svg-palette:end */
+.hdr { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; }
+    .lbl { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 600; }
+    .sub { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; }
+  </style>
+
+  <!-- Titel -->
+  <text class="hdr sem-neutral-text" x="225" y="24" text-anchor="middle">Zero-Order Hold: u(t) → dStates[0]</text>
+
+  <!-- Takt-Labels -->
+  <text class="sub sem-warning-text" x="130" y="54" text-anchor="middle">nextHit</text>
+  <text class="sub sem-warning-text" x="228" y="54" text-anchor="middle">+period</text>
+  <text class="sub sem-warning-text" x="326" y="54" text-anchor="middle">+2·period</text>
+
+  <!-- Achsen -->
+  <line class="sem-neutral-stroke" x1="48" y1="280" x2="390" y2="280" stroke-width="2" />
+  <polygon class="sem-neutral-fill" points="390,280 381,275 381,285" />
+  <text class="lbl sem-neutral-text" x="396" y="284">t</text>
+
+  <line class="sem-neutral-stroke" x1="48" y1="280" x2="48" y2="60" stroke-width="2" />
+  <polygon class="sem-neutral-fill" points="48,60 43,69 53,69" />
+
+  <!-- Taktlinien -->
+  <line class="sem-warning-stroke" x1="130" y1="66" x2="130" y2="280" stroke-width="1.6" stroke-dasharray="5,4" />
+  <line class="sem-warning-stroke" x1="228" y1="66" x2="228" y2="280" stroke-width="1.6" stroke-dasharray="5,4" />
+  <line class="sem-warning-stroke" x1="326" y1="66" x2="326" y2="280" stroke-width="1.6" stroke-dasharray="5,4" />
+
+  <!-- Kontinuierliches Eingangssignal u(t) -->
+  <path class="sem-primary-stroke" d="M 48 205 C 90 100, 122 86, 162 122 C 206 162, 232 238, 286 190 C 322 158, 350 108, 378 126"
+        fill="none" stroke-width="2.5" stroke-dasharray="6,4" />
+
+  <!-- Diskrete ZOH-Treppenkurve dStates[0] -->
+  <polyline class="sem-success-stroke" points="48,205 130,205 130,104 228,104 228,200 326,200 326,142 378,142"
+            fill="none" stroke-width="3" />
+
+  <!-- Abtastpunkte bei nextHit -->
+  <circle class="sem-warning-fill" cx="130" cy="104" r="5" />
+  <circle class="sem-warning-fill" cx="228" cy="200" r="5" />
+  <circle class="sem-warning-fill" cx="326" cy="142" r="5" />
+
+  <!-- Perioden-Klammer -->
+  <line class="sem-neutral-stroke" x1="130" y1="298" x2="228" y2="298" stroke-width="1.8" />
+  <line class="sem-neutral-stroke" x1="130" y1="292" x2="130" y2="304" stroke-width="1.8" />
+  <line class="sem-neutral-stroke" x1="228" y1="292" x2="228" y2="304" stroke-width="1.8" />
+  <text class="sub sem-neutral-text" x="179" y="317" text-anchor="middle">period</text>
+
+  <!-- Saubere Legende unten -->
+  <line class="sem-primary-stroke" x1="68" y1="344" x2="96" y2="344" stroke-width="2.5" stroke-dasharray="6,4" />
+  <text class="lbl sem-primary-text" x="104" y="348">u (stetig)</text>
+
+  <line class="sem-success-stroke" x1="216" y1="344" x2="244" y2="344" stroke-width="3" />
+  <text class="lbl sem-success-text" x="252" y="348">dStates[0] (ZOH)</text>
+</svg>

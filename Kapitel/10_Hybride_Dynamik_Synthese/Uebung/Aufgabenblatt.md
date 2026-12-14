@@ -1,4 +1,4 @@
-# Aufgabenblatt 10: Hybride Dynamik, Zero-Crossing Wurzelsuche & Zeno-Vermeidung
+# Aufgabenblatt 10: Hybride Dynamik, Bisektion & Diskrete Taktkopplung
 
 **Lehrveranstaltung:** Systemsimulation / Digitaler Zwilling  
 **Studiengang:** B.Sc. Automatisierungstechnik, 5. Semester  
@@ -7,9 +7,9 @@
 
 | Stufe | Richtwert | Thema / Inhalt |
 | :--- | :--- | :--- |
-| **Stufe 1 (Basisaufgabe)** | ca. 60 Min. | Bodenpenetration, Zeno-Kick & Energie-Trajektorie auf `HybridZeroCrossing.sln` |
-| **Stufe 2 – Track A (Industrie)** | ca. 3–4 h *(Wahl)* | Virtuelle Inbetriebnahme (VIBN) eines pneumatischen Taktvorschubs |
-| **Stufe 2 – Track B (Simulation Game)** | ca. 3–4 h *(Wahl)* | Arcade Pinball Wizard mit Bumper-Bisektion |
+| **Stufe 1 (Basisaufgabe)** | ca. 60 Min. | Bisektions-Wurzelsuche, Taktkopplung (`DiscreteSampleTime`/`ZeroOrderHold`) & Vergleich auf `HybridZeroCrossing.sln` |
+| **Stufe 2 – Track A (Industrie)** | ca. 3–4 h *(Wahl)* | Virtuelle Inbetriebnahme (VIBN) eines pneumatischen Taktvorschubs mit SPS-Abtasttakt |
+| **Stufe 2 – Track B (Simulation Game)** | ca. 3–4 h *(Wahl)* | Arcade Pinball Wizard mit 2 Bumpern, Bisektion & periodischem HUD-Abtasttakt |
 
 > [!IMPORTANT]
 > **Technische Rahmenbedingungen**
@@ -23,9 +23,9 @@
 Nach erfolgreicher Bearbeitung dieser Übungseinheit sind Sie in der Lage:
 1. **Hybride Systeme modellieren:** Kontinuierliche DGL-Integration (Fluss-Phasen) und diskrete Schaltzustände (Events, Guards, Resets) in einem hybriden Automaten zu koppeln.
 2. **Zero-Crossing-Funktionen aufstellen:** Mathematische Indikatorfunktionen $z(\mathbf{x}) = 0$ für geometrische Kontakte und Schaltpunkte zu formulieren und Vorzeichenwechsel ($z_k \cdot z_{k+1} \le 0$) im Integrationsschritt zuverlässig zu detektieren.
-3. **Bisektions-Wurzelsuche implementieren:** Das Zeitintervall $[t_k, t_{k+1}]$ mittels Bisektion auf $|z| < 10^{-6}\,\text{m}$ einzugrenzen, um Wandpenetrationen, geometrisches Tunneling und unphysikalischen Energiegewinn vollständig zu unterbinden.
-4. **Zeno-Effekt & Chattering beherrschen:** Die unendliche Verdichtung von Schaltzeitpunkten bei abklingenden Hüpf- und Prellbewegungen durch Geschwindigkeits-Schwellwerte ($\epsilon_v$) abzufangen und stabil in kontinuierliche Haft- oder Gleitzustände überzugehen.
-5. **Synthese des Digitalen Zwillings:** Mechatronische Aktoren, Schaltkontakte, Regler und interaktive Visualisierungen nach der *Goldenen Regel der Simulationsarchitektur* zu einem Gesamtsystem zusammenzuführen.
+3. **Bisektions-Wurzelsuche & Zeitschritt-Teilung implementieren:** Das normierte Suchintervall $\alpha \in [0, 1]$ mittels Bisektion auf $|z| < 10^{-6}\,\text{m}$ einzugrenzen und den Zeitschritt exakt in $\Delta t_1 = \alpha^*\Delta t \to \text{Event} \to \Delta t_2 = (1-\alpha^*)\Delta t$ aufzuteilen.
+4. **Diskrete Taktkopplung (`DiscreteSampleTime` & `ZeroOrderHold`) umsetzen:** Kontinuierliche DGL-Schritte über `Math.Min(dt, nextSampleTime - time)` exakt auf periodische Abtastzeitpunkte zu klemmen, sodass kein Takt übersprungen oder verjittert wird.
+5. **Synthese des Digitalen Zwillings:** Mechatronische Aktoren, Schaltkontakte, diskrete Taktgeber und interaktive Visualisierungen nach der *Goldenen Regel der Simulationsarchitektur* zu einem Gesamtsystem zusammenzuführen.
 
 
 ## 2. Mathematische Grundlagen
@@ -36,94 +36,105 @@ Ein hybrides dynamisches System wechselt zwischen kontinuierlichen Zustandsräum
 
 $$z(\mathbf{x}) = 0$$
 
-Findet in einem Zeitschritt $[t_k, t_{k+1}]$ mit Schrittweite $h$ ein Vorzeichenwechsel statt:
+Findet in einem Zeitschritt $[t_k, t_{k+1}]$ mit Schrittweite $\Delta t$ ein Vorzeichenwechsel statt:
 
 $$\operatorname{sign}(z(\mathbf{x}_k)) \neq \operatorname{sign}(z(\mathbf{x}_{k+1})) \iff z(\mathbf{x}_k) \cdot z(\mathbf{x}_{k+1}) \le 0$$
 
-so liegt der exakte Schaltzeitpunkt $t^* \in [t_k, t_{k+1}]$.
+so liegt der exakte Schaltzeitpunkt $t^* = t_k + \alpha^*\Delta t$ mit $\alpha^* \in [0, 1]$ im Intervall.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│ ZERO-CROSSING BISEKTIONS-ALGORITHMUS                                   │
+│ ZERO-CROSSING BISEKTIONS-ALGORITHMUS (alpha* in [0, 1])                │
 │                                                                        │
-│   z(t)                                                                 │
+│   z(alpha)                                                             │
 │    ▲                                                                   │
-│    │     z(t_k) > 0                                                    │
+│    │     z(0) > 0                                                      │
 │    │       \                                                           │
-│    │────────\───────*──────────────────────────────────────> t         │
-│    │         \     t* (Exakte Nullstelle z(t*)=0)                      │
+│    │────────\───────*──────────────────────────────────────> alpha     │
+│    │         \   alpha* (Exakte Nullstelle z(alpha*)=0)                │
 │    │          \                                                        │
-│    │           \___ z(t_k+1) < 0  (Vorzeichenwechsel detektiert!)      │
+│    │           \___ z(1) < 0  (Vorzeichenwechsel detektiert!)          │
 │    ▼                                                                   │
 │                                                                        │
-│   Intervallhalbierung: t_mid = 0.5 * (t_left + t_right)                │
-│   Iteriere bis |z(x(t_mid))| < 1e-6 m                                  │
-│   1. Zustand x(t*) einfrieren                                          │
+│   Intervallhalbierung: alpha_mid = 0.5 * (alpha_left + alpha_right)    │
+│   1. Teil-Integration: dt_1 = alpha* * dt bis Zustand x(t*)            │
 │   2. Diskreten Reset ausführen: v^+ = -e * v^-                         │
-│   3. Integrator ab t* neu aufsetzen                                    │
+│   3. Restschritt integrieren: dt_2 = (1 - alpha*) * dt ab t*           │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 2.2 Bisektionsverfahren
+### 2.2 Bisektionsverfahren auf $\alpha \in [0, 1]$
 
-1. Setze $t_{\text{left}} = t_k$, $t_{\text{right}} = t_{k+1}$.
-2. Berechne $t_{\text{mid}} = \frac{1}{2}(t_{\text{left}} + t_{\text{right}})$.
-3. Integriere den Zustand von $t_k$ nach $t_{\text{mid}}$ und bewerte $z_{\text{mid}} = z(\mathbf{x}(t_{\text{mid}}))$.
-4. Ist $|z_{\text{mid}}| < 10^{-6}\,\text{m}$ oder die maximale Iterationszahl (z. B. 25) erreicht: Abbruch mit $t^* = t_{\text{mid}}$.
-5. Andernfalls: Hat $z$ zwischen $t_{\text{left}}$ und $t_{\text{mid}}$ das Vorzeichen gewechselt, setze $t_{\text{right}} = t_{\text{mid}}$, andernfalls $t_{\text{left}} = t_{\text{mid}}$. Wiederhole ab Schritt 2.
+1. Setze $\alpha_{\text{left}} = 0$, $\alpha_{\text{right}} = 1$, $z_{\text{left}} = z(\mathbf{x}(t_k))$.
+2. Berechne $\alpha_{\text{mid}} = \frac{1}{2}(\alpha_{\text{left}} + \alpha_{\text{right}})$.
+3. Integriere den Zustand von $t_k$ um $\alpha_{\text{mid}}\Delta t$ und bewerte $z_{\text{mid}} = z(\mathbf{x}(t_k + \alpha_{\text{mid}}\Delta t))$.
+4. Ist $|z_{\text{mid}}| < 10^{-12}$ oder $(\alpha_{\text{right}} - \alpha_{\text{left}}) \le \text{tol}$ bzw. die maximale Iterationszahl (z. B. $60$) erreicht: Abbruch mit $\alpha^* = \alpha_{\text{mid}}$.
+5. Andernfalls: Gilt $z_{\text{left}} \cdot z_{\text{mid}} \le 0$, setze $\alpha_{\text{right}} = \alpha_{\text{mid}}$, andernfalls $\alpha_{\text{left}} = \alpha_{\text{mid}}$ und $z_{\text{left}} = z_{\text{mid}}$. Wiederhole ab Schritt 2.
 
-### 2.3 Das Zeno-Problem & Chattering-Vermeidung
+### 2.3 Diskrete Taktkopplung (`DiscreteSampleTime` & `ZeroOrderHold`)
 
-Bei einem hüpfenden Ball mit Stoßzahl $e \in (0, 1)$ konvergiert die Zeitdauer zwischen zwei Stößen geometrisch gegen Null:
-$$\Delta t_n = \Delta t_0 \cdot e^n \implies \sum_{n=0}^{\infty} \Delta t_n = \Delta t_0 \frac{1}{1 - e} < \infty$$
-In endlicher physikalischer Zeit treten unendlich viele Stöße auf (**Zeno-Verhalten**). Ohne Schutz bricht die Bisektion in einer Endlosschleife zusammen.  
-**Lösung (Zeno-Schutz):** Unterschreitet die Aufprallgeschwindigkeit den Schwellwert $|v^-| < \epsilon_v$ (z. B. $0{,}01\,\text{m/s}$), wird die Stoßzahl auf $e = 0$ gesetzt und der diskrete Modus auf „Rollen/Liegen“ (Haftreibung mit $\dot{y} = 0, \ddot{y} = 0$) umgeschaltet.
+Neben zustandsgesteuerten Zero-Crossings benötigen digitale Regler, SPS-Steuerungen und Telemetrie-Anzeigen eine **exakte periodische Abtastung** im festen Zeitraster $T_s$ (`nextHit = k * T_s`):
+
+1. **Takt-Klemmung:** Bevor der kontinuierliche Solver einen Schritt $\Delta t$ ausführt, klemmt er die Schrittweite auf den nächsten Soll-Takt:
+   $$\Delta t_{\text{step}} = \min(\Delta t,\; t_{\text{nextHit}} - t), \quad \Delta t_{\text{rest}} = \Delta t - \Delta t_{\text{step}}$$
+2. **Hybride Integration:** Auf $\Delta t_{\text{step}}$ wird normal integriert (inkl. eventueller Zero-Crossings).
+3. **Zero-Order Hold (ZOH):** Ist $|(t + \Delta t_{\text{step}}) - t_{\text{nextHit}}| < 10^{-9}$, werden die aktuellen Messwerte über `ZeroOrderHold` in den diskreten Speicher übernommen und $t_{\text{nextHit}} \mathrel{+}= T_s$ gesetzt.
+4. **Restschritt:** Falls $\Delta t_{\text{rest}} > 10^{-9}$, wird die verbleibende Zeit bis zum Ende von $\Delta t$ weiterintegriert, sodass die globale Zeitschrittweite $\Delta t$ exakt erhalten bleibt.
 
 
 ## 3. Stufe 1: Basisaufgabe (Gemeinsames Fundament auf der C#-Vorlage, Richtwert ca. 60 Min.)
 
-### Thema: „Bouncing Ball: Naiver Festschritt vs. Bisektion, Zeno-Wakeup & Energie-Telemetrie in `HybridZeroCrossing.sln`“
+### Thema: „Bouncing Ball: Bisektions-Wurzelsuche, Taktkopplung (`DiscreteSampleTime`) & Vergleich im Plot (`HybridZeroCrossing.sln`)“
 
-In der bereitgestellten WPF-Starter-Vorlage (`Vorlage/HybridZeroCrossing.sln`) sind das hybride Kontaktmodell (`BouncingContactModel`), der Bisektions-Wurzelsucher (`BisectionRootFinder`) sowie die gekoppelte `WPF Canvas`- und `ScottPlot.WPF`-Ansicht (`MainWindow.xaml`) bereits als ausführbare Baseline vorimplementiert. Starten Sie die Anwendung und bearbeiten Sie als ersten Schritt Ihrer Hausübung (Stufe 1) die folgenden **3 Basisaufgaben**:
+In der bereitgestellten WPF-Starter-Vorlage (`Vorlage/HybridZeroCrossing.sln`) sind das hybride Kontaktmodell (`BouncingContactModel`), der Heun-Integrator (`BisectionRootFinder.IntegrateSubstep`) sowie die gekoppelte `WPF Canvas`- und `ScottPlot.WPF`-Ansicht (`MainWindow.xaml`) vorbereitet. Starten Sie die Anwendung und bearbeiten Sie als ersten Schritt Ihrer Hausübung (Stufe 1) die folgenden **4 Basisaufgaben**:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│ STUFE 1: BOUNCING BALL EXPERIMENT (WPF CANVAS + SCOTTPLOT 5)           │
+│ STUFE 1: BOUNCING BALL EXPERIMENT (BISEKTION + TAKTKOPPLUNG)           │
 │                                                                        │
 │   Start: y_0 = 5.0 m, v_0 = 0 m/s, Ballradius R = 0.1 m, e = 0.80      │
-│   Zero-Crossing Funktion: z(y) = y - R = 0                             │
+│   Zero-Crossing: z(y) = y - R = 0   |   Abtastperiode: Ts = 0.05 s     │
 │                                                                        │
-│   Verfahren 1 (Bisektion):                                             │
-│     Halbiere Zeitschritt bis |z| < 1e-6 m -> Reset exakt bei y = R!    │
-│                                                                        │
-│   Verfahren 2 (Naiver Festschritt h = 0.048 s):                        │
-│     Wenn y_k+1 <= R: v_k+1 = -e * v_k+1 -> Tiefe Bodenpenetration!     │
+│   1.1 BisectionRootFinder.FindRoot(evalZ, zStart) -> alpha* in [0, 1]  │
+│   1.2 StepWithDiscreteSampleTime -> Math.Min + ZeroOrderHold           │
+│   1.3 ScottPlot: Vergleich Festschritt vs. Bisektion & ZOH-Kurve       │
+│   1.4 HybridTests.cs: 5/5 Unit-Tests via `dotnet test` auf Grün        │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Aufgabenstellung (auf Basis von `Vorlage/HybridZeroCrossing.sln`):
 **Vorbereitung – Starter-Kit untersuchen (`Vorlage/HybridZeroCrossing.sln`):**
-- Öffnen Sie die Solution `Vorlage/HybridZeroCrossing.sln` und untersuchen Sie das hybride Kontaktmodell (`Models/BouncingContactModel.cs`), den Bisektions-Wurzelsucher (`BisectionRootFinder`) sowie die gekoppelte `WPF Canvas`- und `ScottPlot.WPF`-Ansicht in `MainWindow.xaml.cs`.
+- Öffnen Sie die Solution `Vorlage/HybridZeroCrossing.sln` und untersuchen Sie `ZeroCrossing/BisectionRootFinder.cs`, `Models/BouncingContactModel.cs`, `MainWindow.xaml.cs` sowie die Unit-Tests in `HybridZeroCrossing.Tests/HybridTests.cs`.
 
-1. **Aufgabe 1.1 – Bodenpenetration & Energieverhältnis beim naiven Festschritt messen (`BouncingContactModel.cs`):**
-   - Starten Sie die Vorlage im Modus **„Bisektion (Zero-Crossing exakt)“** und beobachten Sie in der Statusleiste die maximale Bodenpenetration (`Max. Penetr.: 0.00 mm`) sowie das exakte Energieverhältnis $\frac{E_{\text{nach}}}{E_{\text{vor}}} = e^2 = 0{,}6400$.
-   - Wechseln Sie in der ComboBox auf **„Naiver Festschritt (h = 0.048 s)“**: Sie stellen fest, dass `Stöße: 0` und `Max. Penetr.: 0.00 mm` stehenbleiben, weil die Messwerte in `StepNaive(...)` noch fehlen.
-   - Öffnen Sie `Models/BouncingContactModel.cs` bei `// TODO [Aufgabe 1.1]` in `StepNaive(...)` und ergänzen Sie:
-     - Hochzählen von `BounceCount++`,
-     - Aktualisieren von `if (penetration > MaxPenetration) MaxPenetration = penetration;`,
-     - Berechnen von `LastEnergyRatio = eAfter / eBefore` vor und nach der Geschwindigkeitsumkehr.
-   - Vergleichen Sie die gemessene Bodenpenetration ($> 30\,\text{mm}$!) und den Energiefehler im naiven Modus mit der Bisektion.
-2. **Aufgabe 1.2 – Aufwärts-Impuls („⚡ Kick“) & Rückkehr aus dem Zeno-Ruhezustand (`BouncingContactModel.cs`):**
-   - Lassen Sie den Ball hüpfen, bis der Zeno-Schutz (`|v| < VStick`) greift und der Automat in den diskreten Zustand `RestingOnGround` wechselt.
-   - Klicken Sie nun auf den Button **„⚡ Kick (+6 m/s)“**: Obwohl in `ApplyVerticalImpulse(...)` die Geschwindigkeit `x[1] += deltaV` erhöht wird, bleibt der Ball am Boden kleben, weil `ComputeDerivatives` im Zustand `RestingOnGround` weiterhin $\dot{y} = 0, \dot{v} = 0$ erzwingt!
-   - Öffnen Sie `Models/BouncingContactModel.cs` bei `// TODO [Aufgabe 1.2]` in `ApplyVerticalImpulse(ref double[] x, double deltaV)` und schalten Sie den Automaten wieder in den Zustand `ContactState.FreeFlight` zurück, sobald `State == ContactState.RestingOnGround && x[1] > VStick` gilt (analog zum Losbrechen aus der Haftreibung in Track A bzw. dem Flipperfinger-Stoß in Track B).
-3. **Aufgabe 1.3 – Simultane Höhen- & Energie-Trajektorie in `ScottPlot.WPF` (`MainWindow.xaml.cs`):**
-   - Öffnen Sie `MainWindow.xaml.cs` in der Methode `UpdatePlot()` bei `// TODO [Aufgabe 1.3]`.
-   - Fügen Sie neben der roten Energiekurve $E_{\text{tot}}(t)$ (die im freien Flug horizontal verläuft und bei jedem Stoß stufenförmig um den Faktor $e^2$ abfällt) die skalierte Ballhöhe $10 \cdot y(t)$ aus `_heightLog` als zweite `Scatter`-Kurve (`Colors.DodgerBlue`) hinzu, sodass Parabelbögen und Energiestufen zeitgleich sichtbar werden.
+1. **Aufgabe 1.1 – Bisektions-Wurzelsuche `BisectionRootFinder.FindRoot` implementieren (`BisectionRootFinder.cs`):**
+   - Im Starter-Kit liefert `BisectionRootFinder.FindRoot(Func<double, double> evalZ, double zStart, ...)` nur den Platzhalter `0.5`, wodurch Stöße nicht exakt bei $z(y) = y - R = 0$ getroffen werden.
+   - Öffnen Sie `ZeroCrossing/BisectionRootFinder.cs` bei `// TODO [Stufe 1 - Aufgabe 1.1]` und implementieren Sie die Vorzeichenwechsel-Bisektion auf $\alpha \in [0, 1]$ (`alphaLeft = 0.0`, `alphaRight = 1.0`, `zLeft = zStart`, Schleife über `maxIterations` bis `alphaRight - alphaLeft <= tol` oder `Math.Abs(zMid) < 1e-12`).
+   - Verifizieren Sie in `BouncingContactModel.StepWithBisection`, dass nach `FindRoot` der Restschritt `(1.0 - alphaStar) * h` über `root.RemainingStep` sauber weiterintegriert wird.
+   - **Selbsttest-Tipp (Golden Reference Numbers):** Bei den Standardwerten ($h_0 = 5{,}0\,\text{m}$, $R = 0{,}1\,\text{m}$, $g = 9{,}81\,\text{m/s}^2$, $e = 0{,}80$) beträgt die Anfangsenergie $E_0 = m \cdot g \cdot (h_0 - R) = 48{,}07\,\text{J}$. Nach Implementierung von `FindRoot` erreicht der erste Aufprall nach $t_0 = \sqrt{2 \cdot 4{,}9 / 9{,}81} \approx 0{,}9995\,\text{s}$ exakt $\frac{E^+}{E^-} = e^2 = 0{,}6400$ ($E_1 = 30{,}76\,\text{J}$) bei `Max. Penetr.: 0.00 mm`.
+2. **Aufgabe 1.2 – Hybride Zeitschritt-Teilung & periodische Takt-Klemmung (`BouncingContactModel.cs`):**
+   - Im Modus **„Bisektion + Taktkopplung (Ts = 0.05 s)“** ruft die Anwendung `StepWithDiscreteSampleTime(...)` auf. Im Starter-Kit delegiert diese Methode noch ungeklemmt auf `StepUnclampedSampling(...)`, sodass bei $\Delta t = 0{,}016\,\text{s}$ und $T_s = 0{,}05\,\text{s}$ ein Taktfehler (`Taktfehler: 14.00 ms`) auftritt.
+   - Öffnen Sie `Models/BouncingContactModel.cs` bei `// TODO [Stufe 1 - Aufgabe 1.2]` in `StepWithDiscreteSampleTime(...)` und implementieren Sie:
+     - Takt-Klemmung `double timeStep = Math.Min(dt, NextSampleTime - t);` (auf `>= 0.0` begrenzt) und `double dtRemaining = dt - timeStep;`,
+     - Hybriden Integrationsschritt `StepWithBisection(t, x, timeStep, out bounced)`,
+     - Exakte Takt-Auslösung bei `Math.Abs((t + timeStep) - NextSampleTime) < 1e-9` mit `ZeroOrderHold(DiscreteStates, xNext)`, `SampleCount++` und `NextSampleTime += SamplePeriod`,
+     - Rest-Integration `if (dtRemaining > 1e-9)` ab `t + timeStep` über `StepWithBisection(...)`, damit das globale Zeitraster `dt` erhalten bleibt.
+   - **Selbsttest-Tipp (Golden Reference Numbers):** Bei $\Delta t = 0{,}016\,\text{s}$ und $T_s = 0{,}05\,\text{s}$ werden innerhalb von $10$ Schritten ($t = 0{,}16\,\text{s}$) exakt `ZOH-Takte: 3` (bei $0{,}05\,\text{s}$, $0{,}10\,\text{s}$, $0{,}15\,\text{s}$) mit `Taktfehler: 0.00 ms` (`< 1e-9 s`) getroffen.
+3. **Aufgabe 1.3 – Quantitativer Vergleich & ZOH-Trajektorie in `ScottPlot.WPF` (`MainWindow.xaml.cs`):**
+   - Öffnen Sie `MainWindow.xaml.cs` in der Methode `UpdatePlot()` bei `// TODO [Stufe 1 - Aufgabe 1.3]`.
+   - Ergänzen Sie neben der roten Energiekurve $E_{\text{tot}}(t)$ (`Colors.Crimson`) zwei weitere `Scatter`-Kurven:
+     - Kontinuierliche Ballhöhe $10 \cdot y(t)$ aus `_heightLog` (`Colors.DodgerBlue`),
+     - Taktgekoppelte ZOH-Abtastkurve $10 \cdot y_{\text{ZOH}}(t)$ aus `_zohHeightLog` (`Colors.ForestGreen`).
+   - Führen Sie über die ComboBox einen quantitativen Vergleich durch und notieren Sie für Ihren Bericht:
+     1. **Festschritt ($h = 0{,}048\,\text{s}$) vs. Bisektion:** Vergleichen Sie `Max. Penetr.` ($> 30\,\text{mm}$ vs. $0{,}00\,\text{mm}$) und das Energieverhältnis $E^+/E^-$ (verfälscht vs. exakt $0{,}6400$).
+     2. **Ungeklemmte vs. taktgeklemmte Abtastung:** Vergleichen Sie `Taktfehler` ($14{,}00\,\text{ms}$ Jitter vs. $0{,}00\,\text{ms}$) und die Stufentreue der grünen ZOH-Kurve.
+4. **Aufgabe 1.4 – Unit-Tests & Verifikation via `dotnet test` (`HybridZeroCrossing.Tests/HybridTests.cs`):**
+   - Öffnen Sie `HybridZeroCrossing.Tests/HybridTests.cs` und prüfen Sie die beiden Basis-Tests (`TestZeroCrossingIndicatorSignChange`, `TestIntegrateSubstepFreeFallExactness`).
+   - Kommentieren Sie bei `// TODO [Stufe 1 - Aufgabe 1.4]` in den drei vorbereiteten Tests (`TestBisectionImpactPrecision`, `TestEnergyRestitutionRatio`, `TestDiscreteSampleTimeExactHit`) die auskommentierten Assertions ein.
+   - Führen Sie im Verzeichnis `Vorlage/` den Befehl `dotnet test` aus und verifizieren Sie, dass **alle 5 Tests** (Bisektionspräzision $< 10^{-6}\,\text{m}$, Energieverhältnis $e^2 = 0{,}6400$ und exakte Taktlandung bei $0{,}05 / 0{,}10 / 0{,}15\,\text{s}$) grün durchlaufen.
 
 **Erwartetes Ergebnis nach Stufe 1:**  
-- Im naiven Modus wird eine Bodenpenetration von $> 30\,\text{mm}$ und ein verfälschtes Energieverhältnis sichtbar, während die Bisektion $< 1\,\mu\text{m}$ Fehler und $\frac{E^+}{E^-} = 0{,}6400$ garantiert.  
-- Der Kick-Button holt den Ball jederzeit zuverlässig aus dem Zeno-Ruhezustand `RestingOnGround` zurück in den Freiflug.
+- Im naiven Modus ($h = 0{,}048\,\text{s}$) zeigt die Statusleiste $> 30\,\text{mm}$ Bodenpenetration und ein verfälschtes Energieverhältnis, während die Bisektion $0{,}00\,\text{mm}$ Fehler und $\frac{E^+}{E^-} = 0{,}6400$ garantiert.  
+- Die periodische Taktkopplung (`DiscreteSampleTime` + `ZeroOrderHold`) reduziert den `Taktfehler` von $14{,}00\,\text{ms}$ auf $0{,}00\,\text{ms}$, und `dotnet test` meldet 5/5 bestandene Tests.
 
 
 ## 4. Stufe 2: Vertiefungsaufgabe / Track-Ausbau (Wahlmodell: Track A ODER Track B)
@@ -131,29 +142,28 @@ In der bereitgestellten WPF-Starter-Vorlage (`Vorlage/HybridZeroCrossing.sln`) s
 > [!IMPORTANT]
 > **Pick your Track (Wahlmodell – KEINE Doppelbelastung!):**  
 > Wählen Sie als 2er-Team für die Hausübung **GENAU EINEN** der beiden Tracks:
-> - **Track A (Industrie):** Virtuelle Inbetriebnahme (VIBN) eines pneumatischen Taktvorschubs mit SPS-Kopplung
-> - **Track B (Simulation Game):** Arcade Pinball Wizard mit Bumper-Bisektion & Rampen-Zeno-Schutz
+> - **Track A (Industrie):** Virtuelle Inbetriebnahme (VIBN) eines pneumatischen Taktvorschubs mit SPS-Abtasttakt
+> - **Track B (Simulation Game):** Arcade Pinball Wizard mit 2 aktiven Bumpern, Rechteckwänden & periodischem HUD-Abtasttakt
 > 
-> Beide Aufgaben basieren auf der hybriden Simulation mit Zero-Crossing Wurzelsuche und Zeno-Vermeidung. Bearbeiten Sie **NUR EINEN** Track!
+> Beide Aufgaben basieren auf der hybriden Simulation mit Zero-Crossing-Bisektion und diskreter Taktkopplung (`DiscreteSampleTime` / `ZeroOrderHold`). Bearbeiten Sie **NUR EINEN** Track!
 
 
-### Track A (Industrie): Virtuelle Inbetriebnahme (VIBN) eines pneumatischen Taktvorschubs
+### Track A (Industrie): Virtuelle Inbetriebnahme (VIBN) eines pneumatischen Taktvorschubs mit SPS-Abtasttakt
 
 #### Industrieller Kontext:
-In automatisierten Fertigungslinien schieben pneumatische Zylinder Werkstücke getaktet gegen feste Anschläge. Bei der virtuellen Inbetriebnahme (VIBN) muss das Zusammenspiel aus nichtlinearer Zylinderkammer-Thermodynamik, harter metallischer Anschlagskollision und SPS-Endschaltern realitätsgetreu vorab validiert werden.
+In automatisierten Fertigungslinien schieben pneumatische Zylinder Werkstücke getaktet gegen feste Anschläge. Bei der virtuellen Inbetriebnahme (VIBN) muss das Zusammenspiel aus nichtlinearer Zylinderkammer-Thermodynamik, harter metallischer Anschlagskollision und periodisch abgetasteten SPS-Endschaltern realitätsgetreu vorab validiert werden.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│ TRACK A: PNEUMATISCHER ZYLINDER MIT ANSCHLAG & SPS-KOPPLUNG            │
+│ TRACK A: PNEUMATISCHER ZYLINDER MIT ANSCHLAG & SPS-TAKTAUFGABE         │
 │                                                                        │
 │   Ventil A/B ──> Druckkammer 1 [ p1 ]      Druckkammer 2 [ p2 ]        │
 │                  ───────────────[ KOLBEN m ]──────────────────         │
 │                                       │                                │
 │   Endschalter S0 (x = 0)              └───> fährt gegen Anschlag x_max │
 │                                             Zero-Crossing z(x)=x_max-x │
-│                                             Zeno-Schutz: Haftreibung   │
-│   SPS-Logik:                                                           │
-│     Wenn Kolben an S1 (x_max) erreicht: Warte 200 ms, schalte Ventil um│
+│   SPS-Abtasttakt (DiscreteSampleTime, Ts = 10 ms):                     │
+│     ZOH liest S0/S1 -> bei S1: Warte 200 ms, schalte 5/2-Ventil um     │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -161,50 +171,48 @@ In automatisierten Fertigungslinien schieben pneumatische Zylinder Werkstücke g
 
 1. **Arbeitspaket A.1 – Pneumatik-Modell (Kontinuierlicher Fluss):**
    - Kolbenmasse $m = 2{,}5\,\text{kg}$, Kolbenfläche $A_1 = 2 \times 10^{-3}\,\text{m}^2$, $A_2 = 1{,}8 \times 10^{-3}\,\text{m}^2$, Hub $L = 0{,}3\,\text{m}$ ($x \in [0, L]$).
-   - Druckaufbau in den Kammern (vereinfachtes Füllmodell mit Versorgungsdruck $p_0 = 6 \times 10^5\,\text{Pa}$, Umgebungsdruck $p_{\text{amb}} = 10^5\,\text{Pa}$ und Zeitkonstante $\tau = 0{,}05\,\text{s}$):
+   - Druckaufbau in den Kammern (Füllmodell mit Versorgungsdruck $p_0 = 6 \times 10^5\,\text{Pa}$, Umgebungsdruck $p_{\text{amb}} = 10^5\,\text{Pa}$ und Zeitkonstante $\tau = 0{,}05\,\text{s}$):
      $$\dot{p}_1 = \frac{p_{\text{soll}, 1} - p_1}{\tau}, \quad \dot{p}_2 = \frac{p_{\text{soll}, 2} - p_2}{\tau}$$
-   - Bewegungsgleichung bei freier Fahrt:
+   - Bewegungsgleichung bei freier Fahrt (viskose Dämpfung $d = 20\,\text{N}\cdot\text{s/m}$, Gleitreibung $F_{\text{Coulomb}} = 40\,\text{N}$):
      $$m \ddot{x} = p_1 A_1 - p_2 A_2 - d \cdot \dot{x} - F_{\text{Coulomb}} \cdot \operatorname{sign}(\dot{x})$$
 2. **Arbeitspaket A.2 – Hybride Anschlagmechanik & Bisektion:**
    - Mechanische Anschläge bei $x_{\min} = 0$ und $x_{\max} = 0{,}3\,\text{m}$.
    - Zero-Crossing-Funktionen:
      $$z_{\text{links}}(x) = x - x_{\min}, \quad z_{\text{rechts}}(x) = x_{\max} - x$$
-   - Bei Vorzeichenwechsel: Bisektionssuche nach $t^*$ bis $|z| < 10^{-6}\,\text{m}$.
+   - Bei Vorzeichenwechsel: Bisektionssuche nach $\alpha^* \in [0, 1]$ bis $|z| < 10^{-6}\,\text{m}$ und saubere Zeitschritt-Teilung ($\alpha^*\Delta t \to \text{Stoß} \to (1-\alpha^*)\Delta t$).
    - Anschlagstoß mit Restitutionskoeffizient $e = 0{,}30$.
-3. **Arbeitspaket A.3 – Zeno-Vermeidung (Übergang in Endlagen-Haftreibung):**
-   - Unterschreitet die Rückprallgeschwindigkeit nach einem Stoß $|v| < \epsilon_v = 0{,}015\,\text{m/s}$, wird der Kolben im diskreten Zustand `AtStop` arretiert:
-     $$x = x_{\text{Anschlag}}, \quad v = 0, \quad a = 0$$
-   - Er verbleibt in Haftreibung, bis die pneumatische Nettokraft $|p_1 A_1 - p_2 A_2|$ die Haftreibungskraft $F_{\text{Haft}} = 80\,\text{N}$ übersteigt.
-4. **Arbeitspaket A.4 – SPS-Taktsteuerung & Visualisierung:**
-   - Modellieren Sie eine einfache SPS-Schrittkette:
-     - Endschalter $S_1$ meldet: $x \ge x_{\max} - 0{,}001\,\text{m}$.
-     - SPS startet Timer ($200\,\text{ms}$ Verweilzeit) und schaltet dann das 5/2-Wegeventil um (Kammer 2 belüften, Kammer 1 entlüften).
-     - Kolben fährt zurück zu $S_0$ ($x \le 0{,}001\,\text{m}$), verweilt $200\,\text{ms}$ und startet neuen Zyklus.
-   - Visualisieren Sie Kolbenposition, Kammerdrücke und Schaltzustände im WPF Canvas und ScottPlot 5.
+3. **Arbeitspaket A.3 – Periodischer SPS-Abtasttakt (`DiscreteSampleTime` & `ZeroOrderHold`):**
+   - Koppeln Sie den kontinuierlichen Solver über `Math.Min(dt, nextSampleTime - t)` exakt an einen periodischen SPS-Zyklus mit $T_{\text{SPS}} = 10\,\text{ms}$ (`0.01 s`).
+   - Übernehmen Sie zu jedem SPS-Takt die Endschaltersignale $S_0$ ($x \le 0{,}001\,\text{m}$) und $S_1$ ($x \ge x_{\max} - 0{,}001\,\text{m}$) sowie die gemessene Position $x_{\text{ZOH}}$ über `ZeroOrderHold`.
+4. **Arbeitspaket A.4 – SPS-Schrittkette & Visualisierung:**
+   - Modellieren Sie die SPS-Schrittkette rein auf Basis der ZOH-abgetasteten Signale:
+     - Sobald $S_1$ aktiv ist, startet der SPS-Timer ($200\,\text{ms}$ Verweilzeit, d. h. $20$ SPS-Takte) und schaltet danach das 5/2-Wegeventil um (Kammer 2 belüften, Kammer 1 entlüften).
+     - Nach Rückkehr zu $S_0$ verweilt die SPS erneut $200\,\text{ms}$ und startet den nächsten Zyklus.
+   - Visualisieren Sie Kolbenposition, Kammerdrücke ($p_1, p_2$) und die ZOH-getakteten SPS-Zustände in `WPF Canvas` und `ScottPlot 5`.
 
 
-### Track B (Simulation Game): Arcade Pinball Wizard mit Bumper-Bisektion
+### Track B (Simulation Game): Arcade Pinball Wizard mit 2 Bumpern, Bisektion & periodischem HUD-Abtasttakt
 
 #### Game-Kontext:
-Ein klassischer Flipperautomat lebt von rasanter Kugelmechanik. Trifft die Metallkugel mit hoher Geschwindigkeit auf federnde Bumper, erhält sie einen energetischen Kick. Ohne exakte Wurzelsuche durchdringt die Kugel bei hohen Frameraten die Wände (Tunneling) oder bleibt auf geneigten Führungsbahnen im Zeno-Chattering hängen.
+Ein klassischer Flipperautomat lebt von rasanter Kugelmechanik. Trifft die Metallkugel mit hoher Geschwindigkeit auf federnde Bumper, erhält sie einen energetischen Kick. Ohne exakte Bisektion durchdringt die Kugel bei hohen Geschwindigkeiten die Wände oder Bumper (Tunneling), und ohne saubere Taktkopplung springen Punktezähler und Telemetrie unregelmäßig.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│ TRACK B: PINBALL ARCHITEKTUR & BUMPER                                  │
+│ TRACK B: PINBALL ARCHITEKTUR (2 BUMPER, WÄNDE & HUD-TAKTKOPPLUNG)      │
 │                                                                        │
 │   Geneigtes Spielfeld (alpha = 6.5°, g_eff = g * sin(alpha))           │
 │                                                                        │
 │   ┌──────────────────────────────────────────────────────────────┐     │
-│   │  /                                                        \  │     │
-│   │ /     ( BUMPER 1 )                   ( BUMPER 2 )          \ │     │
-│   ││       Radius R_B                     Radius R_B            ││     │
-│   ││       Kick: e = 1.2                  Kick: e = 1.2         ││     │
-│   ││                                                            ││     │
-│   ││                   O  Kugel (m, R)                          ││     │
-│   ││                    \                                       ││     │
-│   ││                     v                                      ││     │
-│   ││   \                                                   /    ││     │
-│   ││    \___ [ FLIPPER L ]               [ FLIPPER R ] ___/     ││     │
+│   │                                                              │     │
+│   │       ( BUMPER 1 )                   ( BUMPER 2 )            │     │
+│   │       Radius R_B                     Radius R_B              │     │
+│   │       Kick: e = 1.20                 Kick: e = 1.20          │     │
+│   │                                                              │     │
+│   │                   O  Kugel (m, R)                            │     │
+│   │                    \                                         │     │
+│   │                     v                                        │     │
+│   │                                                              │     │
+│   │   ───────────[ Unterer Rand + Auto-Launch + HUD-ZOH ]────────│     │
 │   └──────────────────────────────────────────────────────────────┘     │
 └────────────────────────────────────────────────────────────────────────┘
 ```
@@ -212,23 +220,22 @@ Ein klassischer Flipperautomat lebt von rasanter Kugelmechanik. Trifft die Metal
 #### Aufgabenstellung Track B:
 
 1. **Arbeitspaket B.1 – Spielfeld-Dynamik & Kugelbewegung:**
-   - Spielfeldneigung $\alpha = 6{,}5^\circ \implies g_{\text{eff}} = 9{,}81 \cdot \sin(6{,}5^\circ) \approx 1{,}11\,\text{m/s}^2$ entlang der Y-Achse nach unten.
-   - Kugelzustand $\mathbf{x} = \begin{bmatrix} x & y & v_x & v_y \end{bmatrix}^\top$ mit Radius $R = 15\,\text{mm}$ und Masse $m = 0{,}08\,\text{kg}$.
-2. **Arbeitspaket B.2 – Bumper-Kollision & Bisektion:**
-   - Platzieren Sie mindestens 3 kreisförmige Bumper ($R_B = 30\,\text{mm}$) und 4 lineare Führungswände.
-   - Zero-Crossing-Funktion für Kugel gegen Bumper an Position $\mathbf{p}_B$:
-     $$z_{\text{Bumper}}(\mathbf{x}) = \|\mathbf{p}_{\text{Kugel}} - \mathbf{p}_B\| - (R + R_B)$$
-   - Bei Vorzeichenwechsel ($z_k > 0$ und $z_{k+1} \le 0$): Bisektion auf $|z| < 10^{-6}\,\text{m}$.
-   - **Aktiver Bumper-Impuls:** Stoßzahl $e = 1{,}20$ (Kugel gewinnt Energie!):
-     $$\vec{n} = \frac{\mathbf{p}_{\text{Kugel}} - \mathbf{p}_B}{\|\mathbf{p}_{\text{Kugel}} - \mathbf{p}_B\|}, \quad v_n^- = \mathbf{v}^- \cdot \vec{n}, \quad \mathbf{v}^+ = \mathbf{v}^- - (1 + e) v_n^- \vec{n}$$
-3. **Arbeitspaket B.3 – Zeno-Schutz auf Führungsrampen:**
-   - Rollt die Kugel eine geneigte Führungswand hinab, treten Mikrostöße auf.
-   - Ist die Stoß-Normalkomponente $|v_n^-| < \epsilon_v = 0{,}02\,\text{m/s}$, schalten Sie in den Zustand `Rolling`:
-     $$v_n = 0, \quad \mathbf{a}_{\text{roll}} = \mathbf{g}_{\text{eff},\parallel} - \mu_{\text{roll}} g_{\text{eff},\perp} \frac{\mathbf{v}_{\parallel}}{\|\mathbf{v}_{\parallel}\|}$$
-4. **Arbeitspaket B.4 – Interaktiver Flipperfinger & Punktezähler:**
-   - Steuerbarer Flipperhebel am unteren Spielfeldrand (Tastendruck dreht den Hebel mit $\omega = 25\,\text{rad/s}$ nach oben).
-   - Bei Kollision der Kugel mit dem rotierenden Hebel wird die Umfangsgeschwindigkeit $\mathbf{v}_{\text{hebel}} = \vec{\omega} \times \vec{r}$ auf den Stoß aufaddiert.
-   - Grafische Anzeige der Kugelbewegung im WPF Canvas und Punktestand-Overlay.
+   - Spielfeldgröße $W = 0{,}60\,\text{m}$, $H = 1{,}00\,\text{m}$ mit Neigung $\alpha = 6{,}5^\circ \implies g_{\text{eff}} = 9{,}81 \cdot \sin(6{,}5^\circ) \approx 1{,}11\,\text{m/s}^2$ entlang der negativen $y$-Achse.
+   - Kugelzustand $\mathbf{x} = \begin{bmatrix} x & y & v_x & v_y \end{bmatrix}^\top$ mit Radius $R = 0{,}015\,\text{m}$ ($15\,\text{mm}$) und Masse $m = 0{,}08\,\text{kg}$.
+2. **Arbeitspaket B.2 – Bumper- & Wand-Kollision mit Bisektion:**
+   - Platzieren Sie **2 kreisförmige aktive Bumper** ($R_B = 0{,}040\,\text{m}$, Stoßzahl $e_{\text{Bumper}} = 1{,}20$) sowie die **4 rechteckigen Begrenzungswände** ($x \in [R, W-R]$, $y \in [R, H-R]$, Wand-Stoßzahl $e_{\text{Wand}} = 0{,}75$).
+   - Zero-Crossing-Funktionen:
+     $$z_{\text{Bumper}, i}(\mathbf{x}) = \|\mathbf{p}_{\text{Kugel}} - \mathbf{p}_{B, i}\| - (R + R_B), \quad z_{\text{Wand}}(\mathbf{x}) \ge 0$$
+   - Bei Vorzeichenwechsel ($z_k > 0$ und $z_{k+1} \le 0$): Bisektion nach $\alpha^* \in [0, 1]$ auf $|z| < 10^{-6}\,\text{m}$ und Zeitschritt-Teilung ($\alpha^*\Delta t \to \text{Stoß} \to (1-\alpha^*)\Delta t$).
+   - **Aktiver Bumper-Impuls ($e_{\text{Bumper}} = 1{,}20$, Kugel gewinnt Energie!):**
+     $$\vec{n} = \frac{\mathbf{p}_{\text{Kugel}} - \mathbf{p}_B}{\|\mathbf{p}_{\text{Kugel}} - \mathbf{p}_B\|}, \quad v_n^- = \mathbf{v}^- \cdot \vec{n}, \quad \mathbf{v}^+ = \mathbf{v}^- - (1 + e_{\text{Bumper}}) v_n^- \vec{n}$$
+3. **Arbeitspaket B.3 – Periodische ZOH-/HUD-Abtastung (`DiscreteSampleTime` & `ZeroOrderHold`):**
+   - Koppeln Sie den kontinuierlichen Kugel-Solver über `Math.Min(dt, nextSampleTime - t)` exakt an einen periodischen HUD-/Telemetrie-Abtasttakt mit $T_{\text{HUD}} = 20\,\text{ms}$ (`0.02 s`).
+   - Übernehmen Sie zu jedem HUD-Takt Geschwindigkeit $\|\mathbf{v}\|$, Energie $E_{\text{tot}}$ und aktuellen Punktestand über `ZeroOrderHold` in die diskrete Anzeige, sodass die Telemetrie phasenrein im festen $50\,\text{Hz}$-Takt aktualisiert wird.
+4. **Arbeitspaket B.4 – Automatischer Abschuss, Punktezähler & Visualisierung:**
+   - Erhöhen Sie bei jedem Bumper-Treffer den Punktestand ($+100$ Punkte).
+   - Verliert die Kugel am unteren Rand ($y = R$) ihre Aufwärtsbewegung ($|v_y| < 0{,}25\,\text{m/s}$ nach dem Wandstoß), lösen Sie einen automatischen Re-Launch (bzw. manuellen Abschuss per Button/Leertaste mit leicht variiertem Abschusswinkel) aus, sodass ein kontinuierlicher Spielfluss entsteht.
+   - Visualisieren Sie Spielfeld, Bumper-Treffer, Kugelbewegung in `WPF Canvas` sowie Geschwindigkeit/Energie (kontinuierlich vs. ZOH) in `ScottPlot 5`.
 
 
 ## 5. Akzeptanzkriterien & Bewertungsrubrik (10 Punkte)
@@ -237,10 +244,10 @@ Für die volle Punktzahl (10 Punkte) müssen folgende Kriterien erfüllt sein:
 
 | Kriterium | Punkte | Beschreibung |
 | :--- | :---: | :--- |
-| **Zero-Crossing Bisektion** | 3 P. | Mathematisch exakte Formulierung von $z(\mathbf{x})$; robuste Bisektion auf $|z| < 10^{-6}\,\text{m}$; absolutes Verhindern von Tunneling. |
-| **Zeno-Schutz & Reibung** | 3 P. | Sichere Erkennung von Chattering über Schwellwert $\epsilon_v$; stabiler Übergang in den Haft- bzw. Rollzustand ohne Hängenbleiben in der Integrationsschleife. |
-| **Szenario-Funktionalität** | 2 P. | **Track A:** Vollständige SPS-Schrittkette mit Pneumatik-Kopplung.<br>**Track B:** Aktive Bumper ($e = 1{,}2$) und beweglicher Flipperhebel. |
-| **Visualisierung & Dokumentation** | 2 P. | Flüssiges Canvas-Rendering; ScottPlot-Telemetrie; sauberer Markdown-Bericht mit Phasenportrait und Energieanalyse. |
+| **Zero-Crossing Bisektion** | 3 P. | Mathematisch exakte Formulierung von $z(\mathbf{x})$; robuste Bisektion auf $\alpha^* \in [0, 1]$ mit $|z| < 10^{-6}\,\text{m}$ und Zeitschritt-Teilung; absolutes Verhindern von Tunneling. |
+| **Hybride Taktkopplung (`SampleTime`)** | 3 P. | Exakte Takt-Klemmung via `Math.Min(dt, nextSampleTime - t)` ohne übersprungene Takte (`MaxSampleTimeError < 1e-9 s`) und sauberes `ZeroOrderHold`-Update. |
+| **Szenario-Funktionalität** | 2 P. | **Track A:** Vollständige SPS-Schrittkette ($T_{\text{SPS}} = 10\,\text{ms}$) mit Pneumatik-Kopplung.<br>**Track B:** 2 aktive Bumper ($e = 1{,}20$), 4 Rechteckwände ($e = 0{,}75$), automatischer Abschuss & ZOH-Punktezähler ($T_{\text{HUD}} = 20\,\text{ms}$). |
+| **Visualisierung & Dokumentation** | 2 P. | Flüssiges Canvas-Rendering; ScottPlot-Telemetrie (inkl. ZOH-Kurve); sauberer Markdown-Bericht mit Phasenportrait, Energieanalyse und grüner `dotnet test`-Ausgabe. |
 | **Gesamt** | **10 P.** | **100 % der Übungseinheit** |
 
 
@@ -251,10 +258,10 @@ Nutzen Sie zur Vorbereitung und Vertiefung folgende Quellen:
 - **Offizielle Dokumentation:**
   - [Modelica Association: Hybrid Modeling & Event Handling](https://modelica.org/specifications/)
   - [Functional Mock-up Interface (FMI) Standard (Event Handling)](https://fmi-standard.org/)
-  - [Wikipedia: Zeno's paradoxes & Hybrid Systems](https://en.wikipedia.org/wiki/Hybrid_system)
+  - [MathWorks Simulink: Zero-Crossing Detection & Sample Times](https://www.mathworks.com/help/simulink/ug/types-of-sample-time.html)
 - **Gezielte englische Suchbegriffe:**
   - `hybrid system simulation zero crossing bisection C#`
-  - `Zeno phenomenon chattering avoidance contact mechanics`
+  - `discrete sample time zero order hold hybrid solver`
   - `elastic collision vector reflection normal impulse formula`
   - `pneumatic cylinder state space differential equation model`
 
@@ -264,12 +271,12 @@ Nutzen Sie zur Vorbereitung und Vertiefung folgende Quellen:
 Falls Sie KI-Assistenten verwenden, beachten Sie folgende Vorgaben zur Vermeidung typischer KI-Fehler:
 
 > [!TIP]
-> **Prompt-Vorlage 1: Bisektions-Nullstellensuche mit Zeit-Rücksetzung**  
-> *„Schreibe eine C#-Methode zur Nullstellensuche eines Zero-Crossing-Events $z(t) = 0$ zwischen $t_0$ und $t_1$. Verwende Bisektion mit maximal 25 Schritten oder Abbruch bei $|z| < 10^{-6}$. Wichtig: Der kontinuierliche Solver muss nach Lokalisierung von $t^*$ den Zustand an $t^*$ setzen, das diskrete Event (Stoß) ausführen und mit der verbleibenden Restzeit $\Delta t_{\text{rest}} = t_1 - t^*$ bis zum vollen Zeitschritt weitermarschieren.“*
+> **Prompt-Vorlage 1: Bisektions-Nullstellensuche auf $\alpha \in [0, 1]$ mit Restschritt**  
+> *„Schreibe eine C#-Methode `FindRoot(Func<double, double> evalZ, double zStart, double tol = 1e-10)` zur Nullstellensuche eines Zero-Crossing-Events $z(\alpha) = 0$ für $\alpha \in [0, 1]$. Verwende Vorzeichenwechsel-Bisektion mit maximal 60 Schritten. Wichtig: Der kontinuierliche Solver muss nach Lokalisierung von $\alpha^*$ den Zustand über $\alpha^*\Delta t$ integrieren, das diskrete Event (Stoß) ausführen und mit dem Restschritt $(1 - \alpha^*)\Delta t$ bis zum Ende von $\Delta t$ weiterintegrieren.“*
 
 > [!WARNING]
-> **Prompt-Vorlage 2: Zeno-Schutz zur Chattering-Vermeidung**  
-> *„Implementiere eine Umschaltbedingung für einen Stoßkörper gegen eine Wand. Wenn die Normalkomponente der Stoßgeschwindigkeit $|v_n| < 0{,}02\,\text{m/s}$ ist, darf KEIN weiterer Stoß ($v_n^+ = -e \cdot v_n^-$) mehr ausgeführt werden, um den Zeno-Effekt zu verhindern. Schalte stattdessen in den Modus `Haftreibung` mit $v_n = 0$ und berechne die Stützkraft.“*
+> **Prompt-Vorlage 2: Takt-Klemmung (`DiscreteSampleTime`) ohne Jitter**  
+> *„Implementiere in einem hybriden Solver die periodische Takt-Klemmung für eine feste Abtastperiode $T_s$. Klemme dazu die Schrittweite mit `timeStep = Math.Min(dt, nextSampleTime - t)`, führe den hybriden Schritt auf `timeStep` aus, prüfe `Math.Abs((t + timeStep) - nextSampleTime) < 1e-9` für `ZeroOrderHold` und `nextSampleTime += SamplePeriod`, und integriere anschließend den verbleibenden Restschritt `dt - timeStep`, damit das globale Zeitraster exakt synchron bleibt.“*
 
 
 ## 8. 🔍 Leitfragen für den Live-Showcase & Code-Defense (Säule 2b)
@@ -277,6 +284,6 @@ Falls Sie KI-Assistenten verwenden, beachten Sie folgende Vorgaben zur Vermeidun
 Beim Live-Showcase am Beamer bzw. bei der finalen Abnahme prüfen wir die vorgeführten Lösungen anhand folgender Kernfragen:
 
 1. **Tunneling-Stresstest bei Höchstgeschwindigkeit:** Was passiert, wenn die Geschwindigkeit der Kugel bzw. der Pneumatikdruck verfünffacht wird? Schlägt die Kugel durch die Wand hindurch (Tunneling), oder fängt die Zero-Crossing-Bisektion das Event stets absolut zuverlässig ab?
-2. **Zeno-Stabilitätstest:** Was passiert, wenn der Ball auf der schrägen Rampe ausrollt bzw. der Pneumatikzylinder am Endanschlag prellt? Friert die Simulation in einer unendlichen Bisektionskaskade ein (CPU-Kern auf $100\,\%$, Zeit bleibt stehen), oder schaltet das System sauber und ruckelfrei in den Roll-/Haftmodus um?
-3. **Energieerhaltung beim Stoß:** Zeigt das Phasenportrait vor und nach dem Stoß das exakte theoretische Verhältnis der kinetischen Energien ($\frac{E^+}{E^-} = e^2$)?
-4. **Trennung von Physik und UI:** Läuft die Bisektionsschleife unabhängig vom UI-Thread im Modellcode, sodass die Benutzeroberfläche auch bei vielen Kontakten flüssig bedienbar bleibt?
+2. **Takt-Synchronität unter Last:** Was passiert, wenn die Integrationsschrittweite $\Delta t$ kein ganzzahliges Vielfaches der Abtastperiode $T_s$ ist (z. B. $\Delta t = 16\,\text{ms}$, $T_s = 50\,\text{ms}$)? Driftet der SPS-/HUD-Takt, oder trifft `Math.Min(dt, nextSampleTime - t)` jeden Soll-Takt exakt auf $< 10^{-9}\,\text{s}$?
+3. **Energieerhaltung beim Stoß:** Zeigt das Phasenportrait bzw. die Telemetrie vor und nach dem Stoß das exakte theoretische Verhältnis der kinetischen Energien ($\frac{E^+}{E^-} = e^2$)?
+4. **Trennung von Physik und UI:** Laufen Bisektionsschleife und Taktkopplung unabhängig vom UI-Thread im Modellcode, sodass die Benutzeroberfläche auch bei vielen Kontakten flüssig bedienbar bleibt?

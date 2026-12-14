@@ -91,9 +91,9 @@ Point leftWing = new Point(
 * `[[4]]` (Gruppe 1): `uy`
 * `[[5]]` (Gruppe 1): `-ux`
 * `[[6]]` (Gruppe 2): `-uy`
-* `[[7]]` (Gruppe 2): `1.0 / ux`
+* `[[7]]` (Gruppe 2): `uy`
 * `[[8]]` (Gruppe 3): `ny`
-* `[[9]]` (Gruppe 3): `tip.X`
+* `[[9]]` (Gruppe 3): `nx`
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -126,10 +126,10 @@ Warum werden bei einer technischen CAD-/FEM-Zeichnung nach DIN 406 (Maßpfeile, 
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Weil Pfeile und Texte sonst beim Zoomen oder bei stark unterschiedlichen Bauteilabmessungen entweder unleserlich winzig oder riesig skaliert würden.
   * *Feedback:* Richtig! Im Screen Space bleiben eine Pfeillänge von 10 px und eine Schriftgröße von 12 pt unabhängig vom Zoomfaktor exakt normgerecht lesbar.
-* [ ] (0%) Weil die WPF-Klasse Canvas geometrische Linien und Polygone grundsätzlich nur mit ganzzahligen Pixelkoordinaten ohne Nachkommastellen rendern kann.
-  * *Feedback:* Falsch. WPF arbeitet intern komplett mit Gleitkommazahlen (double) in geräteunabhängigen Einheiten (DIP).
-* [ ] (0%) Weil trigonometrische Funktionen wie Math.Atan2 und Math.Sqrt in C# nur für positive Bildschirmkoordinaten im ersten Quadranten definiert sind.
-  * *Feedback:* Falsch. Math.Atan2(dy, dx) ist auf dem gesamten Wertebereich (-pi bis +pi) für alle vier Quadranten definiert.
+* [ ] (0%) Weil die WPF-Methode RotateTransform für Maßtexte ausschließlich im Screen Space definiert ist und Weltkoordinaten nicht um den Mittelpunkt drehen kann.
+  * *Feedback:* Falsch. RotateTransform dreht beliebige Elemente um einen angegebenen Punkt; das Problem im World Space ist die mit dem Zoom skalierende Größe.
+* [ ] (0%) Weil Pfeilspitzen im World Space durch die Y-Achsen-Inversion von WPF umgekehrt würden und dadurch stets nach hinten auf den eigenen Stabschaft zeigten.
+  * *Feedback:* Falsch. Die Y-Achsen-Inversion gilt einheitlich für Schaft und Spitze; sie kehrt das Seitenverhältnis um, lässt Pfeile aber weiterhin nach vorne zeigen.
 * [ ] (0%) Weil eine Skalierung im World Space die Richtung der Stabnormalen invertieren und sämtliche Maßlinien auf die falsche Bauteilseite spiegeln würde.
   * *Feedback:* Falsch. Eine uniforme Skalierung ändert keine Winkel; erst die Y-Inversion kehrt den Umlaufsinn um, was aber kein Grund gegen World-Space-Längen ist.
 
@@ -159,10 +159,10 @@ Was ist die exakte mathematisch-architektonische Ursache dieses Jitter-Bugs?
   * *Feedback:* Exakt! Wenn der Randknoten verschoben wird, ändert sich sofort die BoundingBox und damit die Transformation für das nächste MouseMove-Event (Rückkopplungsschleife).
 * [ ] (0%) Die Methode e.GetPosition(MainCanvas) liefert Koordinaten relativ zum gesamten Computermonitor statt relativ zur linken oberen Ecke des WPF-Canvas-Elements.
   * *Feedback:* Falsch. GetPosition(MainCanvas) liefert bereits exakt die lokalen Koordinaten relativ zum übergebenen UIElement MainCanvas.
-* [ ] (0%) Das Neuzeichnen in OnCanvasMouseMove blockiert den Garbage Collector, wodurch ältere Maus-Events in zufälliger Reihenfolge aus der Windows-Queue gelesen werden.
-  * *Feedback:* Falsch. Die Windows-Message-Queue ist streng FIFO-geordnet; das Springen entsteht rein mathematisch durch den wechselnden Maßstab.
-* [ ] (0%) In WPF darf die Position eines Datenmodell-Objekts niemals innerhalb eines UI-Event-Handlers geändert werden, da dies einen Thread-Deadlock auslöst.
-  * *Feedback:* Falsch. MouseMove läuft bereits auf dem UI-Thread; das Ändern einer Modelleigenschaft verursacht dort keinen Deadlock.
+* [ ] (0%) Die Methode RedrawTruss(transform) löscht das Canvas nicht vor dem Neuzeichnen, sodass alte und neue Knotenpositionen gleichzeitig im Visual Tree verbleiben.
+  * *Feedback:* Falsch. Ein fehlendes Clear() führt zu überlagerten Geisterbildern und steigendem Speicherverbrauch, aber nicht zu einem springenden Koordinatensystem.
+* [ ] (0%) Die Methode ScreenToWorld rechnet die Y-Achsen-Inversion zweimal hintereinander heraus, wodurch sich die vertikale Mausbewegung in jedem Frame umkehrt.
+  * *Feedback:* Falsch. Ein doppeltes Invertieren wäre eine konstante Spiegelung, würde aber kein von der Randknoten-Position abhängiges Zittern auslösen.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -181,8 +181,8 @@ Welche **zwei** Aussagen charakterisieren die Layout-Algorithmen in **Microsoft 
   * *Feedback:* Richtig! Durch die Nutzung von Microsoft.Msagl (Core) bleibt die Layoutberechnung sauber vom WPF-Rendering entkoppelt.
 * [ ] (-50%) Das Sugiyama-Layout platziert alle Knoten ausschließlich durch elektrostatische Abstoßung und Federkräfte auf konzentrischen Kreisen ohne Hierarchierichtung.
   * *Feedback:* Falsch. Das beschreibt Kräfte-/Feder-Layouts (Force-Directed / MDS), nicht den hierarchischen Sugiyama-Algorithmus.
-* [ ] (-50%) MSAGL erfordert zwingend eine aktive OpenGL-3D-Grafikkartenbeschleunigung, da die Knotenpositionen über einen Pixel-Shader auf der GPU gelöst werden.
-  * *Feedback:* Falsch. MSAGL arbeitet rein CPU-basiert auf mathematischen Graphenstrukturen und benötigt keinerlei GPU-Shader.
+* [ ] (-50%) MSAGL übernimmt beim Aufruf von CalculateLayout automatisch das komplette WPF-Rendering inklusive Zoom, Panning und Hit-Testing direkt auf dem Ziel-Canvas.
+  * *Feedback:* Falsch. Die Core-Bibliothek Microsoft.Msagl berechnet ausschließlich Geometriedaten (BoundingBox, Splines) und zeichnet selbst nichts auf das WPF-Canvas.
 
 **Musterherleitung & Gesamt-Feedback:**
 

@@ -132,8 +132,8 @@ Schritt 4: [[4]]
 * `[[2]]` (Gruppe 1): `Prädiktor-Zustand y_tilde = y_n + dt * k1 vorhersagen`
 * `[[3]]` (Gruppe 1): `Endsteigung k2 = f(t_n + dt, y_tilde) am Prädiktorpunkt auswerten`
 * `[[4]]` (Gruppe 1): `Korrektor-Update y_n+1 = y_n + 0.5 * dt * (k1 + k2) durchführen`
-* `[[5]]` (Gruppe 1): `Schrittweite dt mit dem Faktor 4 multiplizieren`
-* `[[6]]` (Gruppe 1): `Zustandsvektor y_n auf 0 zurücksetzen`
+* `[[5]]` (Gruppe 1): `Zwischensteigung k_mid am Mittelpunkt (t_n + 0.5 * dt) mit y_n auswerten`
+* `[[6]]` (Gruppe 1): `Prädiktor-Zustand y_tilde direkt als endgültiges Ergebnis y_n+1 übernehmen`
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -154,8 +154,8 @@ Wie wird die klassische Bewegungsgleichung $m\ddot{x}(t) + d\dot{x}(t) + cx(t) =
   * *Feedback:* Falsch. Es gibt hier keine partiellen Ortsableitungen nach x oder y (keine PDE), sondern nur Zeitableitungen.
 * [ ] (0%) Es ist ein rein statisches, algebraisches Modell ohne jedes Zeitgedächtnis oder Zustandsgrößen.
   * *Feedback:* Falsch. Durch die erste und zweite Zeitableitung besitzt das System zwei Energiespeicher (Zustände x und v) und ist somit dynamisch.
-* [ ] (0%) Es ist ein stochastisches Warteschlangenmodell zur Beschreibung zufälliger Fertigungsprozesse.
-  * *Feedback:* Falsch. Alle Koeffizienten m, d, c und F(t) sind deterministisch vorgegeben.
+* [ ] (0%) Es ist ein zeitkontinuierliches Modell mit verteilten Parametern entlang der Federachse (PDE).
+  * *Feedback:* Falsch. Alle Systemeigenschaften m, d und c sind punktförmig zusammengefasst (nur Zeitabhängigkeit t -> ODE, keine Ortsableitung).
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -184,10 +184,10 @@ Was ist die Ursache dafür, dass die rote Fläche niemals im WPF-Fenster erschei
   * *Feedback:* Richtig! Ohne bmp.AddDirtyRect(new Int32Rect(0, 0, width, height)) weiß das WPF-Render-Subsystem nicht, dass sich der BackBuffer geändert hat.
 * [ ] (0%) Der Farbwert 0xFFFF0000 besitzt im oberen Byte den Alpha-Wert 0 und ist daher komplett durchsichtig.
   * *Feedback:* Falsch. In 0xFFFF0000 steht das höchste Byte (Alpha) auf 0xFF = 255 (vollständig deckend) und das zweithöchste Byte (Rot) ebenfalls auf 0xFF.
-* [ ] (0%) Die Methode Unlock löscht aus Sicherheitsgründen automatisch den gesamten Inhalt des BackBuffers.
-  * *Feedback:* Falsch. Unlock hebt lediglich die Sperre auf und übergibt die per AddDirtyRect markierten Regionen an den Render-Thread.
-* [ ] (0%) Ein uint*-Pointer darf in C# grundsätzlich nicht innerhalb einer normalen for-Schleife indiziert werden.
-  * *Feedback:* Falsch. In einem unsafe-Block unterstützt C# die Zeiger-Indizierung p[i] analog zu Arrays vollkommen regulär.
+* [ ] (0%) Die Methode Unlock gibt den Puffer zwar frei, überträgt aber ohne InvalidateVisual keine Daten.
+  * *Feedback:* Falsch. Unlock übergibt die markierten Regionen automatisch an den Render-Thread, sofern zuvor AddDirtyRect aufgerufen wurde.
+* [ ] (0%) Die Schleife überschreitet durch i < width * height das Zeilenende, da BackBufferStride ignoriert wird.
+  * *Feedback:* Falsch. Ein fehlender Stride-Ausgleich führt zu einem schräg verschobenen Bild (Scherung), nicht zu einem komplett leeren Fenster.
 
 **Musterherleitung & Gesamt-Feedback:**
 

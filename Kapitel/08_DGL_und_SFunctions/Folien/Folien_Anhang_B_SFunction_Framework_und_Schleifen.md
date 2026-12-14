@@ -37,35 +37,22 @@ Dieser Abschnitt umfasst die folgenden Inhalte:
 
 ---
 
-### Basisklasse `Block`: Vollständiger Rahmenvertrag in C#
-
-<style scoped>
-pre { font-size: 0.60em; line-height: 1.16; padding: 8px 12px; margin: 0; }
-p { font-size: 0.88em; margin-bottom: 8px; }
-li { font-size: 0.84em; line-height: 1.24; margin-bottom: 4px; }
-</style>
+### Basisklasse `Block`: Topologie & Deklarationen in C#
 
 <div class="columns top">
 <div class="three">
 
 ```csharp
-public abstract class Block
-{
-    public List<Block> BlocksBefore { get; } = new List<Block>();
-    public List<Block> BlocksAfter { get; } = new List<Block>();
-    public List<Connection> ConnectionsIn { get; } = new List<Connection>();
-    public List<Connection> ConnectionsOut { get; } = new List<Connection>();
+public abstract class Block {
+    public List<Block> BlocksBefore { get; } = new();
+    public List<Block> BlocksAfter { get; } = new();
+    public List<Connection> ConnectionsIn { get; } = new();
+    public List<Connection> ConnectionsOut { get; } = new();
     public string Name { get; }
     public List<StateDeclaration> ContinuousStates { get; } = new();
     public List<InputDeclaration> Inputs { get; } = new();
     public List<OutputDeclaration> Outputs { get; } = new();
     public Block(string name) { Name = name; }
-    virtual public void InitializeStates(double[] continuousStates) { }
-    virtual public void CalculateDerivatives(
-        double time, double[] continuousStates, double[] inputs, double[] derivatives) { }
-    virtual public void CalculateOutputs(
-        double time, double[] continuousStates, double[] inputs, double[] outputs) { }
-    public override string ToString() { return Name; }
 }
 ```
 
@@ -74,9 +61,41 @@ public abstract class Block
 
 Jeder Block im Graph-Framework erbt von `Block`:
 
-- **Topologie & Name:** `BlocksBefore`, `BlocksAfter`, `ConnectionsIn`, `ConnectionsOut`, `Name` und `ToString`.
-- **Deklarationen:** `ContinuousStates`, `Inputs` und `Outputs` im Konstruktor `Block(string name)` (als `List<...>` initialisiert).
-- **Vertrag:** `InitializeStates` belegt `continuousStates` bei $t = 0$; `CalculateOutputs` (`outputs`) & `CalculateDerivatives` (`derivatives`) werten zur Zeit `time` nur `inputs` und `continuousStates` aus.
+- **Topologie & Name:** `BlocksBefore`, `BlocksAfter`, `ConnectionsIn`, `ConnectionsOut` und `Name`.
+- **Deklarationen:** `ContinuousStates`, `Inputs`, `Outputs` im Konstruktor `Block(string name)` (`List<...>`).
+
+</div>
+</div>
+
+---
+
+### Basisklasse `Block`: Virtuelle Simulationsmethoden
+
+<div class="columns top">
+<div class="two">
+
+Drei virtuelle Methoden bilden den Simulationsvertrag:
+
+- **`InitializeStates`:** Belegt `continuousStates` bei $t = 0$.
+- **`CalculateOutputs`:** Berechnet `outputs` aus `time`, `inputs` und `continuousStates`.
+- **`CalculateDerivatives`:** Berechnet `derivatives` aus `time`, `inputs` und `continuousStates`.
+
+</div>
+<div class="three">
+
+```csharp
+public abstract class Block {
+    // ... Topologie & Deklarationen ...
+    virtual public void InitializeStates(
+        double[] continuousStates) { }
+    virtual public void CalculateDerivatives(
+        double time, double[] continuousStates,
+        double[] inputs, double[] derivatives) { }
+    virtual public void CalculateOutputs(
+        double time, double[] continuousStates,
+        double[] inputs, double[] outputs) { }
+}
+```
 
 </div>
 </div>
@@ -298,10 +317,6 @@ Dieser Abschnitt umfasst die folgenden Inhalte:
 ---
 
 ### Kausale Rückkopplung vs. Algebraische Schleife ($D \neq 0$)
-
-<style scoped>
-li { margin-bottom: 4px; }
-</style>
 
 <div class="columns top">
 <div class="three">

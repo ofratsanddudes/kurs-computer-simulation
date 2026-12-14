@@ -85,7 +85,7 @@ foreach (var node in _nodes) {
 * `[[4]]` (Gruppe 1): `0.0`
 * `[[5]]` (Gruppe 1): `Math.Sqrt(snapRadiusPx)`
 * `[[6]]` (Gruppe 2): `ScreenToWorld`
-* `[[7]]` (Gruppe 2): `Freeze`
+* `[[7]]` (Gruppe 2): `Invert`
 * `[[8]]` (Gruppe 3): `0.0`
 * `[[9]]` (Gruppe 3): `node.X`
 
@@ -128,12 +128,12 @@ Warum kombiniert man bei der Darstellung äußerer Kraftpfeile auf einem 2D-Trag
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Damit die Schaftlänge das Kräfteverhältnis maßstäblich im Modell zeigt, die Pfeilspitze aber bei jedem Zoomfaktor klar erkennbar und unverzerrt bleibt.
   * *Feedback:* Richtig! Der Schaft bildet die physikalische Lastgröße im Bauteilmaßstab ab, während die konstante Screen-Space-Spitze auch bei kleinen Kräften oder starkem Zoom sauber lesbar bleibt.
-* [ ] (0%) Weil die Klasse Line in WPF ausschließlich Weltkoordinaten in Metern akzeptiert, während Polygon-Spitzen technisch nur Ganzzahl-Pixel verarbeiten können.
-  * *Feedback:* Falsch. Sowohl Line als auch Polygon arbeiten in WPF ausnahmslos mit denselben geräteunabhängigen double-Bildschirmkoordinaten (DIP).
-* [ ] (0%) Damit sich die physikalische Wirkrichtung einer schrägen Last beim Vergrößern des Anwendungsfensters automatisch in die Bildschirm-Vertikale zurückdreht.
-  * *Feedback:* Falsch. Durch Uniform Scaling bleibt der Richtungswinkel des Lastpfeils bei jeder Fenstergröße exakt erhalten; eine Drehung würde die Physik verfälschen.
-* [ ] (0%) Weil eine Berechnung der Pfeilspitze im World Space das Vorzeichen der Y-Achsen-Inversion aufheben und den Lastpfeil nach oben spiegeln würde.
-  * *Feedback:* Falsch. Die Y-Inversion gilt einheitlich für alle Punkte; das Problem reiner World-Space-Spitzen ist deren unleserliche Größenänderung beim Zoomen.
+* [ ] (0%) Weil sich Kraftpfeile bei einer Berechnung der Spitze im World Space nur horizontal oder vertikal, aber nicht entlang schräger Stäbe drehen lassen.
+  * *Feedback:* Falsch. Rotieren lässt sich auch im World Space, aber die Pfeilspitze würde beim Zoomen unleserlich schrumpfen oder riesig anwachsen.
+* [ ] (0%) Weil die Y-Achsen-Inversion von WPF die Breite eines Polygons im World Space auf Null kollabieren lässt, sobald der Skalierungsfaktor unter 1,0 fällt.
+  * *Feedback:* Falsch. Die Skalierung mit s < 1 verkleinert eine World-Space-Spitze zwar proportional, lässt sie aber nicht bei jedem Faktor auf exakt Null kollabieren.
+* [ ] (0%) Damit die Pfeilspitze bei steigender Kraft proportional mit dem Schaft mitwächst, während die Schaftlänge konstant bei 12 Pixeln im Canvas bleibt.
+  * *Feedback:* Falsch. Genau umgekehrt: Der Schaft wird mit dem Kraftbetrag im World Space skaliert, während die Pfeilspitze konstant 12 Pixel groß bleibt.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -148,12 +148,12 @@ Ein Studierender möchte einen Skalierungsfaktor für ein Diagramm berechnen und
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Weil (count - 1) und count beide vom Typ int sind, wird 9 / 10 als Ganzzahldivision zu 0 abgerundet, bevor mit m2 multipliziert wird.
   * *Feedback:* Exakt! Der Links-nach-rechts-Operator / sieht bei (count - 1) / count zwei int-Operanden und liefert 0; erst 0 * m2 wird zu 0.0.
-* [ ] (0%) Weil in C# das Minuszeichen eine niedrigere Operatorpriorität als die Multiplikation besitzt und Klammern in double-Ausdrücken ignoriert werden.
-  * *Feedback:* Falsch. Klammern haben in C# immer die höchste Priorität und werden selbstverständlich zuerst ausgewertet.
-* [ ] (0%) Weil eine Variable mit dem Namen count in C# ein reserviertes Schlüsselwort von LINQ ist und beim Lesen automatisch auf Null gesetzt wird.
-  * *Feedback:* Falsch. count ist als lokaler Variablenname in C# vollkommen gültig und wird nicht zurückgesetzt.
-* [ ] (0%) Weil der Datentyp double in .NET keine Zahlen kleiner als 1.0 speichern kann und jeden echten Bruch bei der Zuweisung auf 0.0 abrundet.
-  * *Feedback:* Falsch. double speichert Brüche bis ca. 10^-308; das Problem entsteht vor der Zuweisung bei der int-Division.
+* [ ] (0%) Weil die Multiplikation count * m2 zuerst ausgewertet wird und (count - 1) durch den Nachkomma-Überlauf auf Null abgeschnitten wird.
+  * *Feedback:* Falsch. Die Operatoren / und * besitzen gleiche Priorität und werden von links nach rechts ausgewertet; zuerst erfolgt (count - 1) / count = 0.
+* [ ] (0%) Weil das Ergebnis eines Ausdrucks mit int-Operanden nur dann als double gespeichert wird, wenn auch die Zielvariable factor als int deklariert ist.
+  * *Feedback:* Falsch. Ein int-Ergebnis wird problemlos implizit in double konvertiert, aber die Ganzzahldivision 9 / 10 hat bereits vor der Zuweisung 0 ergeben.
+* [ ] (0%) Weil m2 beim ersten Aufruf noch nicht initialisiert ist und die Multiplikation mit dem Faktor (count - 1) / count daher stets 0.0 ergibt.
+  * *Feedback:* Falsch. Selbst wenn m2 einen positiven Wert (z. B. 100.0) enthält, macht die vorherige Ganzzahldivision (count - 1) / count = 0 das Produkt zu 0.0.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -172,8 +172,8 @@ Welche **zwei** Aussagen zur Konstruktion von **gruppierten Balkendiagrammen** u
   * *Feedback:* Richtig! Die Höhe der Box entspricht dem Interquartilsabstand IQR = Q3 - Q1 (mittlere 50 % der sortierten Stichprobe).
 * [ ] (-50%) Um zwei Balken nebeneinander zu gruppieren, müssen beide Balken exakt dieselbe Position X = i erhalten, da ScottPlot sie automatisch horizontal auffächert.
   * *Feedback:* Falsch. Haben zwei Bar-Objekte exakt dieselbe Position, werden sie verdeckend übereinander gezeichnet.
-* [ ] (-50%) Die Antennen (Whiskers) eines Box-Plots markieren in der Statistik immer den absoluten Stichprobenumfang N sowie die Abtastfrequenz in Hertz.
-  * *Feedback:* Falsch. Die Whiskers markieren die Streuungsgrenzen der Daten (z. B. Min/Max oder 1.5 * IQR), niemals die Stichprobengröße N oder Frequenzen.
+* [ ] (-50%) Die Antennen (Whiskers) eines Box-Plots markieren in der Statistik immer exakt den Mittelwert sowie die einfache Standardabweichung (Mean +- s).
+  * *Feedback:* Falsch. Box-Whisker-Plots sind verteilungsfreie Kennwertgrafiken (Median, Quartile Q1/Q3 und typischerweise 1.5 * IQR bzw. Min/Max als Whiskers).
 
 **Musterherleitung & Gesamt-Feedback:**
 

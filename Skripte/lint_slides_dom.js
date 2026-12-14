@@ -92,6 +92,7 @@ function parseSvgMetrics(svgPath) {
 
 async function lintSlideDeck(markdownPath, browser, options = {}) {
   const minFontSize = options.minFontSize || 11.5;
+  const minCodeFontSize = options.minCodeFontSize || 14;
   const maxOverflow = options.maxOverflow || 2; // Tolerance 2px for subpixel layout
   const minHeaderMargin = options.minHeaderMargin !== undefined ? options.minHeaderMargin : 14;
   const minFooterMargin = options.minFooterMargin !== undefined ? options.minFooterMargin : 14;
@@ -219,7 +220,7 @@ async function lintSlideDeck(markdownPath, browser, options = {}) {
   }
 
   // Evaluate DOM
-  const rawSlides = await page.evaluate(() => {
+  const rawSlides = await page.evaluate((minCodeFontSizeArg) => {
     const results = [];
     const sections = Array.from(document.querySelectorAll('section'));
 
@@ -409,6 +410,20 @@ async function lintSlideDeck(markdownPath, browser, options = {}) {
         });
       }
 
+      const smallCodeBlocks = [];
+      sec.querySelectorAll('pre, marp-pre').forEach(preEl => {
+        if (!preEl.textContent || !preEl.textContent.trim()) return;
+        if (preEl.getBoundingClientRect().height <= 0) return;
+        const targetEl = preEl.querySelector('code') || preEl;
+        const px = parseFloat(window.getComputedStyle(targetEl).fontSize) || 0;
+        if (px > 0 && px < minCodeFontSizeArg) {
+          smallCodeBlocks.push({
+            px: Math.round(px * 10) / 10,
+            sample: (preEl.textContent || '').trim().split('\n')[0].slice(0, 35)
+          });
+        }
+      });
+
       const heading = sec.querySelector('h1, h2, h3');
       let title = '';
       if (heading) {
@@ -435,6 +450,7 @@ async function lintSlideDeck(markdownPath, browser, options = {}) {
         colWidthRatios,
         blockquoteCount,
         mixedImageCols,
+        smallCodeBlocks,
         elementGaps,
         colorIssues,
         images
@@ -442,7 +458,7 @@ async function lintSlideDeck(markdownPath, browser, options = {}) {
     });
 
     return results;
-  });
+  }, minCodeFontSize);
 
   // Inspect all SVG images directly in the browser DOM to measure true effective font sizes
   const svgInspectionMap = new Map();
@@ -580,6 +596,7 @@ async function lintSlideDeck(markdownPath, browser, options = {}) {
     const hasMissingTitle = !s.isOpener && s.sectionIndex > 1 && (!s.title || !s.title.trim());
     const hasTooManyBlockquotes = !isAppendix && (s.blockquoteCount || 0) > 1;
     const hasMixedImageCol = !isAppendix && (s.mixedImageCols || []).length > 0;
+    const hasSmallCode = (s.smallCodeBlocks && s.smallCodeBlocks.length > 0);
     for (const bgErr of fullBleedBgIssues) {
       if ((!bgErr.pagination && s.sectionIndex === 1) || bgErr.pagination === String(s.pagination)) {
         svgIssues.push({
@@ -600,7 +617,7 @@ async function lintSlideDeck(markdownPath, browser, options = {}) {
       svgIssues,
       gapIssues,
       colorIssues,
-      hasError: hasVOverflow || hasHOverflow || hasHeaderCollision || hasFooterCollision || hasSvgIssuesAfterBg || hasUnderfill || hasSparseCol || hasNarrowCol || hasGapError || hasColorError || hasMissingTitle || hasTooManyBlockquotes || hasMixedImageCol,
+      hasError: hasVOverflow || hasHOverflow || hasHeaderCollision || hasFooterCollision || hasSvgIssuesAfterBg || hasUnderfill || hasSparseCol || hasNarrowCol || hasGapError || hasColorError || hasMissingTitle || hasTooManyBlockquotes || hasMixedImageCol || hasSmallCode,
       hasVOverflow,
       hasHOverflow,
       hasHeaderCollision,
@@ -616,11 +633,44 @@ async function lintSlideDeck(markdownPath, browser, options = {}) {
       hasMissingTitle,
       hasTooManyBlockquotes,
       hasMixedImageCol,
-      mixedImageCols: s.mixedImageCols || []
+      mixedImageCols: s.mixedImageCols || [],
+      hasSmallCode,
+      smallCodeBlocks: s.smallCodeBlocks || []
     });
   }
 
-  // 3. Schema- und Bildprüfung für Kapitel- und Abschnittsübersichten (nur Hauptfoliensatz, nicht für Anhänge)
+  // 3. Verbot von <style scoped> und Inline-font-size pro Folie
+  {
+    const mdRaw = fs.readFileSync(markdownPath, 'utf8').replace(/\r\n/g, '\n');
+    const mdLines = mdRaw.split('\n');
+    let inFrontmatter = false;
+    let inFence = false;
+    let slideIdx = 0;
+    let firstLine = true;
+    for (let i = 0; i < mdLines.length; i++) {
+      const line = mdLines[i];
+      if (firstLine && line.trim() === '---') { inFrontmatter = true; firstLine = false; continue; }
+      firstLine = false;
+      if (inFrontmatter) { if (line.trim() === '---') inFrontmatter = false; continue; }
+      if (/^\s*```/.test(line)) { inFence = !inFence; continue; }
+      if (inFence) continue;
+      if (line.trim() === '---') { slideIdx++; continue; }
+      if (/<style\b/i.test(line) || /style\s*=\s*["'][^"']*font-size/i.test(line)) {
+        const targetSlide = slides[slideIdx] || slides[0];
+        if (targetSlide) {
+          targetSlide.schemaIssues = targetSlide.schemaIssues || [];
+          const msg = '<style scoped> / Inline-font-size verboten (Standard-Typografie aus Themen/fhooe.css verwenden)';
+          if (!targetSlide.schemaIssues.includes(msg)) {
+            targetSlide.schemaIssues.push(msg);
+            targetSlide.hasError = true;
+            targetSlide.hasSchemaIssues = true;
+          }
+        }
+      }
+    }
+  }
+
+  // 4. Schema- und Bildprüfung für Kapitel- und Abschnittsübersichten (nur Hauptfoliensatz, nicht für Anhänge)
   if (!options.skipSchema && !isAppendix) {
     const sectionLint = lintSectionDeck(markdownPath);
     if (sectionLint && sectionLint.issues && sectionLint.issues.length > 0) {
@@ -655,6 +705,7 @@ async function main() {
   const args = process.argv.slice(2);
   let target = 'all';
   let minFontSize = 11.5;
+  let minCodeFontSize = 14;
 
   let minHeaderMargin = 14;
   let minFooterMargin = 14;
@@ -668,6 +719,8 @@ async function main() {
   args.forEach(arg => {
     if (arg.startsWith('--min-font-size=')) {
       minFontSize = parseFloat(arg.split('=')[1]);
+    } else if (arg.startsWith('--min-code-font-size=')) {
+      minCodeFontSize = parseFloat(arg.split('=')[1]);
     } else if (arg.startsWith('--min-header-margin=')) {
       minHeaderMargin = parseFloat(arg.split('=')[1]);
     } else if (arg.startsWith('--min-footer-margin=')) {
@@ -747,7 +800,7 @@ async function main() {
     const deckBase = path.basename(deck);
     const deckName = /^Folien_Anhang_.*\.md$/i.test(deckBase) ? `${baseChapter} (${deckBase})` : baseChapter;
     process.stdout.write(`Inspecting ${deckName} ... `);
-    const res = await lintSlideDeck(deck, browser, { minFontSize, minHeaderMargin, minFooterMargin, skipSchema, checkImages, minImageWidthRatio, minFillRatio });
+    const res = await lintSlideDeck(deck, browser, { minFontSize, minCodeFontSize, minHeaderMargin, minFooterMargin, skipSchema, checkImages, minImageWidthRatio, minFillRatio });
     allResults.push(res);
     grandTotalSlides += res.totalSlides;
     grandTotalErrors += res.errorSlides.length;
@@ -828,6 +881,9 @@ async function main() {
         }
         if (err.hasMixedImageCol) {
           issues.push(`Gemischte Bild-/Text-Spalte (Spalte ${err.mixedImageCols.join(', ')}): Große Grafiken (>120px) gehören in eine reine Bild-Spalte`);
+        }
+        if (err.hasSmallCode) {
+          err.smallCodeBlocks.forEach(cb => issues.push(`Code-Schrift zu klein: ${cb.px}px < ${minCodeFontSize}px ("${cb.sample}...")`));
         }
         console.log(`    - Folie ${err.pagination} [${err.title || 'Ohne Titel'}]: ${issues.join(' | ')}`);
       }

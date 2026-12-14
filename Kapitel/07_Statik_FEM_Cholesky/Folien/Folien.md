@@ -45,11 +45,11 @@ Präsentation der Hausübung aus Termin 06 (**Stufe 1: Basisaufgabe** + **Stufe 
 </div>
 <div class="two">
 
-#### Track B: Boids & Zombie-Horde (Game)
-- Craig-Reynolds-Schwarm ($50\,000+$ Agenten)
-- Double-Buffering gegen Race Conditions
-- Skalierung von 12 FPS auf flüssige 60 FPS
-- Asynchrone UI via `IProgress<T>` & TPL
+#### Track B: Partikel-Schwarm (Game)
+- $100\,000$ Partikel mit `Random.Shared`
+- Double-Buffering (`Current` $\to$ `Next`)
+- Live-FPS: 1 Thread vs. `Parallel.For`
+- Asynchrone UI via `IProgress<T>` & Amdahl
 - *Code-Defense:* Abbruch & Thread-Sicherheit
 
 </div>
@@ -844,7 +844,7 @@ var (freeDofs, prescribedDofs, kff, kpf, ff) = model.Partition();
 Vector<double> uf;
 try {
     uf = kff.Cholesky().Solve(ff); // K_ff = L * L^T
-} catch (Exception ex) {           // Falls K_ff nicht positiv definit (z. B. Aufgabe 1.3 / Stabbruch!)
+} catch (Exception ex) {           // Falls K_ff nicht positiv definit (z. B. Aufgabe 1.3!)
     throw new InvalidOperationException("Tragwerk kinematisch instabil (Mechanismus)!", ex);
 }
 
@@ -855,7 +855,7 @@ Vector<double> fp = kpf.Multiply(uf); // Exakte Auflagerkräfte f_p = K_pf * u_f
 // Danach: Elementkräfte N_e berechnen & |SumFx|, |SumFy| < 1e-8 N in FemSolution prüfen!
 ```
 
-- **Track-B-Brücke:** Reißt bei Fahrzeug-Überfahrt ein zentraler Stab, fangen Sie diese Exception ab und lösen die **Einsturz-Animation** aus (`TriggerBridgeCollapse()`).
+- **Singularitäts-Schutz:** Fehlt eine Lagerbindung (Aufgabe 1.3) oder entsteht durch fehlerhaften T03-Import ein kinematischer Mechanismus, fängt `CholeskySolver.Solve()` die Exception sauber ab.
 
 ---
 
@@ -935,7 +935,7 @@ Mit der FEM-Steifigkeitsmatrix $\mathbf{K}\mathbf{u} = \mathbf{f}$ und der Chole
 // T08 Dynamik (nächste Woche): x = rk4.Step(t, x, dt);        // dx/dt = f(t, x, u), m * x'' = sum(F)
 ```
 
-> **Showcase-Fokus (T08):** Vorführung von Portalkran (Track A) / Bridge Constructor (Track B) inkl. Live-Stabbruch-Stresstest auf `K_ff`!
+> **Showcase-Fokus (T08):** Vorführung von Portalkran (Track A) / Bridge Constructor (Track B) inkl. Live-Überlast-Stresstest (`N_knick` / `N_zul`) & Gleichgewichtscheck!
 
 ---
 
@@ -960,12 +960,12 @@ Mit der FEM-Steifigkeitsmatrix $\mathbf{K}\mathbf{u} = \mathbf{f}$ und der Chole
 
 #### Stufe 2 – Track B: Bridge Constructor (Game)
 - **T03-Brücke:** Interaktive Brücke & JSON ($20\,\text{m}$)
-- Lastkraftwagen (LKW)-Überfahrt (15 + 25 kN)
-- Schrittweise Cholesky-Statik alle $50\,\text{ms}$
-- Stabbruch bei $|N_e| > N_{\text{zul}}$ & Re-Assemblierung
-- Einsturz-Animation bei singulärer $\mathbf{K}_{ff}$
+- LKW-Überfahrt ($15 + 25\,\text{kN}$) im $50\,\text{ms}$-Takt
+- Auslastungsampel (Grün $\to$ Gelb $\to$ Rot)
+- Überhöhte Verformung & Achslast-Pfeile
+- Zug-/Knick-Alarm ($N_{\text{zul}}, N_{\text{knick}}$) & $S_{\min}$
 
 </div>
 </div>
 
-> **Code-Defense (Säule 2b, 20 %):** Live am Beamer prüfen wir das globale Kräftegleichgewicht ($\|\sum\vec{F}\| < 10^{-8}\,\text{N}$), die exakte Blockpartitionierung ohne Penalty-Tricks und das saubere Abfangen singulärer Matrizen bei Stabbruch!
+> **Code-Defense (Säule 2b, 20 %):** Live am Beamer prüfen wir das globale Kräftegleichgewicht ($\|\sum\vec{F}\| < 10^{-8}\,\text{N}$), die exakte Blockpartitionierung ohne Penalty-Tricks sowie Knick- & Überlastgrenzen!

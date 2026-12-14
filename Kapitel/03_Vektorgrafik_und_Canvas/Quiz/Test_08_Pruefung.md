@@ -122,8 +122,8 @@ Schritt 4: [[4]]
 * `[[2]]` (Gruppe 1): `Relativen Teilzeitschritt tau = yOld / (yOld - yNew) interpolieren`
 * `[[3]]` (Gruppe 1): `Aufprallgeschwindigkeit vImpact = vOld - g * (tau * dt) berechnen`
 * `[[4]]` (Gruppe 1): `Geschwindigkeit mit vNew = -e * vImpact reflektieren`
-* `[[5]]` (Gruppe 1): `Erdbeschleunigung g dauerhaft auf 0 setzen`
-* `[[6]]` (Gruppe 1): `Zeitschrittweite dt mit -1 multiplizieren`
+* `[[5]]` (Gruppe 1): `Position direkt ohne Interpolation auf yNew = 0.0 setzen`
+* `[[6]]` (Gruppe 1): `Rücksprunggeschwindigkeit mit vNew = +e * vOld ohne Sub-Step berechnen`
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -140,10 +140,10 @@ Warum verwendet der 5-Punkt-Stern für die zweite Ortsableitung $\frac{\partial^
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** In der Taylor-Summe kürzen sich alle ungeraden Ableitungen weg, was Fehlerordnung zwei in dx liefert.
   * *Feedback:* Richtig! Die Terme erster und dritter Ordnung (+dT/dx und -dT/dx sowie +d^3T/dx^3 und -d^3T/dx^3) heben sich exakt auf; es bleibt O(dx^2).
-* [ ] (0%) Der Ausdruck vermeidet jede Division und erreicht dadurch eine räumliche Fehlerordnung von vier.
-  * *Feedback:* Falsch. Es wird durch dx^2 dividiert, und die vierte Ableitung kürzt sich nicht weg, sodass die Fehlerordnung 2 (nicht 4) beträgt.
-* [ ] (0%) Die Formel berücksichtigt nur den linken Nachbarn und hat deshalb die räumliche Fehlerordnung eins.
-  * *Feedback:* Falsch. Sowohl der linke (i-1) als auch der rechte Nachbar (i+1) gehen symmetrisch ein, was die Ordnung auf 2 erhöht.
+* [ ] (0%) In der Taylor-Summe kürzen sich die ersten drei Ableitungen weg, was Fehlerordnung vier in dx liefert.
+  * *Feedback:* Falsch. Nur die ungeraden Ableitungen (1. und 3. Ordnung) kürzen sich weg; die 4. Ableitung bleibt im Restglied und ergibt Fehlerordnung 2.
+* [ ] (0%) Der symmetrische Ausdruck mittelt Vorwärts- und Rückwärtsdifferenz und hat daher Fehlerordnung eins.
+  * *Feedback:* Falsch. Gerade durch die symmetrische Kombination heben sich die ungeraden Fehlerterme auf, was die Konsistenzordnung von 1 auf 2 erhöht.
 * [ ] (0%) Durch diese symmetrische Formel wird das explizite Zeitverfahren für beliebig große dt stabil.
   * *Feedback:* Falsch. Auch mit dem symmetrischen zentralen Differenzenquotienten unterliegt das explizite Euler-Verfahren der Grenze s <= 0,25.
 
@@ -170,8 +170,8 @@ Welcher Effekt tritt in einem standardmäßigen C#-Projekt (`unchecked`-Kontext)
   * *Feedback:* Richtig! Im Standard-Kontext (unchecked) schneidet (byte)306 die oberen Bits ab (306 - 256 = 50), was zu einem dunklen Farbsprung mitten im Hotspot führt.
 * [ ] (0%) Der C#-Cast nach byte begrenzt alle Zahlen über 255 automatisch und sicher auf das Maximum 255.
   * *Feedback:* Falsch. Ein einfacher (byte)-Cast führt in C# kein Sättigungs-Clamping durch, sondern ein Abschneiden der höherwertigen Bits (Modulo 256).
-* [ ] (0%) Die Variable red nimmt automatisch den speziellen Gleitkommawert Byte.NaN für ungültige Farben an.
-  * *Feedback:* Falsch. Ganzzahltypen wie byte besitzen keinen NaN-Wert; NaN existiert nur bei IEEE-754-Gleitkommatypen (float, double).
+* [ ] (0%) Im unchecked-Kontext wird bei Überschreiten von 255 automatisch eine OverflowException ausgelöst.
+  * *Feedback:* Falsch. Eine OverflowException bei ganzzahligen Typen tritt nur in einem expliziten checked-Block auf, nicht im Standard-unchecked-Kontext.
 * [ ] (0%) Das WriteableBitmap skaliert alle übergroßen Farbwerte beim Unlock automatisch auf den Bereich 0..255.
   * *Feedback:* Falsch. Der Überlauf passiert bereits vor dem Speichern in die 8-Bit-Variable red; das WriteableBitmap sieht danach nur noch den Wert 50.
 
@@ -192,8 +192,8 @@ Welche der folgenden Aussagen zu den drei klassischen Hauptmerkmalen eines Model
   * *Feedback:* Richtig! Ein Modell steht immer in einer Zuordnungsbeziehung zu einem Original (das selbst wiederum ein Modell sein kann).
 * [x] **(50%)** Das pragmatische Merkmal fordert die Angabe, für wen, wann und zu welchem Zweck das Modell eingesetzt wird.
   * *Feedback:* Richtig! Modelle sind nicht nur Abbilder von etwas, sondern erfüllen ihre Ersetzungsfunktion für bestimmte Subjekte, Zeiten und Zwecke.
-* [ ] (-50%) Das Verkürzungsmerkmal verlangt, dass der Programmcode eines Modells höchstens 100 Zeilen umfassen darf.
-  * *Feedback:* Falsch! Verkürzung (Präterition) bezieht sich auf das Weglassen irrelevanter Original-Eigenschaften bei der Abstraktion, nicht auf die C#-Codezeilen.
+* [ ] (-50%) Das Verkürzungsmerkmal fordert eine Verkürzung der Simulationslaufzeit durch gröbere Zeitschritte dt.
+  * *Feedback:* Falsch! Verkürzung (Präterition) bezieht sich auf das Weglassen irrelevanter Original-Eigenschaften bei der Abstraktion, nicht auf die Schrittweite dt.
 * [ ] (-50%) Nach Stachowiak ist ein Modell nur dann gültig, wenn es sämtliche Eigenschaften des Originals 1:1 kopiert.
   * *Feedback:* Falsch! Eine vollständige 1:1-Kopie aller Attribute widerspricht direkt dem Verkürzungsmerkmal und wäre das Original selbst.
 

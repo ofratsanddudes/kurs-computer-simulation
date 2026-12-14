@@ -9,7 +9,7 @@
 | :--- | :--- | :--- |
 | **Stufe 1 (Basisaufgabe)** | ca. 60 Min. | Stabnormalkraft, Canvas-Pfeile/-Lager, 5-Knoten-Auslegerkran & Unit-Tests auf `TrussFemSolver.sln` |
 | **Stufe 2 – Track A (Industrie)** | ca. 3–4 h *(Wahl)* | Portalkran-FEM-Verformung unter Wanderlast |
-| **Stufe 2 – Track B (Simulation Game)** | ca. 3–4 h *(Wahl)* | Bridge Constructor Physics Engine |
+| **Stufe 2 – Track B (Simulation Game)** | ca. 3–4 h *(Wahl)* | Bridge Constructor: LKW-Überfahrt & Überlast-Analyse |
 
 > [!IMPORTANT]
 > **Technische Rahmenbedingungen**
@@ -134,7 +134,7 @@ $$\begin{bmatrix} \mathbf{K}_{ff} & \mathbf{K}_{fp} \\ \mathbf{K}_{pf} & \mathbf
 > **Pick your Track (Wahlmodell – KEINE Doppelbelastung!):**  
 > Wählen Sie als 2er-Team für die Hausübung **GENAU EINEN** der beiden Tracks:
 > - **Track A (Industrie):** Portalkran-FEM-Verformung unter Wanderlast (Verheiratet mit T03-Canvas)
-> - **Track B (Simulation Game):** Bridge Constructor Physics Engine (LKW-Überfahrt & Einsturzmechanik)
+> - **Track B (Simulation Game):** Bridge Constructor: LKW-Überfahrt & Überlast-Analyse (Verheiratet mit T03-Canvas)
 > 
 > Beide Aufgaben basieren auf der FEM-Cholesky-Berechnung und verheiraten die Statik-Engine nahtlos mit der WPF-Vektorvisualisierung aus Termin 03. Bearbeiten Sie **NUR EINEN** Track!
 
@@ -183,21 +183,21 @@ In Industriehallen fahren Portalkräne mit schweren Lasten über Fachwerkträger
    - Überprüfen Sie in jedem Simulationsschritt automatisiert $\sum \vec{F}_{\text{Lager}} + \sum \vec{F}_{\text{Last}} = \vec{0}$ ($< 10^{-8}\,\text{N}$) und dokumentieren Sie die Ergebnisse im Markdown-Bericht.
 
 
-### Track B (Simulation Game): Bridge Constructor Physics Engine
+### Track B (Simulation Game): Bridge Constructor: LKW-Überfahrt & Überlast-Analyse
 
 #### Game-Kontext:
-Im Simulationsspiel-Klassiker *Bridge Constructor* entwerfen Spieler Brücken über Schluchten. Fährt ein schwerer LKW über das Bauwerk, steigen die Stabspannungen. Wird die Streckgrenze überschritten, reißen Stäbe mit lautem Knall – wird das Resttragwerk kinematisch instabil, stürzt die gesamte Brücke in die Tiefe.
+Im Simulationsspiel-Klassiker *Bridge Constructor* entwerfen Spieler Brücken über Schluchten. Fährt ein schwerer LKW über das Bauwerk, steigen die Stabspannungen dynamisch mit jeder Radposition. Statt einer späteren Einsturz-Physik prüft unsere Statik-Engine in Echtzeit, wo die **Zugfestigkeit** oder die **Euler-Knickgrenze** zuerst überschritten wird, und wertet den minimalen Sicherheitsfaktor der Brücke über die gesamte Überfahrt aus.
 
 ```
 +------------------------------------------------------------------------+
-| TRACK B: BRIDGE CONSTRUCTOR - LKW-ÜBERFAHRT & BRUCH                    |
+| TRACK B: BRIDGE CONSTRUCTOR - LKW-ÜBERFAHRT & ÜBERLAST-ANALYSE       |
 |                                                                        |
 |             Schwerer LKW (F_1 = 15 kN, F_2 = 25 kN)                    |
 |                [ o====o ] ---> rollt nach rechts                       |
 |   =============+========+==========================================    |
 |              / | \    / | \                                            |
-|             /  |  \  /  |  \   <-- Stabbruch bei |N| > N_zul!          |
-|            /   |   \/   |   \                                          |
+|             /  |  \  /  |  \   <-- Alarm-Markierung bei |N| >= N_zul   |
+|            /   |   \/   |   \      bzw. Druck |N| >= N_knick!          |
 |           o----o----o---o----o                                         |
 |          Felswand A         Felswand B                                 |
 +------------------------------------------------------------------------+
@@ -206,29 +206,18 @@ Im Simulationsspiel-Klassiker *Bridge Constructor* entwerfen Spieler Brücken ü
 #### Aufgabenstellung Track B:
 
 1. **Arbeitspaket B.1 – Verheiratung mit dem T03 Blueprint Sketcher (`T03TrussImporter`):**
-   - Laden Sie eine in T03 entworfene Brückentopologie (Pratt- oder Warren-Fachwerk mit $L = 20\,\text{m}$, zwei feste Felswand-Auflager links und rechts) über `T03TrussImporter.LoadFromFile(...)` (inkl. 1-basierter ID-Konvertierung, `kN -> N` und Ergänzung von $E, A$).
-   - Visualisierung auf dem WPF Canvas: Fahrbahn, Diagonalen, Pfosten und Knoten.
-2. **Arbeitspaket B.2 – Kontinuierliche LKW-Überfahrt:**
-   - Ein zweiachsiger LKW (Vorderachse $15\,\text{kN}$, Hinterachse $25\,\text{kN}$, Achsabstand $3\,\text{m}$) fährt mit konstanter Geschwindigkeit über die Brückenfahrbahn.
-   - Die Achslasten werden proportional zur Position auf die Fahrbahnknoten eingeleitet.
-   - In jedem Zeitschritt ($50\,\text{ms}$) wird das statische Gleichgewicht via Math.NET Cholesky berechnet.
-3. **Arbeitspaket B.3 – Echtzeit-Spannungsanzeige:**
-   - Stäbe ändern flüssig ihre Farbe: Grün ($< 50\,\%$ Belastung) $\to$ Gelb ($50\text{--}80\,\%$) $\to$ Rot ($80\text{--}99\,\%$).
-4. **Arbeitspaket B.4 – Stabbruch, Kollaps-Dynamik & Gleichgewichtsnachweis:**
-   - Jeder Stab besitzt eine maximale Zug-/Druckfestigkeit $N_{\text{zul}} = 30\,\text{kN}$.
-   - Übersteigt $|N_i| > N_{\text{zul}}$, **bricht der Stab**:
-     - Der Stab wird aus der Topologie und der Steifigkeitsmatrix gelöscht.
-     - Es wird versucht, das verbleibende System neu zu lösen.
-     - **Abfangen von Instabilitäten:** Wird das Resttragwerk kinematisch instabil (Mechanismus), ist $\mathbf{K}_{ff}$ nicht mehr positiv definit! Fangen Sie die `ArgumentException` (von `MathNet.Numerics` bei `Cholesky()`) bzw. `InvalidOperationException` (aus `CholeskySolver.Solve()`) sauber ab:
-       ```csharp
-       try {
-           uf = K_ff.Cholesky().Solve(f_f);
-       } catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) {
-           TriggerBridgeCollapse();
-       }
-       ```
-     - Bei Kollaps: Animieren Sie den Einsturz (Knoten fallen unter Gravitation nach unten).
-   - Bis zum Bruch muss das Vektorgleichgewicht in jedem Zeitschritt exakt $\sum \vec{F} = \vec{0}$ erfüllen.
+   - Laden Sie eine in T03 entworfene Brückentopologie (Pratt- oder Warren-Fachwerk mit $L = 20\,\text{m}$, Felswand-Auflager links als Festlager und rechts als Loselager/Festlager) über `T03TrussImporter.LoadFromFile(...)` (inkl. 1-basierter ID-Konvertierung, `kN -> N` und Ergänzung von $E, A$).
+   - Visualisierung auf dem WPF Canvas: Fahrbahn, Diagonalen, Pfosten, Knoten und Auflagersymbole.
+2. **Arbeitspaket B.2 – Kontinuierliche LKW-Überfahrt (Wandernde Zweiachs-Last):**
+   - Ein zweiachsiger LKW (Vorderachse $F_1 = 15\,\text{kN}$, Hinterachse $F_2 = 25\,\text{kN}$, Achsabstand $3\,\text{m}$) fährt schrittweise über `LoadSlider` oder Timer-Inkrement ($50\,\text{ms}$) über die Brückenfahrbahn ($x = 0 \to 20\,\text{m}$).
+   - Beide Achslasten werden proportional zur aktuellen Radposition auf die benachbarten Fahrbahnknoten interpoliert, $\mathbf{f}_f$ aktualisiert und das statische Gleichgewicht per `CholeskySolver.Solve(...)` berechnet.
+3. **Arbeitspaket B.3 – Echtzeit-Auslastungsanzeige & Verformung:**
+   - **Ampel-Farbcodierung:** Jeder Stab zeigt seine Auslastung $\eta_i = \max\!\left(\frac{|N_i|}{N_{\text{zul,Zug}}},\,\frac{|N_i|}{N_{\text{knick}}}\right)$ flüssig als Farbe an: Grün ($< 50\,\%$) $\to$ Gelb ($50\text{--}80\,\%$) $\to$ Rot ($80\text{--}99\,\%$).
+   - **Verformung & Lastpfeile:** Überhöhte Knotenverschiebung ($100\times$) sowie dynamische LKW-Achslastpfeile und grüne Lagerkraft-Pfeile im Canvas.
+4. **Arbeitspaket B.4 – Versagens-/Überlast-Markierung, Sicherheitsfaktor & Gleichgewichtsnachweis:**
+   - **Zugfestigkeits- & Euler-Knick-Check:** Prüfen Sie für jeden Stab im laufenden Überfahrtsschritt sowohl die Zugfestigkeit ($N_{\text{zul,Zug}} = 30\,\text{kN}$ für $N_i > 0$) als auch die kritische Euler-Knicklast ($N_{\text{knick}}$ über `TrussElement.ComputeEulerBucklingLoad(...)` für Druckstäbe $N_i < 0$, *ohne* Laufzeit-Topologieumbau).
+   - **Optische Alarm-Markierung & Sicherheitsfaktor:** Überschreitet ein Stab eine Grenze ($\eta_i \ge 100\,\%$), wird er im Canvas deutlich als **Überlast-/Versagensstab** markiert (z. B. gestrichelt/blinkend in Magenta oder Warn-Orange mit Status-Badge „VERSAGEN: Zug/Knicken“). Berechnen und zeigen Sie den minimalen globalen Sicherheitsfaktor $S_{\min} = \min_i (1 / \eta_i)$ über die gesamte Überfahrt an (Nenn-LKW $15 + 25\,\text{kN}$ vs. Schwerlast-Test z. B. $2\times$ LKW).
+   - **Gleichgewichtsnachweis:** Verifizieren Sie in jedem Überfahrtsschritt automatisiert $\sum \vec{F}_{\text{Lager}} + \sum \vec{F}_{\text{LKW}} = \vec{0}$ ($< 10^{-8}\,\text{N}$) und dokumentieren Sie den Auslastungsverlauf im Markdown-Bericht.
 
 
 ## 5. Akzeptanzkriterien & Bewertungsrubrik (10 Punkte)
@@ -239,7 +228,7 @@ Für die volle Punktzahl (10 Punkte) müssen folgende Kriterien erfüllt sein:
 | :--- | :---: | :--- |
 | **FEM-Modell & Cholesky-Solver** | 3 P. | Korrekte Elementmatrizen, fehlerfreie Assemblierung und exakte Blockpartitionierung; robuster Cholesky-Solve über `MathNet.Numerics`. |
 | **Verheiratung mit T03-Canvas** | 3 P. | Nahtlose grafische Darstellung im Canvas; Verformungsüberhöhung, Farbcodierung der Zug-/Druckkräfte und dynamische Lastdarstellung. |
-| **Erweiterte Tragwerksmechanik** | 2 P. | **Track A:** Euler-Knicknachweis mit Querschnittswerten.<br>**Track B:** Physikalischer Stabbruch bei $N_{\text{zul}}$, sicheres Abfangen nicht-SPD-Matrizen und Einsturzanimation. |
+| **Erweiterte Tragwerksmechanik** | 2 P. | **Track A:** Euler-Knicknachweis mit Querschnittswerten.<br>**Track B:** Kombinierter Zugfestigkeits- & Euler-Knick-Check mit Überlast-Alarm-Markierung und minimalem Sicherheitsfaktor $S_{\min}$. |
 | **Gleichgewichtsnachweis & Bericht** | 2 P. | Automatisierter Invarianten-Check ($\sum F_x = 0, \sum F_y = 0$ auf Maschinengenauigkeit); sauberer Markdown-Bericht mit Diagrammen und Verformungsbildern. |
 | **Gesamt** | **10 P.** | **100 % der Übungseinheit** |
 
@@ -278,5 +267,5 @@ Beim wöchentlichen Live-Showcase am Beamer prüfen wir die vorgeführten Lösun
 
 1. **Globales Gleichgewicht & Invarianten-Check:** Ergibt die Vektorsumme aller Auflagerkräfte $\mathbf{f}_p$ plus der aktuellen Wanderlast exakt $\vec{0}$? *(Live-Stresstest: Abfrage von $\sum F_y$ am Beamer – weicht der Wert um mehr als $10^{-8}\,\text{N}$ ab?)*
 2. **Mathematische Partitionierung vs. Diagonale-Tricks:** Wurde das LGS sauber über Submatrizen partitioniert, oder wurden Lagerbedingungen durch Überschreiben von Zeilen mit $1{,}0$ und $0$ erzwungen (was die Cholesky-Symmetrie zerstören kann)?
-3. **Verhalten bei Mechanismen / Stabbruch:** Was geschieht in Track B, wenn ein zentraler Stab entfernt wird? Fängt der Code die singuläre Matrix sauber über einen Try-Catch-Block (`ArgumentException` / `InvalidOperationException`) ab, oder stürzt die WPF-Anwendung mit einem unbehandelten Fehler ab?
+3. **Singuläre Matrizen & Überlast-Grenzwerte:** Was geschieht in `CholeskySolver.Solve()`, wenn ein Tragwerk kinematisch unterbestimmt ist (Aufgabe 1.3)? Wie unterscheiden sich die kritischen Grenzzustände in Track A (Euler-Knicken $N_{\text{knick}}$) und Track B (Zugfestigkeit $N_{\text{zul,Zug}}$ vs. Druck-Knicken $N_{\text{knick}}$ mit minimalem Sicherheitsfaktor $S_{\min}$)?
 4. **Physikalische Plausibilität der Verformung:** Verformen sich die Stäbe stetig unter der wandernden Last, oder springen Knoten sprunghaft hin und her (was auf falsche Indizierung in der Assemblierungsschleife hinweist)?

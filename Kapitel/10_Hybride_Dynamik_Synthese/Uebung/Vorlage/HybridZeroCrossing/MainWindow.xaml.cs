@@ -22,6 +22,7 @@ namespace HybridZeroCrossing
         private readonly List<double> _timeLog = new();
         private readonly List<double> _energyLog = new();
         private readonly List<double> _heightLog = new();
+        private readonly List<double> _zohHeightLog = new();
 
         public MainWindow()
         {
@@ -42,7 +43,7 @@ namespace HybridZeroCrossing
             double e = RestitutionSlider?.Value ?? 0.8;
 
             _model.Restitution = e;
-            _model.Reset();
+            _model.Reset(h0, 0.0);
 
             _state[0] = h0;
             _state[1] = 0.0;
@@ -51,10 +52,12 @@ namespace HybridZeroCrossing
             _timeLog.Clear();
             _energyLog.Clear();
             _heightLog.Clear();
+            _zohHeightLog.Clear();
 
             _timeLog.Add(_simTime);
             _energyLog.Add(_model.ComputeTotalEnergy(_state));
             _heightLog.Add(_state[0]);
+            _zohHeightLog.Add(_model.DiscreteStates[0]);
 
             UpdateVisuals();
             UpdatePlot();
@@ -90,14 +93,18 @@ namespace HybridZeroCrossing
 
         private void Timer_Tick(object? sender, EventArgs e)
         {
-            bool isBisection = MethodSelector.SelectedIndex == 0;
+            int mode = MethodSelector.SelectedIndex;
 
             // Im naiven Modus größere Schrittweite h = 0.048 s testen, damit die Bodenpenetration deutlich sichtbar wird
-            double h = isBisection ? 0.016 : 0.048;
+            double h = mode == 2 ? 0.048 : 0.016;
 
-            if (isBisection)
+            if (mode == 0)
             {
-                _state = _model.StepWithBisection(_simTime, _state, h, out _);
+                _state = _model.StepWithDiscreteSampleTime(_simTime, _state, h, out _, out _);
+            }
+            else if (mode == 1)
+            {
+                _state = _model.StepUnclampedSampling(_simTime, _state, h, out _, out _);
             }
             else
             {
@@ -109,6 +116,7 @@ namespace HybridZeroCrossing
             _timeLog.Add(_simTime);
             _energyLog.Add(_model.ComputeTotalEnergy(_state));
             _heightLog.Add(_state[0]);
+            _zohHeightLog.Add(_model.DiscreteStates[0]);
 
             UpdateVisuals();
             UpdatePlot();
@@ -129,8 +137,10 @@ namespace HybridZeroCrossing
             sigE.LegendText = "Gesamtenergie E_tot(t) [J]";
 
             // TODO [Stufe 1 - Aufgabe 1.3]:
-            // Plotten Sie zusätzlich die Ballhöhe `_heightLog.ToArray()` (skaliert mit `* 10.0`, damit beide
-            // Kurven im selben Wertebereich liegen) als zweite Kurve in `EnergyPlot.Plot.Add.Scatter(...)`!
+            // Plotten Sie zusätzlich die kontinuierliche Ballhöhe (`_heightLog`, skaliert mit `* 10.0`, Colors.DodgerBlue)
+            // sowie die taktgekoppelte ZOH-Abtastkurve (`_zohHeightLog`, skaliert mit `* 10.0`, Colors.ForestGreen)
+            // als weitere Kurven in `EnergyPlot.Plot.Add.Scatter(...)`, damit Festschritt vs. Bisektion und
+            // ungeklemmte vs. taktgeklemmte Abtastung direkt im Plot vergleichbar werden!
 
             EnergyPlot.Plot.Title("Hybride Energie-Stufenfunktion E_tot(t) & Trajektorie");
             EnergyPlot.Plot.XLabel("Simulationszeit t [s]");
@@ -179,8 +189,8 @@ namespace HybridZeroCrossing
             TimeText.Text = $"Zeit t: {_simTime:F2} s";
             PosText.Text = $"Höhe y: {_state[0]:F3} m";
             VelText.Text = $"Geschw. v: {_state[1]:F2} m/s";
-            BouncesText.Text = $"Stöße: {_model.BounceCount} ({_model.State})";
-            PenetrationText.Text = $"Max. Penetr.: {_model.MaxPenetration * 1000.0:F2} mm";
+            BouncesText.Text = $"Stöße: {_model.BounceCount} | ZOH-Takte: {_model.SampleCount}";
+            PenetrationText.Text = $"Max. Penetr.: {_model.MaxPenetration * 1000.0:F2} mm | Taktfehler: {_model.MaxSampleTimeError * 1000.0:F2} ms";
 
             double energy = _model.ComputeTotalEnergy(_state);
             string ratioStr = _model.LastEnergyRatio > 0
@@ -191,20 +201,16 @@ namespace HybridZeroCrossing
 
         private void RestitutionSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
-            if (RestitutionText != null)
-            {
-                RestitutionText.Text = $"{RestitutionSlider.Value:F2}";
-                _model.Restitution = RestitutionSlider.Value;
-            }
+            if (!IsLoaded || RestitutionText == null) return;
+            RestitutionText.Text = $"{RestitutionSlider.Value:F2}";
+            _model.Restitution = RestitutionSlider.Value;
         }
 
         private void HeightSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
-            if (HeightText != null)
-            {
-                HeightText.Text = $"{HeightSlider.Value:F1} m";
-            }
-            if (IsLoaded && !_isRunning) ResetSimulation();
+            if (!IsLoaded || HeightText == null) return;
+            HeightText.Text = $"{HeightSlider.Value:F1} m";
+            if (!_isRunning) ResetSimulation();
         }
 
         private void SimCanvas_SizeChanged(object sender, SizeChangedEventArgs e)

@@ -17,6 +17,14 @@
       <stop offset="0%" stop-color="#0369a1" />
       <stop offset="100%" stop-color="#075985" />
     </linearGradient>
+    <linearGradient id="grad-sem-success" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4" />
+      <stop offset="100%" stop-color="#dcfce7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#166534" />
+    </linearGradient>
     <linearGradient id="grad-sem-accent" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#f5f3ff" />
       <stop offset="100%" stop-color="#ede9fe" />
@@ -39,6 +47,11 @@
       .sem-info-stroke { stroke: #0369a1; }
       .sem-info-fill { fill: url(#grad-sem-info-fill); }
       .sem-info-text { fill: #075985; }
+      .sem-success { fill: url(#grad-sem-success); stroke: #15803d; }
+      .sem-success-bg { fill: url(#grad-sem-success); stroke: none; }
+      .sem-success-stroke { stroke: #15803d; }
+      .sem-success-fill { fill: url(#grad-sem-success-fill); }
+      .sem-success-text { fill: #166534; }
       .sem-accent { fill: url(#grad-sem-accent); stroke: #7c3aed; }
       .sem-accent-bg { fill: url(#grad-sem-accent); stroke: none; }
       .sem-accent-stroke { stroke: #7c3aed; }
@@ -49,20 +62,26 @@
   </style>
 
   <!-- Karte Anhang A -->
-  <rect class="sem-primary" x="-25" y="16" width="530" height="102" rx="10" stroke-width="2" />
-  <text class="sem-primary-text" x="-4" y="45" font-size="17" font-weight="700">Anhang A: DES-Formalismus, C#-Klassen &amp; Plots</text>
-  <text class="sem-primary-text" x="-4" y="72" font-size="14.5">• Produktions-/Netzwerkbeispiele &amp; Formalismus (f, g, L)</text>
-  <text class="sem-primary-text" x="-4" y="96" font-size="14.5">• Komplette Klassen State, Event, Simulation &amp; ScottPlot</text>
+  <rect class="sem-primary" x="-25" y="12" width="530" height="78" rx="10" stroke-width="2" />
+  <text class="sem-primary-text" x="-4" y="38" font-size="16" font-weight="700">Anhang A: DES-Formalismus, C#-Klassen &amp; Plots</text>
+  <text class="sem-primary-text" x="-4" y="61" font-size="13.5">• Produktions-/Netzwerkbeispiele &amp; Formalismus (f, g, L)</text>
+  <text class="sem-primary-text" x="-4" y="81" font-size="13.5">• Komplette Klassen State, Event, Simulation &amp; ScottPlot</text>
 
   <!-- Karte Anhang B -->
-  <rect class="sem-info" x="-25" y="138" width="530" height="102" rx="10" stroke-width="2" />
-  <text class="sem-info-text" x="-4" y="167" font-size="17" font-weight="700">Anhang B: Verteilungen &amp; Herleitungen</text>
-  <text class="sem-info-text" x="-4" y="194" font-size="14.5">• Exponential-/Normal-PDF/CDF &amp; Inversions-Herleitung</text>
-  <text class="sem-info-text" x="-4" y="218" font-size="14.5">• Box-Muller-Polarkoordinaten &amp; Log-Normal-Umrechnung</text>
+  <rect class="sem-info" x="-25" y="102" width="530" height="78" rx="10" stroke-width="2" />
+  <text class="sem-info-text" x="-4" y="128" font-size="16" font-weight="700">Anhang B: Verteilungen &amp; Herleitungen</text>
+  <text class="sem-info-text" x="-4" y="151" font-size="13.5">• Exponential-/Normal-PDF/CDF &amp; Inversions-Herleitung</text>
+  <text class="sem-info-text" x="-4" y="171" font-size="13.5">• Box-Muller-Polarkoordinaten &amp; Log-Normal-Umrechnung</text>
 
   <!-- Karte Anhang C -->
-  <rect class="sem-accent" x="-25" y="260" width="530" height="102" rx="10" stroke-width="2" />
-  <text class="sem-accent-text" x="-4" y="289" font-size="17" font-weight="700">Anhang C: Welford, Chan-Merge &amp; TPL-Reduktion</text>
-  <text class="sem-accent-text" x="-4" y="316" font-size="14.5">• 2-Pass-Falle, katastrophale Auslöschung &amp; Welford (1962)</text>
-  <text class="sem-accent-text" x="-4" y="340" font-size="14.5">• Chan-Merge (1979) &amp; ParallelWelfordAccumulator in C#</text>
+  <rect class="sem-accent" x="-25" y="192" width="530" height="78" rx="10" stroke-width="2" />
+  <text class="sem-accent-text" x="-4" y="218" font-size="16" font-weight="700">Anhang C: Welford, Chan-Merge &amp; TPL-Reduktion</text>
+  <text class="sem-accent-text" x="-4" y="241" font-size="13.5">• 2-Pass-Falle, katastrophale Auslöschung &amp; Welford (1962)</text>
+  <text class="sem-accent-text" x="-4" y="261" font-size="13.5">• Chan-Merge (1979) &amp; ParallelWelfordAccumulator in C#</text>
+
+  <!-- Karte Anhang D -->
+  <rect class="sem-success" x="-25" y="282" width="530" height="78" rx="10" stroke-width="2" />
+  <text class="sem-success-text" x="-4" y="308" font-size="16" font-weight="700">Anhang D: Warteschlangentheorie &amp; Little's Gesetz</text>
+  <text class="sem-success-text" x="-4" y="331" font-size="13.5">• Zeitintegral areaUnderL, Kendall A/S/c/K &amp; Auslastung ρ</text>
+  <text class="sem-success-text" x="-4" y="351" font-size="13.5">• Puffer K, Blocking λ_eff, Little's Gesetz &amp; Prioritäten</text>
 </svg>

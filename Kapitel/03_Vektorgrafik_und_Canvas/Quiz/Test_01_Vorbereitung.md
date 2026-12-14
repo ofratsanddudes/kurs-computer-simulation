@@ -104,7 +104,7 @@ double laplace = T[idx - 1] + T[idx + 1] + T[idx - nx] + T[idx + nx] - [[1]] * T
 * `[[6]]` (Gruppe 2): `T`
 * `[[7]]` (Gruppe 2): `T_old`
 * `[[8]]` (Gruppe 3): `Array.Clear`
-* `[[9]]` (Gruppe 3): `Buffer.Equals`
+* `[[9]]` (Gruppe 3): `Buffer.BlockCopy`
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -126,7 +126,7 @@ Ordnen Sie die folgenden Beschreibungen den korrekten Begriffen der Allgemeinen 
 * Reiner Simulationsentwurf ohne jeglichen automatischen Datenaustausch mit dem realen physischen Objekt. $\to$ **Digital Model (Digitales Modell)**
 * Vollautomatischer, bidirektionaler Datenfluss: Sensordaten aktualisieren das Modell, das Modell steuert Aktoren. $\to$ **Digital Twin (Digitaler Zwilling)**
 * *(Überhang-Distraktor)* $\to$ Digital Shadow (Digitaler Schatten)
-* *(Überhang-Distraktor)* $\to$ Abundant-Merkmal (Redundanz)
+* *(Überhang-Distraktor)* $\to$ Abbildungsmerkmal (Repräsentation)
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -204,8 +204,8 @@ Welche der folgenden Aussagen zur hochperformanten 2D-Visualisierung mit `Writea
   * *Feedback:* Richtig! Eine homogene Neumann-Randbedingung (dT/dn = 0, kein Wärmefluss) bedeutet T_Rand = T_innen.
 * [ ] (-50%) Die Eigenschaft BackBufferStride gibt die Bildbreite immer in der Einheit Anzahl der Pixel pro Zeile zurück.
   * *Feedback:* Falsch! BackBufferStride liefert die Zeilenlänge in Bytes (inklusive eventuellem GPU-Alignment-Padding), nicht in Pixeln.
-* [ ] (-50%) Für jedes einzelne Pixel auf dem Bildschirm sollte zur Laufzeit ein eigenes WPF-Rectangle-Objekt erzeugt werden.
-  * *Feedback:* Falsch! Bei z. B. 500x500 = 250.000 Pixeln überlastet ein solcher Retained-Mode-Visual-Tree den Layout- und Garbage-Collection-Prozess massiv.
+* [ ] (-50%) Das Pixelformat Bgra32 speichert Farbkanäle im Arbeitsspeicher in der Reihenfolge Rot, Grün, Blau und Alpha.
+  * *Feedback:* Falsch! Bgra32 steht für die Byte-Reihenfolge Blau (+0), Grün (+1), Rot (+2) und Alpha (+3) im Speicher, nicht RGBA.
 
 **Musterherleitung & Gesamt-Feedback:**
 

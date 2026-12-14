@@ -114,7 +114,7 @@
   <!-- 2. UHR VORRÜCKEN (MITTE LINKS) -->
   <rect class="sem-info" x="-25" y="150" width="230" height="76" rx="10" stroke-width="2"/>
   <text class="sem-info-text" x="90" y="177" font-size="15.5" font-weight="700" text-anchor="middle">1. Uhr vorrücken</text>
-  <text class="sem-info-text mono" x="90" y="206" font-size="14" font-weight="700" text-anchor="middle">Clock = ev.Time</text>
+  <text class="sem-info-text mono" x="90" y="206" font-size="14" font-weight="700" text-anchor="middle">clock = ev.Time</text>
 
   <!-- Pfeil rechts -->
   <line class="sem-warning-stroke" x1="205" y1="188" x2="258" y2="188" stroke-width="2.5" marker-end="url(#arr-w)"/>
@@ -122,7 +122,7 @@
   <!-- 3. ZUSTAND ÄNDERN (MITTE RECHTS) -->
   <rect class="sem-warning" x="266" y="150" width="239" height="76" rx="10" stroke-width="2"/>
   <text class="sem-warning-text" x="385" y="177" font-size="15.5" font-weight="700" text-anchor="middle">2. Zustand aktualisieren</text>
-  <text class="sem-warning-text mono" x="385" y="206" font-size="14" font-weight="700" text-anchor="middle">N(t), B(t), areaUnderL</text>
+  <text class="sem-warning-text mono" x="385" y="206" font-size="14" font-weight="700" text-anchor="middle">N(t), B(t), waitingQueue</text>
 
   <!-- Pfeil nach unten -->
   <line class="sem-success-stroke" x1="385" y1="226" x2="385" y2="270" stroke-width="2.5" marker-end="url(#arr-s)"/>
@@ -130,7 +130,7 @@
   <!-- 4. NEUE EVENTS EINPLANEN (UNTEN) -->
   <rect class="sem-success" x="20" y="278" width="445" height="82" rx="10" stroke-width="2.2"/>
   <text class="sem-success-text" x="242" y="307" font-size="16" font-weight="700" text-anchor="middle">3. Folge-Ereignisse einplanen</text>
-  <text class="sem-success-text mono" x="242" y="338" font-size="14" font-weight="700" text-anchor="middle">Enqueue(newEvent, Clock + Δt_next)</text>
+  <text class="sem-success-text mono" x="242" y="338" font-size="14" font-weight="700" text-anchor="middle">fel.Enqueue(ev, clock + Δt_next)</text>
 
   <!-- Rückkopplungspfeil links herum nach oben in FEL -->
   <path class="sem-success-stroke" d="M 20 319 L -36 319 L -36 58 L -27 58" fill="none" stroke-width="2.5" marker-end="url(#arr-s)"/>

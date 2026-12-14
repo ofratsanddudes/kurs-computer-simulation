@@ -67,7 +67,7 @@ namespace TrussFemSolver
                     else
                     {
                         // TODO [Stufe 2 Track B - Simulation Game]: Bridge Constructor Fachwerk
-                        // Implementieren Sie hier eine Brückengeometrie mit LKW-Wanderlast & Stabbruch (|N| > N_zul)
+                        // Implementieren Sie hier die Brückentopologie (T03TrussImporter) mit LKW-Wanderlast, Ampel-Auslastung & Überlast-/Knick-Warnmarkierung
                         _currentModel = CholeskySolver.CreateStage1Model(loadFy: loadN);
                     }
                 }

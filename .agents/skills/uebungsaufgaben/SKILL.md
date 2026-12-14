@@ -44,6 +44,7 @@ Die gesamte Programmierarbeit findet als **zweistufige Hausübung zu Hause im 2e
    - Genau **1 Track A** (*Industrie & Technik*, Arbeitspakete `A.1`–`A.4`) und genau **1 Track B** (*Simulation Game*, Arbeitspakete `B.1`–`B.4`).
 2. **Symmetrie ohne Redundanz:**
    - Beide Tracks umfassen exakt 4 Arbeitspakete und dieselbe Punkteverteilung in der 10-Punkte-Rubrik, setzen aber klar unterschiedliche fachliche Schwerpunkte.
+   - **Aufwandssymmetrie zwischen Track A und Track B:** Beide Tracks müssen neben der 4-Pakete-Struktur und 10-Punkte-Rubrik auch eine vergleichbare **Zustandsdimension, Modellkomplexität und Implementierungsdistanz zu Stufe 1** einhalten (kein zweiter Simulator, keine höhere DGL-Ordnung und keine aufwändige Zusatz-KI exklusiv in einem Track). Falls Hausübungen auf optionale Folien-Anhänge verweisen, müssen diese Anhänge für das Selbststudium vollständig ausgearbeitet sein.
 3. **Kausalitäts-Sperre & Schnittstellen-Kontinuität (laut `Konzept/01_*.md`):**
    - Strikter Ausschluss von Konzepten/Bibliotheken späterer Kapitel. Wenn ein späterer Termin auf den Ergebnissen aufbaut (z. B. T03 $\to$ T07), müssen **beide** Tracks kompatible Datenstrukturen/Austauschformate (z. B. JSON) liefern.
 

@@ -44,9 +44,9 @@ Präsentation der Hausübung aus Termin 01 (**Stufe 1: Basisaufgabe** + **Stufe 
 <div class="two">
 
 #### Stufe 2 – Track B: Game (Artillery Duel)
-- **Modell:** Ballistik mit quadratischem Newton-Drag, stochastischem Wind & Terrain.
-- **Numerik:** Schnittpunkt-Interpolation bei Kollision, KI-Winkelsuche ($\pm 1{,}5\,\text{m}$).
-- **Stresstest:** Gegenwind live auf $w_x = -25\,\text{m/s}$ setzen.
+- **Modell:** Ballistik mit quadratischem Newton-Drag, Relativwind $w_x$ & Boden $y = 0$.
+- **Numerik:** Euler vs. Heun (RK2), $\Delta t$- & Windstudie + Boden-Interpolation.
+- **Stresstest:** $w_x = -25\,\text{m/s}$ & $\Delta t = 0{,}50\,\text{s}$ live setzen.
 
 </div>
 </div>
@@ -938,11 +938,11 @@ In **Termin 02** lösten wir 2D-Felder auf Pixelgittern mit `WriteableBitmap`:
 </div>
 <div class="two">
 
-#### Stufe 2 – Track B: Falling Sand & Lava-Simulator
-- Doppellagiges Gitter ($200 \times 200$): FDM + Automat
-- Gravitation für Sand- und Lava-Pixel
-- Doom-Fire Konvektion & Asche-Zerfall
-- Flüssiges Rendering ($\ge 45\,\text{FPS}$) via `BackBuffer`
+#### Track B: 2D-Lava- & Doom-Fire-Temperaturfeld
+- Inhomogenes FDM ($200 \times 200$): Magma vs. Basalt
+- Abkühl- & Quellterm statt Partikel-Automat
+- Black-Body-LUT (`uint[256]`) & Lava-Mausklick
+- Stabilitätsgrenze $\alpha > \alpha_{\max}$ nachweisen
 
 </div>
 </div>

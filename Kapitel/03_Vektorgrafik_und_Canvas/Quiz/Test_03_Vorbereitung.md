@@ -106,9 +106,9 @@ if (yNew < 0.0)
 * `[[4]]` (Gruppe 1): `vNew`
 * `[[5]]` (Gruppe 1): `0.0`
 * `[[6]]` (Gruppe 2): `1.0`
-* `[[7]]` (Gruppe 2): `e`
+* `[[7]]` (Gruppe 2): `1.0 - tau`
 * `[[8]]` (Gruppe 3): `+e`
-* `[[9]]` (Gruppe 3): `1.0 / e`
+* `[[9]]` (Gruppe 3): `-(1.0 - e)`
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -129,8 +129,8 @@ Ordnen Sie die folgenden physikalisch-technischen Randszenarien eines 2D-Wärmel
 * Eine Plattenseite ist perfekt wärmegedämmt (adiabat), sodass kein Wärmestrom über den Rand fließt. $\to$ **Homogene Neumann-Randbedingung (2. Art: Ableitung Null)**
 * Eine Plattenseite gibt Wärme proportional zur Temperaturdifferenz an die vorbeiströmende Luft ab. $\to$ **Robin-Randbedingung (3. Art: Konvektiver Wärmeübergang)**
 * Diskrete Umsetzung am linken Rand (Index 0) durch die Zuweisung T[0, y] = T[1, y] nach jedem Schritt. $\to$ **Numerische Implementierung eines isolierten Neumann-Randes**
-* *(Überhang-Distraktor)* $\to$ Courant-Friedrichs-Lewy-Randbedingung (4. Art)
-* *(Überhang-Distraktor)* $\to$ Stachowiak-Abstraktions-Randbedingung (0. Art)
+* *(Überhang-Distraktor)* $\to$ Inhomogene Neumann-Randbedingung (konstante Wärmestromdichte ungleich Null)
+* *(Überhang-Distraktor)* $\to$ Periodische Randbedingung (zyklische Kopplung gegenüberliegender Ränder)
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -151,10 +151,10 @@ Welche Aussage beschreibt die Grundstruktur eines Digitalen Zwillings nach Micha
   * *Feedback:* Richtig! Grieves definiert den Digital Twin über genau diese drei Kernkomponenten (Physical Space, Virtual Space, Data/Information Tie).
 * [ ] (0%) Ein Digitaler Zwilling erfordert zwingend ein 3D-CAD-Modell, kommt aber ohne reale Sensordaten-Kopplung aus.
   * *Feedback:* Falsch. Ohne automatische Sensordaten- und Aktorkopplung handelt es sich nach Kritzinger lediglich um ein Digital Model, nicht um einen Digital Twin.
-* [ ] (0%) Echtzeitfähigkeit bedeutet in der Simulation immer, dass ein Zeitschritt weniger als eine Mikrosekunde dauert.
+* [ ] (0%) Echtzeitfähigkeit bedeutet in der Simulation, dass ein einzelner Zeitschritt unabhängig vom Prozess unter 1 ms liegt.
   * *Feedback:* Falsch. Echtzeit bedeutet, dass die Rechendauer dt_wall kleiner oder gleich der physikalischen Zeitschrittweite dt_sim ist (bei thermischen Prozessen oft Sekunden).
-* [ ] (0%) Nach dem Verkürzungsmerkmal von Stachowiak muss ein Simulationsmodell stets alle Atome des Originals abbilden.
-  * *Feedback:* Falsch. Das Verkürzungsmerkmal besagt genau das Gegenteil: Irrelevante Mikroeigenschaften werden für den jeweiligen Zweck bewusst weggelassen.
+* [ ] (0%) Ein Digitaler Zwilling bildet nach dem Abbildungsmerkmal sämtliche Attribute des physischen Originals vollständig ab.
+  * *Feedback:* Falsch. Das Verkürzungsmerkmal nach Stachowiak besagt, dass irrelevante Eigenschaften für den jeweiligen Zweck bewusst weggelassen werden.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -180,10 +180,10 @@ Warum bleibt der Rot-Kanal `red` für alle Temperaturen zwischen `0` und `99` da
   * *Feedback:* Richtig! In C# wird 65 / 100 als reine int-Division zu 0 ausgewertet und erst danach als 0.0 in die double-Variable u geschrieben.
 * [ ] (0%) Weil der Datentyp byte in C# nur Werte von -128 bis +127 speichern kann und bei 255 sofort auf 0 überläuft.
   * *Feedback:* Falsch. Der Typ byte ist in C# vorzeichenlos (unsigned 8-Bit) und umfasst exakt den Wertebereich 0 bis 255 (sbyte wäre -128 bis +127).
-* [ ] (0%) Weil die Klammern um (T - Tmin) in C# dazu führen, dass der Ausdruck als bitweises XOR ausgewertet wird.
-  * *Feedback:* Falsch. Runde Klammern steuern lediglich die Auswertungsreihenfolge; der bitweise XOR-Operator in C# wäre das Zeichen ^.
-* [ ] (0%) Weil eine implizite Konvertierung von int nach double in C# grundsätzlich den Wert 0.0 zur Folge hat.
-  * *Feedback:* Falsch. Die implizite Konvertierung eines int nach double ist verlustfrei; der Verlust passiert bereits vorher bei der int/int-Division.
+* [ ] (0%) Weil die Variable u durch die Zuweisung eines int-Ausdrucks intern ebenfalls als Ganzzahl gespeichert wird.
+  * *Feedback:* Falsch. Die Variable u bleibt ein double; das Problem liegt ausschließlich in der Ganzzahldivision (T - Tmin) / (Tmax - Tmin) vor der Zuweisung.
+* [ ] (0%) Weil der Ausdruck (byte)(255 * u) zuerst den Faktor 255 auf byte castet und dabei einen Überlauf erzeugt.
+  * *Feedback:* Falsch. Durch die Klammerung um (255 * u) wird zuerst in double multipliziert und erst das Gesamtergebnis nach byte gecastet.
 
 **Musterherleitung & Gesamt-Feedback:**
 

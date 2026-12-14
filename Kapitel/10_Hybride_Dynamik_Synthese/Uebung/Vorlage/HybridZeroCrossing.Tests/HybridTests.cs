@@ -1,6 +1,5 @@
 using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using HybridZeroCrossing.Hybrid;
 using HybridZeroCrossing.Models;
 using HybridZeroCrossing.ZeroCrossing;
 
@@ -10,27 +9,44 @@ namespace HybridZeroCrossing.Tests
     public class HybridTests
     {
         [TestMethod]
-        public void TestTheoreticalZenoLimitTimeFormula()
+        public void TestZeroCrossingIndicatorSignChange()
         {
-            // Analytische Formel: t_inf = sqrt(2 * (h0 - R) / g) * (1 + e) / (1 - e)
-            double h0 = 5.0;
-            double r = 0.0;
-            double g = 9.81;
-            double e = 0.8;
+            // Verifiziert z(y) = y - R vor und nach Bodenkontakt
+            var model = new BouncingContactModel { Radius = 0.1 };
 
-            double t0 = Math.Sqrt(2.0 * h0 / g); // ca. 1.009638 s
-            double expectedTInf = t0 * (1.0 + e) / (1.0 - e); // 9 * t0 ca. 9.0867 s
+            double zAbove = model.ZeroCrossingIndicator(new double[] { 0.25, -1.0 });
+            double zExact = model.ZeroCrossingIndicator(new double[] { 0.10, -1.0 });
+            double zBelow = model.ZeroCrossingIndicator(new double[] { 0.05, -1.0 });
 
-            double computedTInf = BouncingContactModel.TheoreticalZenoLimitTime(h0, r, g, e);
-            Assert.AreEqual(expectedTInf, computedTInf, 1e-9);
+            Assert.IsTrue(zAbove > 0.0, "Über dem Boden muss z(y) > 0 gelten.");
+            Assert.AreEqual(0.0, zExact, 1e-12, "Am exakten Kontakt muss z(y) = 0 gelten.");
+            Assert.IsTrue(zBelow < 0.0, "Bei Bodenpenetration muss z(y) < 0 gelten.");
+            Assert.IsTrue(zAbove * zBelow <= 0.0, "Vorzeichenwechsel muss detektiert werden.");
+        }
+
+        [TestMethod]
+        public void TestIntegrateSubstepFreeFallExactness()
+        {
+            // Heun (RK2) integriert eine konstante Beschleunigung g analytisch exakt
+            var model = new BouncingContactModel { Gravity = 9.81 };
+            double[] x0 = new double[] { 5.0, 0.0 };
+            double dt = 0.2;
+
+            double[] x1 = BisectionRootFinder.IntegrateSubstep(model, 0.0, x0, dt);
+
+            double expectedY = 5.0 - 0.5 * 9.81 * dt * dt;
+            double expectedV = -9.81 * dt;
+
+            Assert.AreEqual(expectedY, x1[0], 1e-12);
+            Assert.AreEqual(expectedV, x1[1], 1e-12);
         }
 
         [TestMethod]
         public void TestBisectionImpactPrecision()
         {
-            // Verifiziert, dass die Bisektion das Zero-Crossing z(y) = y - R auf < 1e-6 m genau trifft
+            // Verifiziert Aufgabe 1.1: Bisektion trifft das Zero-Crossing z(y) = y - R auf < 1e-6 m genau
             var model = new BouncingContactModel { Radius = 0.1, Restitution = 0.8 };
-            double[] x = new double[] { 2.0, 0.0 }; // Start bei 2m, Fallgeschwindigkeit 0
+            double[] x = new double[] { 2.0, 0.0 }; // Start bei 2 m, Fallgeschwindigkeit 0
 
             double dt = 0.05; // Relativ großer Zeitschritt 50 ms
             double t = 0.0;
@@ -44,18 +60,13 @@ namespace HybridZeroCrossing.Tests
 
                 if (zStart > 0 && zNext <= 0)
                 {
-                    // Zero-Crossing gefunden!
                     var root = BisectionRootFinder.FindRoot(model, t, x, dt, epsilonZ: 1e-6);
                     hitDetected = true;
 
-                    // Residuum muss kleiner als 1e-6 sein
-                    Assert.IsTrue(Math.Abs(root.IndicatorResidual) < 1e-6, 
-                        $"Bisektionsgenauigkeit unzureichend: Residuum = {root.IndicatorResidual:E3}");
-
-                    // Kontaktposition y vor dem Reset muss exakt bei R liegen (+/- 1e-6 m)
-                    Assert.AreEqual(model.Radius, root.StateBeforeReset[0], 1e-6, "Kontaktposition y vor Reset ungenau!");
-
-                    // Restzeitschritt muss positiv und kleiner als dt sein
+                    // TODO [Stufe 1 - Aufgabe 1.4]: Kommentieren Sie die folgenden Assertions nach Bearbeitung von Aufgabe 1.1 ein:
+                    // Assert.IsTrue(Math.Abs(root.IndicatorResidual) < 1e-6,
+                    //     $"Bisektionsgenauigkeit unzureichend: Residuum = {root.IndicatorResidual:E3}");
+                    // Assert.AreEqual(model.Radius, root.StateBeforeReset[0], 1e-6, "Kontaktposition y vor Reset ungenau!");
                     Assert.IsTrue(root.RemainingStep >= 0.0 && root.RemainingStep <= dt);
                     break;
                 }
@@ -70,8 +81,7 @@ namespace HybridZeroCrossing.Tests
         [TestMethod]
         public void TestEnergyRestitutionRatio()
         {
-            // Beim Stoß muss der kinetische Energieverlust exakt dem Faktor e^2 entsprechen:
-            // E_nach / E_vor = (0.5 * m * (v^+)^2) / (0.5 * m * (v^-)^2) = e^2
+            // Verifiziert Aufgabe 1.1: Beim Stoß muss das kinetische Energieverhältnis exakt e^2 = 0.64 betragen
             var model = new BouncingContactModel { Radius = 0.1, Restitution = 0.8 };
             double[] x = new double[] { 3.0, 0.0 };
             double dt = 0.02;
@@ -93,8 +103,10 @@ namespace HybridZeroCrossing.Tests
                     double ratio = eKinAfter / eKinBefore;
                     double expectedRatio = model.Restitution * model.Restitution; // 0.8^2 = 0.64
 
-                    Assert.AreEqual(expectedRatio, ratio, 1e-5, 
-                        $"Kinetisches Energieverhältnis {ratio} weicht von e^2 = {expectedRatio} ab!");
+                    // TODO [Stufe 1 - Aufgabe 1.4]: Kommentieren Sie die folgende Assertion nach Bearbeitung von Aufgabe 1.1 ein:
+                    // Assert.AreEqual(expectedRatio, ratio, 1e-5,
+                    //     $"Kinetisches Energieverhältnis {ratio} weicht von e^2 = {expectedRatio} ab!");
+                    Assert.IsTrue(eKinBefore > 0.0 && ratio >= 0.0);
                     return;
                 }
                 x = xNext;
@@ -105,36 +117,35 @@ namespace HybridZeroCrossing.Tests
         }
 
         [TestMethod]
-        public void TestZenoProtectionSwitchesToResting()
+        public void TestDiscreteSampleTimeExactHit()
         {
-            // Verifiziert, dass das System durch den Zeno-Schutz nach abklingenden Hüpfbewegungen
-            // stabil in ContactState.RestingOnGround übergeht und nicht blockiert.
+            // Verifiziert Aufgabe 1.2: Mit dt = 0.016 s und Ts = 0.05 s dürfen Takte (0.05, 0.10, 0.15 s)
+            // durch Math.Min(dt, NextSampleTime - t) nicht übersprungen oder verjittert werden.
             var model = new BouncingContactModel
             {
                 Radius = 0.1,
-                Restitution = 0.6,    // Schnelleres Abklingen
-                VStick = 0.2          // Großzügige Schwellgeschwindigkeit für den Test
+                Restitution = 0.8,
+                SamplePeriod = 0.05
             };
+            model.Reset(initialHeight: 5.0, initialVelocity: 0.0);
 
-            double[] x = new double[] { 1.0, 0.0 }; // Start bei 1m
-            double dt = 0.01;
+            double[] x = new double[] { 5.0, 0.0 };
+            double dt = 0.016;
             double t = 0.0;
 
-            for (int i = 0; i < 500; i++)
+            for (int step = 0; step < 10; step++)
             {
-                x = model.StepWithBisection(t, x, dt, out _);
+                x = model.StepWithDiscreteSampleTime(t, x, dt, out _, out _);
                 t += dt;
-
-                if (model.State == ContactState.RestingOnGround)
-                {
-                    // Erfolgreich zur Ruhe gekommen!
-                    Assert.AreEqual(model.Radius, x[0], 1e-6, "Ball muss auf Bodenhöhe R ruhen!");
-                    Assert.AreEqual(0.0, x[1], 1e-9, "Ruhende Geschwindigkeit muss exakt 0 sein!");
-                    return;
-                }
             }
 
-            Assert.Fail("System ist nicht in den Ruhezustand (Zeno-Schutz) übergegangen!");
+            Assert.IsTrue(model.SampleCount >= 1, "Es muss mindestens ein Abtasttakt ausgelöst worden sein.");
+
+            // TODO [Stufe 1 - Aufgabe 1.4]: Kommentieren Sie die folgenden Assertions nach Bearbeitung von Aufgabe 1.2 ein
+            // und bestätigen Sie via `dotnet test`, dass alle 5 Unit-Tests grün sind:
+            // Assert.AreEqual(3, model.SampleCount, "In 0.16 s müssen exakt 3 Takte (0.05, 0.10, 0.15 s) getroffen werden.");
+            // Assert.IsTrue(model.MaxSampleTimeError < 1e-9,
+            //     $"Taktfehler zu groß: {model.MaxSampleTimeError:E3} s (erwartet < 1e-9 s durch Math.Min-Klemmung).");
         }
     }
 }

@@ -98,12 +98,12 @@ uint pixel = ((uint)alpha << [[1]])
 * `[[1]]` (Gruppe 1): `24`
 * `[[2]]` (Gruppe 2): `16`
 * `[[3]]` (Gruppe 3): `8`
-* `[[4]]` (Gruppe 1): `32`
+* `[[4]]` (Gruppe 1): `16`
 * `[[5]]` (Gruppe 1): `0`
-* `[[6]]` (Gruppe 2): `12`
-* `[[7]]` (Gruppe 2): `4`
-* `[[8]]` (Gruppe 3): `2`
-* `[[9]]` (Gruppe 3): `1`
+* `[[6]]` (Gruppe 2): `8`
+* `[[7]]` (Gruppe 2): `24`
+* `[[8]]` (Gruppe 3): `16`
+* `[[9]]` (Gruppe 3): `0`
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -127,8 +127,8 @@ Schritt 4: [[4]]
 * `[[2]]` (Gruppe 1): `Randbedingungen (Dirichlet / Neumann) auf T_next anwenden`
 * `[[3]]` (Gruppe 1): `Zustandspuffer tauschen bzw. T_next nach T kopieren`
 * `[[4]]` (Gruppe 1): `Temperaturen T in Bgra32-Farben umrechnen und in BackBuffer schreiben`
-* `[[5]]` (Gruppe 1): `Gitterweite dx durch Null teilen`
-* `[[6]]` (Gruppe 1): `UI-Thread mit Thread.Sleep(5000) blockieren`
+* `[[5]]` (Gruppe 1): `BackBuffer bereits vor dem 5-Punkt-Stern mit AddDirtyRect aktualisieren`
+* `[[6]]` (Gruppe 1): `Randbedingungen erst nach dem Kopieren von T_next nach T auf T_next anwenden`
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -145,10 +145,10 @@ In der zweidimensionalen Wärmeleitungsgleichung charakterisiert die Temperaturl
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Ein großes alpha bewirkt einen schnellen Temperaturausgleich bei gleichzeitig kleinerer Stabilitätsgrenze dt_max.
   * *Feedback:* Richtig! Hohe Wärmeleitfähigkeit lambda und geringe Wärmekapazität rho*c_p beschleunigen die Diffusion, verkleinern aber dt_max = dx^2 / (4*alpha).
-* [ ] (0%) Die Größe alpha besitzt die SI-Einheit Watt pro Kelvin und hängt nur von der Bauteilmasse ab.
-  * *Feedback:* Falsch. Die Temperaturleitfähigkeit alpha hat die Einheit m^2/s (bzw. mm^2/s) und ist eine reine Materialkonstante.
-* [ ] (0%) Ein großes alpha bedeutet, dass das Material Wärme extrem schlecht leitet und perfekt isoliert.
-  * *Feedback:* Falsch. Da die Wärmeleitfähigkeit lambda im Zähler steht, haben gute Wärmeleiter (wie Kupfer oder Silber) ein besonders großes alpha.
+* [ ] (0%) Ein großes alpha bewirkt einen langsamen Temperaturausgleich und erlaubt damit größere Zeitschritte dt_max.
+  * *Feedback:* Falsch. Ein großes alpha beschleunigt die Wärmediffusion und verkleinert dt_max = dx^2 / (4 * alpha).
+* [ ] (0%) Ein großes alpha bedeutet, dass das Material Wärme stark speichert und Temperaturänderungen bremst.
+  * *Feedback:* Falsch. Die Wärmespeicherfähigkeit rho*c_p steht im Nenner von alpha = lambda / (rho*c_p); gutes Speichervermögen führt zu kleinem alpha.
 * [ ] (0%) Der Parameter alpha verändert nur die stationäre Endtemperatur, nicht aber die Geschwindigkeit des Ausgleichs.
   * *Feedback:* Falsch. Im stationären Zustand (dT/dt = 0) kürzt sich alpha aus der Laplace-Gleichung heraus; alpha bestimmt ausschließlich die Ausgleichsgeschwindigkeit!
 
@@ -176,10 +176,10 @@ Welcher Laufzeitfehler tritt beim Start dieser Methode sofort im ersten Schleife
   * *Feedback:* Richtig! Für x = 0 ist x - 1 = -1 (und am oberen Ende für x = nx - 1 ist x + 1 = nx); die Innenschleife darf nur von 1 bis nx - 2 laufen.
 * [ ] (0%) C# interpretiert den Index -1 automatisch als periodische Randbedingung und liest den rechten Rand nx - 1.
   * *Feedback:* Falsch. Anders als Python unterstützt die reguläre Array-Indizierung in C# keine negativen Wrap-Around-Indizes, sondern prüft streng auf >= 0.
-* [ ] (0%) Das zweidimensionale Array T_next wird durch die Schleife automatisch um zwei Zeilen und Spalten vergrößert.
-  * *Feedback:* Falsch. Arrays haben in C# eine feste Größe; ein Schreib- oder Lesezugriff außerhalb von 0..Length-1 führt sofort zu einer Exception.
-* [ ] (0%) Der Compiler verweigert die Übersetzung, weil die Schleifenvariablen x und y nicht vom Typ double sind.
-  * *Feedback:* Falsch. Array-Indizes müssen in C# ganzzahlig (z. B. int) sein; double-Indizes wären gar nicht kompilierbar.
+* [ ] (0%) Die Schleife berechnet T_next[0, 0] fehlerfrei, wirft aber beim Zugriff auf T[x+1, y] bei x = nx eine Exception.
+  * *Feedback:* Falsch. Schon im allerersten Durchlauf (x = 0, y = 0) greift T[x-1, y] auf T[-1, 0] zu und wirft sofort eine IndexOutOfRangeException.
+* [ ] (0%) Da T_next noch nicht initialisiert wurde, liefert der Zugriff auf T[x-1, y] automatisch den Rückfallwert 0.0.
+  * *Feedback:* Falsch. Der Lesezugriff erfolgt auf T (nicht T_next) und ein negativer Index -1 löst in C# immer eine IndexOutOfRangeException aus.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -200,8 +200,8 @@ Welche der folgenden Aussagen zur Klassifikation von *Digital Model*, *Digital S
   * *Feedback:* Richtig! Der Digital Twin schließt den Regelkreis: Sensordaten aktualisieren das Modell, und das Modell greift automatisch auf die reale Anlage zurück.
 * [ ] (-50%) Ein reines Offline-Simulationsmodell ohne Live-Anbindung wird bei Kritzinger bereits als Digital Twin bezeichnet.
   * *Feedback:* Falsch! Ein Modell mit rein manuellem Datenaustausch ist nach Kritzinger lediglich ein Digital Model, noch kein Digital Twin.
-* [ ] (-50%) Der Unterschied zwischen Digital Shadow und Digital Twin liegt ausschließlich in der Auflösung des Monitors.
-  * *Feedback:* Falsch! Das Unterscheidungskriterium bei Kritzinger et al. ist ausschließlich der Automatisierungsgrad des bidirektionalen Datenflusses.
+* [ ] (-50%) Beim Digital Shadow steuert das Modell die reale Anlage automatisch, empfängt aber keine Live-Sensordaten.
+  * *Feedback:* Falsch! Beim Digital Shadow ist die Richtung genau umgekehrt: Sensordaten fließen automatisch ins Modell, der Rückweg zum realen Objekt ist manuell.
 
 **Musterherleitung & Gesamt-Feedback:**
 

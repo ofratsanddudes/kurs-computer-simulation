@@ -154,7 +154,7 @@ Bei einem Brückenträger sollen $500$ verschiedene Laststellungen eines fahrend
   * *Feedback:* Falsch. Die Faktorisierung beschleunigt nur das Lösen nach u_f; die Lagerreaktionen f_p = K_pf * u_f müssen je Lastfall weiterhin berechnet werden.
 * [ ] (0%) Das Vorab-Caching überführt das Gleichungssystem in eine Blockdiagonalform, die pro Lastschritt nur eine elementweise Division benötigt.
   * *Feedback:* Falsch. L ist eine untere Dreiecksmatrix, keine Diagonalmatrix; nötig bleiben Vorwärts- und Rückwärtseinsetzen in O(n_f^2).
-* [ ] (0%) Bei wiederholten Aufrufen von Cholesky() würde die Faktorisierung die Steifigkeitsmatrix k_ff intern in-place mit Nullen überschreiben.
+* [ ] (0%) Bei wiederholten Aufrufen von Cholesky() würde sich durch Rundungsfehler der Faktorisierung die Matrix k_ff von Schritt zu Schritt verändern.
   * *Feedback:* Falsch. Math.NET Numerics lässt k_ff unverändert und legt L neu an; der Vorteil des Caching liegt rein in der Einsparung der kubischen O(n^3)-Rechenzeit.
 
 **Musterherleitung & Gesamt-Feedback:**

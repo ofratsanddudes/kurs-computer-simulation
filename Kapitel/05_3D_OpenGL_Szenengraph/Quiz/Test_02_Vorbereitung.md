@@ -118,8 +118,8 @@ Bringen Sie die **vier klassischen Algorithmus-Phasen des Sugiyama-Schichtenlayo
 * `[[2]]` (Gruppe 1): `Layer Assignment (Schichtenzuweisung)`
 * `[[3]]` (Gruppe 1): `Crossing Reduction (Kreuzungsminimierung)`
 * `[[4]]` (Gruppe 1): `Coordinate Assignment (Koordinatenberechnung)`
-* `[[5]]` (Gruppe 1): `Delaunay Triangulation (Vernetzung)`
-* `[[6]]` (Gruppe 1): `Z-Buffer Rasterization (Tiefentest)`
+* `[[5]]` (Gruppe 1): `Force-Directed Relaxation (Kräfteausgleich)`
+* `[[6]]` (Gruppe 1): `Topological Cycle Sorting (Tiefensuche)`
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -134,12 +134,12 @@ In Kapitel 03 wird das klassische `Canvas` mit `Shape`-Elementen (`Line`, `Ellip
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Wenn tausende Geometrie-Elemente mit 60 Hz neu erzeugt werden, weil jedes Shape ein schweres UIElement mit Layout- und DependencyProperty-Overhead ist.
   * *Feedback:* Richtig! Jedes Shape im Visual Tree durchläuft Measure/Arrange und verwaltet Dutzende DependencyProperties; ab einigen tausend Objekten bricht die Framerate ein.
-* [ ] (0%) Sobald mehr als 16 verschiedene Farben im selben Canvas verwendet werden, weil die WPF-Farbpalette pro Panel auf einen 4-Bit-Index beschränkt ist.
-  * *Feedback:* Falsch. WPF unterstützt volle 32-Bit-ARGB-Farben für beliebig viele Brushes ohne Palettenlimit.
-* [ ] (0%) Wenn das Canvas-Element innerhalb eines Grid-Containers platziert wird, da das Grid alle Kind-Koordinaten automatisch auf den Ursprung zurücksetzt.
-  * *Feedback:* Falsch. Ein Canvas innerhalb einer Grid-Zelle behält seine eigene absolute Koordinatenlogik (Canvas.Left/Top) vollständig bei.
-* [ ] (0%) Sobald negative Weltkoordinaten im Simulationsmodell auftreten, weil die Klasse Line in WPF nur positive Bildschirm-Koordinatenwerte akzeptiert.
-  * *Feedback:* Falsch. Erstens transformiert man Weltkoordinaten ohnehin in positive Screen-Koordinaten, und zweitens akzeptiert Line auch negative double-Werte.
+* [ ] (0%) Wenn sich zwei Shape-Elemente auf dem Canvas geometrisch kreuzen, weil die WPF-Engine dann eine quadratische Kollisionsprüfung für alle Kinder auslöst.
+  * *Feedback:* Falsch. WPF führt beim Zeichnen von Shapes keine automatische geometrische Schnittpunkt- oder Kollisionsprüfung zwischen Geschwisterelementen durch.
+* [ ] (0%) Wenn Shapes über Canvas.SetLeft positioniert werden, weil jede Koordinatenänderung ein vollständiges Neu-Rendering aller Nachbar-Controls im Fenster auslöst.
+  * *Feedback:* Falsch. Das bloße Verschieben bestehender Shapes per SetLeft/Top ist wesentlich günstiger als das massenhafte Neuanlegen tausender UIElement-Objekte.
+* [ ] (0%) Sobald für Linien eine nicht-ganzzahlige StrokeThickness kleiner als 1.0 gewählt wird, weil der Renderer dann auf langsames CPU-Software-Anti-Aliasing umschaltet.
+  * *Feedback:* Falsch. WPF arbeitet nativ mit geräteunabhängigen Gleitkommawerten (DIP) und rendert auch dünne Linien unter 1.0 hardwarebeschleunigt.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -161,12 +161,12 @@ Bei der Ausführung liefert `variance` plötzlich `0.0` oder sogar einen **negat
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Durch die Subtraktion zweier fast identischer Riesenzahlen um 10^16 geht die kleine Varianz in den hinteren Mantissenbits von double durch Auslöschung komplett verloren.
   * *Feedback:* Exakt! IEEE-754 double hat ca. 15–17 signifikante Dezimalstellen. Bei (10^8)^2 = 10^16 liegen die Schwankungen von +-1 Pa genau an der Rundungsgrenze (Catastrophic Cancellation).
-* [ ] (0%) In C# wird der Ausdruck mean * mean standardmäßig in 32-Bit-Ganzzahlarithmetik (int) ausgewertet, sodass es ab 46341 zu einem Integer-Overflow kommt.
-  * *Feedback:* Falsch. Da mean vom Typ double ist, erfolgt die Multiplikation in 64-Bit-Gleitkommaarithmetik (bis ca. 1.8 * 10^308).
-* [ ] (0%) Die Division durch n rundet in C# automatisch auf die nächste ganze Zahl ab, solange der Divisor n als ganzzahliger Typ int deklariert wurde.
-  * *Feedback:* Falsch. Sobald der Dividend sumXSquared ein double ist, führt C# eine exakte Gleitkommadivision durch.
-* [ ] (0%) Der JIT-Compiler von .NET optimiert aufeinanderfolgende Multiplikationen derselben Variable weg und ersetzt mean * mean fehlerhaft durch 2 * mean.
-  * *Feedback:* Falsch. Der JIT-Compiler verändert niemals die mathematische Bedeutung von x * x zu 2 * x.
+* [ ] (0%) Da sumXSquared durch die Quadrierung großer Drücke den Wertebereich von double überschreitet, entsteht ein Überlauf zu Infinity und nachfolgend NaN.
+  * *Feedback:* Falsch. Ein 64-Bit-double reicht bis ca. 1.8 * 10^308; bei (10^8)^2 = 10^16 liegt noch lange kein Overflow vor, sondern ein Genauigkeitsverlust in der Mantisse.
+* [ ] (0%) Bei Verwendung der Verschiebungsformel fehlt die Bessel-Korrektur durch (n - 1), wodurch der Mittelwertterm systematisch zu groß abgezogen wird.
+  * *Feedback:* Falsch. Die Division durch n statt (n - 1) erzeugt höchstens eine Unterschätzung der Varianz, kann aber niemals eine negative Varianz verursachen.
+* [ ] (0%) Die Addition vieler kleiner Messwerte in sumX akkumuliert einen wachsenden Rundungsfehler, sodass sumX / n schneller wächst als sumXSquared / n.
+  * *Feedback:* Falsch. Das eigentliche Problem liegt in der fehlenden Zentrierung vor dem Quadrieren, wodurch zwei fast gleich große Terme um 10^16 subtrahiert werden.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -183,10 +183,10 @@ Welche **zwei** Maßnahmen steigern die Rendering-Performance und Speichereffizi
   * *Feedback:* Richtig! Eingefrorene Freezable-Objekte benötigen keine Event-Handler für PropertyChanged mehr und sind zudem thread-safe.
 * [x] **(50%)** Häufig benötigte Pinsel und Stifte werden einmalig als statische oder Klassen-Felder angelegt, statt in jedem Render-Frame tausende neue Brush-Objekte zu allokieren.
   * *Feedback:* Richtig! Das gecachte Wiederverwenden von Brushes vermeidet massiven Garbage-Collection-Druck im 60-Hz-Renderloop.
-* [ ] (-50%) Jede einzelne Linie auf dem Canvas sollte in ein eigenes verschachteltes Unter-Canvas verpackt werden, um die Tiefensortierung auf der CPU zu beschleunigen.
-  * *Feedback:* Falsch. Zusätzliche Container-Elemente blähen den Visual Tree massiv auf und verschlechtern die Layout-Performance.
-* [ ] (-50%) Vor jedem Zeichenschritt muss GC.Collect() manuell im UI-Thread aufgerufen werden, damit die Grafikkarte den Videospeicher für neue Linien freigibt.
-  * *Feedback:* Falsch. Manuelles GC.Collect() im Renderloop erzwingt teure Stop-the-World-Pausen und verursacht starkes Mikroruckeln.
+* [ ] (-50%) Für jedes dynamische Frame sollte nach dem Zeichnen Brush.Clone() aufgerufen werden, damit WPF die GPU-Ressourcen im Grafikspeicher direkt freigeben kann.
+  * *Feedback:* Falsch. Clone() erzeugt bei jedem Frame eine neue veränderliche Kopie im Speicher und verursacht genau die unnötige Allokationslast, die man vermeiden will.
+* [ ] (-50%) Auf alle temporären Line- und Ellipse-Objekte sollte sofort nach Children.Add() die Methode Freeze() angewendet werden, um den Layout-Pass einzufrieren.
+  * *Feedback:* Falsch. Line und Ellipse erben von UIElement und nicht von Freezable, weshalb sie überhaupt keine Freeze()-Methode besitzen.
 
 **Musterherleitung & Gesamt-Feedback:**
 

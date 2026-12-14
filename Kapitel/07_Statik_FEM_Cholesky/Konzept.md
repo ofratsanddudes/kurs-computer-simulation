@@ -22,7 +22,7 @@
 ## 2. Lernziele der Vorlesung (Bloom-Kaskade)
 1. **Verstehen:** Herleitung der $4\times 4$-Elementsteifigkeitsmatrix $\mathbf{K}_e = \frac{EA}{L}[\dots]$, Assemblierung im globalen System, Blockpartitionierung ($\mathbf{K}_{ff}\mathbf{u}_f = \mathbf{f}_f$) und Bedingung für Symmetrie/positive Definitheit (statische Bestimmtheit vs. kinematischer Mechanismus).
 2. **Anwenden:** Lösung des reduzierten LGS via Cholesky-Zerlegung, Berechnung von Auflagerreaktionen $\mathbf{f}_p = \mathbf{K}_{pf}\mathbf{u}_f - \mathbf{f}_{p,\text{ext}}$, Stab-Normalkräften $N_e$ und Euler-Knicklasten implementieren.
-3. **Erschaffen:** Das geometrische Tragwerk aus T03 unter Wanderlast mit überhöhter elastischer Verformung bzw. Stabbruch-Kaskade zum Leben erwecken.
+3. **Erschaffen:** Das geometrische Tragwerk aus T03 unter Wanderlast mit überhöhter elastischer Verformung, Auslastungs-Ampel und Überlast-/Knicknachweis zum Leben erwecken.
 
 ## 3. Zweistufige Hausübung (`Einheit 07`) & Showcase-Fokus
 - **Stufe 1 – Basisaufgabe (`1.1`–`1.4` auf `TrussFemSolver.sln`):**
@@ -32,5 +32,5 @@
   - `1.4`: Aktivierung des vorbereiteten `TODO`-Testblocks in `TrussFemSolver.Tests/FemTests.cs` (`TestStage1NormalForcesCantileverAndSingularity`) und Prüfung aller 5 Unit-Tests inkl. Gleichgewicht ($\|\sum \vec{F}\| < 10^{-8}\,\text{N}$) via `dotnet test`.
 - **Stufe 2 – Wahlmodell (10 Pkt.):**
   - **Track A (`A.1`–`A.4` – Portalkran-Verformung unter Wanderlast):** T03-JSON-Import via `T03TrussImporter`, verfahrbare Laufkatze ($50\,\text{kN}$ Nennlast, $\ge 100\,\text{kN}$ Überlast-Test), überhöhte Verformungsdarstellung, Zug-/Druck-Farbcodierung und Euler-Knicknachweis ($N_{\text{knick}} = \frac{\pi^2 E I}{L^2} = 191{,}6\,\text{kN}$ für Rohr $80\times 5\,\text{mm}, L=3\,\text{m}$).
-  - **Track B (`B.1`–`B.4` – Bridge Constructor Physics Engine):** T03-JSON-Import via `T03TrussImporter`, kontinuierliche Cholesky-Lösung bei LKW-Überfahrt ($15 + 25\,\text{kN}$), Stabbruch bei $|N_e| > N_{\text{zul}} = 30\,\text{kN}$, Re-Assemblierung und Einsturz-Detektion bei singulärer Matrix $\mathbf{K}_{ff}$.
-- **Showcase- & Code-Defense-Fokus (zu Beginn von T08):** Live-Entfernen eines Stabs $\implies$ entsteht ein kinematischer Mechanismus ($\det \mathbf{K}_{ff} = 0$) und wird die Cholesky-Exception sauber abgefangen? Stimmt $\sum \vec{F}_{\text{ext}} + \sum \vec{F}_{\text{Lager}} = \vec{0}$ (`< 10^{-8}\,\text{N}`)? Löst Track A bei Überlast $\ge 100\,\text{kN}$ Euler-Knicken ($N_{\text{knick}} = 191{,}6\,\text{kN}$) aus?
+  - **Track B (`B.1`–`B.4` – Bridge Constructor: LKW-Überfahrt & Überlast-Analyse):** T03-JSON-Import via `T03TrussImporter`, kontinuierliche Cholesky-Lösung bei LKW-Überfahrt ($15 + 25\,\text{kN}$), Ampel-Auslastungsanzeige (Grün/Gelb/Rot), kombinierter Zugfestigkeits- ($N_{\text{zul,Zug}} = 30\,\text{kN}$) & Euler-Knick-Check mit optischer Alarm-Markierung und Sicherheitsfaktor $S_{\min}$ (*ohne* Laufzeit-Topologieumbau oder Kollaps-Physik).
+- **Showcase- & Code-Defense-Fokus (zu Beginn von T08):** Stimmt $\sum \vec{F}_{\text{ext}} + \sum \vec{F}_{\text{Lager}} = \vec{0}$ (`< 10^{-8}\,\text{N}`)? Löst Track A bei Überlast $\ge 100\,\text{kN}$ Euler-Knicken ($N_{\text{knick}} = 191{,}6\,\text{kN}$) aus? Markiert Track B bei Schwerlast-Überfahrt Zug-/Knick-Überlasten sauber mit $S_{\min}$?

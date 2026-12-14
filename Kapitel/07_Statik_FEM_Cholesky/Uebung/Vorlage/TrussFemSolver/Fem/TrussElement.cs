@@ -118,7 +118,7 @@ namespace TrussFemSolver.Fem
         /// </summary>
         public double ComputeEulerBucklingLoad(double outerDiameterM, double wallThicknessM)
         {
-            // TODO [Stufe 2 - Track A (Arbeitspaket A.4)]:
+            // TODO [Stufe 2 - Track A (Arbeitspaket A.4) / Track B (Arbeitspaket B.4)]:
             // Berechnen Sie das Flächenträgheitsmoment I = (pi / 64) * (D^4 - (D - 2*t)^4)
             // sowie die kritische Knicklast N_knick = pi^2 * YoungsModulus * I / (Length * Length) in [N].
             return 0.0;

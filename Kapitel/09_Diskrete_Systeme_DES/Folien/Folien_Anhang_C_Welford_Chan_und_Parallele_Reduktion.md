@@ -102,9 +102,6 @@ Dieser Abschnitt umfasst die folgenden Inhalte:
 <div class="columns top">
 <div class="two">
 
-<style scoped>
-pre { font-size: 0.60em; line-height: 1.18; }
-</style>
 
 ```csharp
 public class ParallelWelfordAccumulator
@@ -161,9 +158,6 @@ public void Merge(ParallelWelfordAccumulator other)
 
 ### Thread-lokale Reduktion in `Parallel.For`
 
-<style scoped>
-pre { font-size: 0.64em; line-height: 1.22; }
-</style>
 
 Vollständiges Produktionsmuster für $R = 10\,000$ parallele Replikationen ohne Heap-Sammlung (`globalAcc`, `syncLock`, `localAcc`, `baseSeed`):
 

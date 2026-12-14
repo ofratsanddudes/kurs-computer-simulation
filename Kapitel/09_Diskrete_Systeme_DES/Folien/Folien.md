@@ -19,9 +19,8 @@ math: mathjax
 Dieses Kapitel umfasst die folgenden Abschnitte:
 
 - 9.1: Diskrete Ereignissimulation (DES) & Next-Event Time Advance
-- 9.2: Warteschlangentheorie, Zeitintegral & Little's Gesetz
-- 9.3: Stochastische Prozesse, Inversionsmethode & Kausalität
-- 9.4: Monte-Carlo-Replikationen, Konfidenz & TPL-Parallelisierung
+- 9.2: Programmatische Zufallszahlenerzeugung & Inversionsmethode
+- 9.3: Monte-Carlo-Methoden, Konfidenz & TPL-Parallelisierung
 
 ---
 
@@ -34,22 +33,22 @@ Präsentation der Hausübung aus Termin 08 (**Stufe 1: Basisaufgabe** + **Stufe 
 <div class="columns">
 <div class="two">
 
-#### Stufe 2 – Track A: DC-Servomotor (Industrie)
-- Zustand ($i_A, \omega, \theta, x_i, T_{\text{Cu}}$)
-- Vergleich Euler, Heun & RK4-Verfahren
-- PID-Regler & Anti-Windup-Clamping
-- Stellbegrenzung ($u_{\max}$) & Lastsprung
-- *Code-Defense:* Verhalten bei Aktor-Sättigung
+#### Stufe 2 – Track A: 1D-Linearschlitten (Industrie)
+- 3 Zustände ($x, v, x_i$) & Lastprofil
+- Vergleich Euler, Heun & RK4 ($p \in \{1, 2, 4\}$)
+- PID-Regler & Anti-Windup Clamping
+- Stellkraftbegrenzung ($\pm u_{\max}$) & Störkraft
+- *Code-Defense:* Vorzeichen-Freigabe $e \cdot u_{\text{raw}} < 0$
 
 </div>
 <div class="two">
 
-#### Stufe 2 – Track B: SpaceX Falcon Hop (Game)
-- Raketen-Schwebeflug & dynamische Landung
-- Gekoppelte Translation & Drehträgheit
-- Kaskadierter PID & Schubvektor-Gimbal
-- Balancer gegen Inverted-Pendulum-Kippen
-- *Code-Defense:* RK4-Stabilität & Parameter
+#### Stufe 2 – Track B: 1D-Drohne / Lander (Game)
+- Vertikaldynamik ($m\ddot{z} = F_{\text{Schub}} - mg - d\dot{z}$)
+- Asymmetrischer Schub $F_{\text{Schub}} \in [0, F_{\max}]$
+- Höhen-PID mit Anti-Windup Clamping
+- Vertikale Windböe ($F_{\text{wind}}$) vor Touchdown ausregeln
+- *Code-Defense:* RK4-Stufen & Schwebeschub
 
 </div>
 </div>
@@ -67,7 +66,7 @@ Präsentation der Hausübung aus Termin 08 (**Stufe 1: Basisaufgabe** + **Stufe 
 
 In **T08** integrierten wir **Ordinary Differential Equations (ODE)** im $1\,\mathrm{ms}$-Raster — warum versagt das in einer Fabrik?
 
-- **Rückblick T08:** Strom $i(t)$ und Drehzahl $\omega(t)$ ändern sich stetig — ein festes $\Delta t$ passt zur Physik.
+- **Rückblick T08:** Schlitten-Position $x(t)$ und -Tempo $v(t)$ sind stetig — ein festes $\Delta t$ passt.
 - **Engpass heute:** In Logistiklinien passiert minutenlang nichts (Millionen Leerschritte).
 - **Lösung (DES):** Eine `PriorityQueue` springt von Event zu Event — skaliert via **Task Parallel Library (TPL)** (T06).
 
@@ -79,7 +78,7 @@ In **T08** integrierten wir **Ordinary Differential Equations (ODE)** im $1\,\ma
 </div>
 </div>
 
-> **Ziel heute:** Diskrete Ereignissimulation beherrschen — von der `PriorityQueue` über Little's Gesetz und Log-Normal bis zu parallelen Monte-Carlo-Studien.
+> **Ziel heute:** Diskrete Ereignissimulation beherrschen — von der `PriorityQueue`-Ereignislogik über Inversionsmethode & Log-Normal bis zu parallelen Monte-Carlo-Studien.
 
 ---
 
@@ -90,19 +89,16 @@ In **T08** integrierten wir **Ordinary Differential Equations (ODE)** im $1\,\ma
 Dieser Abschnitt umfasst die folgenden Inhalte:
 
 - Warum feste Zeitschritte bei Warteschlangen und Logistik versagen
-- Zeitverlauf von Bestand $N(t)$, Belegung $B(t)$ und Flächenintegral `areaUnderL`
 - Der **Next-Event-Time-Advance**-Algorithmus mit `PriorityQueue`
-- Einzelplatz-Warteschlange ($c = 1$) in C# und Hand-Trace ohne Laptop
+- Ereignistypen, Zustandsvariablen und `if/else`-Zustandsübergänge in C#
+- Durchgerechnetes Einzelplatz-Beispiel ($c = 1$) und Hand-Trace ohne Laptop
 
 ---
 
 ### Kontrast: Fester Zeitschritt vs. Next-Event Time Advance
 
-<style scoped>
-img { max-height: 315px; width: auto; display: block; margin: 0 auto; }
-</style>
 
-Diskrete Systeme ändern ihren Zustand $N(t)$ ausschließlich an isolierten Ereigniszeitpunkten $t$ (Ankunft $e_A$, Abfahrt $e_D$):
+Diskrete Systeme ändern ihren Zustand — etwa die **Anzahl Kunden im System $N(t)$** — ausschließlich an isolierten Ereigniszeitpunkten $t$ (Ankunft $e_A$, Abfahrt $e_D$):
 
 ![](./Diagramme/Zeitschritt_vs_DES_Kontrast.svg)
 
@@ -121,26 +117,17 @@ Diskrete Systeme ändern ihren Zustand $N(t)$ ausschließlich an isolierten Erei
 
 ---
 
-### Systemzustand im Zeitverlauf: $N(t)$, $B(t)$ und `areaUnderL`
-
-Zwischen Ereignissen $e_A, e_D$ bleiben Bestand $N(t)$ und Belegung $B(t) \in \{0, 1\}$ konstant ($\bar{L} = \text{areaUnderL} / T$, Auslastung $\hat{\rho}$):
-
-![](./Diagramme/Zustandsverlauf_N_B_Area.svg)
-
-> **Beobachtung:** Jede Rechteckfläche $N(t) \cdot \Delta t$ addiert sich zu `areaUnderL` — erst danach springt der Zustand!
-
----
-
 ### Blick unter die Haube: Die Ereignisschleife & `PriorityQueue`
+
 
 <div class="columns top">
 <div class="two">
 
-Herzstück jeder **Diskreten Ereignissimulation (DES)** ist die **Future Event List (FEL)** als `PriorityQueue<SimEvent, double>`:
+Herzstück jeder **Diskreten Ereignissimulation (DES)** ist die **Future Event List (FEL)** (`fel`) als `PriorityQueue<SimEvent, double>`:
 
-- **Zustand:** $N(t)$ (Bestand), $B(t) \in \{0, 1\}$ (Station) und Zeitintegral `areaUnderL`.
-- **Schleife:** `Dequeue()` holt das nächste Event in $\mathcal{O}(\log n)$ und setzt `Clock = ev.Time`.
-- **Folgeereignisse:** Ankunft $e_A$ plant nächste Ankunft (und bei freier Station Abfahrt $e_D$ via `Enqueue` bei `Clock + Δt_next`; [Anhang A](./Folien_Anhang_A_DES_Formalismus_und_Implementierung.md)).
+- **Zustand:** $N(t)$, **Server-Belegung** $B(t) \in \{0, 1\}$ (`isBusy`) und `waitingQueue` ([Anhang D](./Folien_Anhang_D_Warteschlangentheorie_und_Littles_Gesetz.md)).
+- **Schleife:** `Dequeue()` holt das nächste Event in $\mathcal{O}(\log n)$ und setzt `clock = ev.Time`.
+- **Folge:** $e_A$ plant nächste Ankunft und bei freier Station $e_D$ bei `clock + Δt_next` ([Anhang A](./Folien_Anhang_A_DES_Formalismus_und_Implementierung.md)).
 
 </div>
 <div class="two">
@@ -156,28 +143,137 @@ Herzstück jeder **Diskreten Ereignissimulation (DES)** ist die **Future Event L
 
 ### Anwendungsbeispiel: Einzelplatz-Warteschlange in C#
 
-<style scoped>
-img { max-height: 335px; width: auto; display: block; margin: 0 auto; }
-p, ul { font-size: 0.94em; line-height: 1.36; }
-</style>
 
 <div class="columns top">
 <div class="three">
 
-![](./Screenshots/DynamischWarteschlange_Screenshot.png)
+![](./Diagramme/Warteschlange_Zeitverlauf.svg)
 
 </div>
 <div class="two">
 
-In `DiscreteEventSimulation` betrachten wir zunächst **einen Server** ($c = 1$) und trennen **FEL**, **Zustand** (`waitingQueue`, `isBusy`) und **Statistik**:
+Wir modellieren eine **Einzelplatz-Station** ($c = 1$):
 
-- **Ankunft (`Arrival`):** Ist `!isBusy`, startet Bedienung sofort (`isBusy = true`); sonst **First-In-First-Out (FIFO)** in `waitingQueue`.
-- **Abfahrt (`Departure`):** Wartet jemand, startet der nächste Kunde; sonst `isBusy = false` (Mehrkanal $c > 1$ siehe [Anhang A](./Folien_Anhang_A_DES_Formalismus_und_Implementierung.md)).
+- **Ereignistypen (`EventType`):** `Arrival` & `Departure`.
+- **Zustand:** `clock`, `isBusy`, **First-In-First-Out (FIFO)**-`waitingQueue` (`Queue<double>`), `fel`.
+- **Ziel:** `waitTimes` ($\to \bar{W}_q$; Systemzeit $\bar{W}$ in [Anhang D](./Folien_Anhang_D_Warteschlangentheorie_und_Littles_Gesetz.md)).
+- **Vorteil:** Keine Leerlauf-Ticks über die Zeit $t$.
 
 </div>
 </div>
 
-> **Praxis-Check:** Jedes `Arrival`-Event erzeugt selbst das nächste `Arrival`-Event — dadurch bleibt die Ereigniskette dauerhaft in Bewegung.
+> **Kernidee:** Zwischen zwei Ereignissen passiert nichts — erst ein `Arrival` oder `Departure` verändert `isBusy` oder `waitingQueue`!
+
+---
+
+### Der Code: Ereignistypen, Zustand & Hauptschleife
+
+
+<div class="columns top">
+<div class="three">
+
+```csharp
+enum EventType { Arrival, Departure }
+record SimEvent(double Time, EventType Type);
+
+double clock = 0.0;
+double firstArrival = 0.0;
+double tMax = 100.0;
+bool isBusy = false;
+var waitingQueue = new Queue<double>();
+var fel = new PriorityQueue<SimEvent, double>();
+var waitTimes = new List<double>();
+// Start-Ankunft einplanen & Schleife starten
+fel.Enqueue(new SimEvent(firstArrival, EventType.Arrival), firstArrival);
+while (fel.Count > 0 && clock < tMax)
+{
+    var ev = fel.Dequeue();
+    clock = ev.Time; // Zeitsprung zum Ereignis
+    // -> if/else für Arrival & Departure (nächste Folie)
+}
+```
+
+</div>
+<div class="two">
+
+#### Aufbau des Simulators
+- **`SimEvent` (`Time`, `Type`):** Eintrag in `fel` mit Zeitstempel und `EventType`.
+- **Zustand:** `isBusy`, `waitingQueue` und `waitTimes` speichern Belegung und Wartezeiten.
+- **Start (`firstArrival`):** Erstes `Enqueue` vor der Schleife.
+- **Abbruch (`tMax`):** Läuft bis `tMax` oder leerer `fel`.
+
+</div>
+</div>
+
+> **Merke:** `clock = ev.Time` ersetzt jede feste Zeitschrittweite $\Delta t$ — die Uhr springt direkt zum nächsten Ereignis!
+
+---
+
+### Der Code: Zustandsübergänge für `Arrival` & `Departure`
+
+
+Zustandsübergänge für `isBusy`, `waitingQueue`, `waitTimes`, `nextArrival`, `arrivalTime`, `end` mit Zwischenankunftszeit `nextInterArrival` und Bedienzeit `serviceTime`:
+
+<div class="columns top">
+<div class="two">
+
+```csharp
+if (ev.Type == EventType.Arrival)
+{
+    double nextArrival = clock + nextInterArrival;
+    var a = new SimEvent(nextArrival, EventType.Arrival);
+    fel.Enqueue(a, nextArrival);
+    if (!isBusy) // Station frei -> sofort bedienen
+    {
+        isBusy = true;
+        double end = clock + serviceTime;
+        var d = new SimEvent(end, EventType.Departure);
+        fel.Enqueue(d, end);
+    }
+    else waitingQueue.Enqueue(clock);
+}
+```
+
+</div>
+<div class="two">
+
+```csharp
+else // ev.Type == EventType.Departure
+{
+    if (waitingQueue.Count > 0) // Wartet jemand?
+    {
+        // Nächsten Kunden bedienen
+        double arrivalTime = waitingQueue.Dequeue();
+        waitTimes.Add(clock - arrivalTime);
+        double end = clock + serviceTime;
+        var d = new SimEvent(end, EventType.Departure);
+        fel.Enqueue(d, end);
+    }
+    else isBusy = false; // Station wird frei
+}
+```
+
+</div>
+</div>
+
+> **Praxis-Check:** `Arrival` plant bei `!isBusy` `Departure`; `Departure` startet bei `Count > 0` den nächsten Kunden!
+
+---
+
+### Durchgerechnetes Beispiel: Schritt-für-Schritt-Trace
+
+
+Wir spielen die `if/else`-Logik Schritt für Schritt an **K1** (`Arrival` $t = 0$, Bedienzeit $4$) und **K2** (`Arrival` $t = 2$, Bedienzeit $3$) durch:
+
+| `clock` | Event | `isBusy` | `waitingQueue` | `fel` danach | C#-Zweig |
+| :---: | :---: | :---: | :---: | :--- | :--- |
+| `0` | Init | `false` | `[]` | `[(A,0)]` | Start vor Schleife (`firstArrival`) |
+| `0` | `A` (K1) | `true` | `[]` | `[(A,2), (D,4)]` | `!isBusy` $\to$ `Enqueue(D,4)` |
+| `2` | `A` (K2) | `true` | `[2]` | `[(D,4)]` | `isBusy` $\to$ `waitingQueue.Enqueue(2)` |
+| `4` | `D` (K1) | `true` | `[]` | `[(D,7)]` | `Count>0` $\to$ `wait=2`, `Enqueue(D,7)` |
+| `7` | `D` (K2) | `false` | `[]` | `[]` | `Count==0` $\to$ `isBusy=false` |
+
+> **Kontrolle:** K1 wartet $0$ Zeiteinheiten (`!isBusy`), K2 wartet $4 - 2 = 2$ Zeiteinheiten (`clock - arrivalTime`) — jetzt sind Sie dran!
 
 ---
 
@@ -185,17 +281,27 @@ In `DiscreteEventSimulation` betrachten wir zunächst **einen Server** ($c = 1$)
 
 ### Aufgabe: Ereignisliste & Next-Event-Trace rechnen
 
-Ein Einzelplatz-System ($c = 1$, Start `Clock = 0`, `Busy = false`, `Queue = 0`) verarbeitet drei Kunden (ohne Laptop):
 
-| Kunde | Ankunft ($e_A$) | Bedienzeit | Startzustand (`Clock = 0`) |
+Ein Einzelplatz-System ($c = 1$, Start `clock = 0`, `isBusy = false`, `waitingQueue = []`, `fel = [(A,1)]`; jede Ankunft plant nächste) verarbeitet drei Kunden (ohne Laptop):
+
+<div class="columns top">
+<div class="two">
+
+| Kunde | Ankunft ($e_A$) | Bedienzeit | Start (`clock = 0`) |
 | :--- | :---: | :---: | :--- |
-| **K1** | $t = 1$ | $3$ | `State = (Busy: false, Queue: 0)` |
-| **K2** | $t = 2$ | $2$ | `FEL = [(A, 1), (A, 2), (A, 5)]` |
-| **K3** | $t = 5$ | $3$ | Gesucht: Verlauf bis `FEL = []` |
+| **K1** | $t = 1$ | $3$ | `isBusy = false` |
+| **K2** | $t = 2$ | $2$ | `waitingQueue = []` |
+| **K3** | $t = 5$ | $3$ | `fel = [(A,1)]` |
 
-1. Notieren Sie bis $t = 9$ für jedes Ereignis `Clock`, `State (Busy, Queue)` und die verbleibende `FEL`.
-2. Wann entsteht `(D, 4)` in der `FEL`, und warum springt `Clock` von $t = 2$ direkt auf $t = 4$?
-3. Wie lange wartet jeder der drei Kunden (`K1`, `K2`, `K3`) in der Warteschlange?
+</div>
+<div class="two">
+
+1. Notieren Sie bis $t = 9$ für jedes Ereignis `clock`, `isBusy`, `waitingQueue` und die verbleibende `fel` nach dem Ereignis.
+2. Wann entsteht `(D, 4)` in der `fel`, und warum springt `clock` von $t = 2$ direkt auf $t = 4$?
+3. Wie lange wartet jeder der drei Kunden (`K1`, `K2`, `K3`) in der Warteschlange, und wie groß ist der Mittelwert $\bar{W}_q$?
+
+</div>
+</div>
 
 > **Aufgabe:** Führen Sie den Hand-Trace **3 Minuten** im 2er-Team auf Papier durch!
 
@@ -205,327 +311,32 @@ Ein Einzelplatz-System ($c = 1$, Start `Clock = 0`, `Busy = false`, `Queue = 0`)
 
 ### Auflösung: Ereignisliste & Wartezeiten
 
-<style scoped>
-table { font-size: 0.80em; line-height: 1.20; }
-ol { font-size: 0.92em; line-height: 1.24; }
-</style>
-
-1. **Tabellarischer Next-Event-Trace:**
-
-| `Clock` | Event | `State (Busy, Queue)` | `FEL` nach Ereignis | Vorgang |
-| :---: | :---: | :---: | :--- | :--- |
-| $0$ | Init | `(false, 0)` | `[(A,1), (A,2), (A,5)]` | Startzustand |
-| $1$ | `A` | `(true, 0)` | `[(A,2), (D,4), (A,5)]` | K1 startet sofort $\to$ `(D, 1+3=4)` |
-| $2$ | `A` | `(true, 1)` | `[(D,4), (A,5)]` | K2 wartet in Schlange |
-| $4$ | `D` | `(true, 0)` | `[(A,5), (D,6)]` | K1 fertig; K2 startet $\to$ `(D, 4+2=6)` |
-| $5$ | `A` | `(true, 1)` | `[(D,6)]` | K3 wartet in Schlange |
-| $6$ | `D` | `(true, 0)` | `[(D,9)]` | K2 fertig; K3 startet $\to$ `(D, 6+3=9)` |
-| $9$ | `D` | `(false, 0)` | `[]` | K3 fertig, Station leer |
-
-2. **Zeitsprung $2 \to 4$:** `(D, 4)` entsteht bei $t = 1$; bis $t = 4$ gibt es kein Event $\implies$ `Clock` springt auf $4$.
-3. **Wartezeiten $W_q$:** K1: $0$, K2: $4 - 2 = 2$, K3: $6 - 5 = 1$ ($\bar{W}_q = 1{,}0$).
-
-> **Merksatz:** Die `FEL` garantiert strenge Chronologie — kein Event wird übersprungen, keine Leerzeit gerechnet!
-
----
-
-![bg](./Illustrationen/Abschnitt_2.jpg)
-
-## 9.2: Warteschlangentheorie, Zeitintegral & Little's Gesetz
-
-Dieser Abschnitt umfasst die folgenden Inhalte:
-
-- Warum der ungewichtete Mittelwert über Events den Bestand $\bar{L}$ verfälscht
-- Zeitgewichtetes Flächenintegral `areaUnderL` im C#-Event-Loop
-- Ankunftsrate $\lambda$, Bedienrate $\mu$ und die **Exponentialverteilung** ($M$)
-- **Kendall-Notation** ($A/S/c/K$), Auslastung $\rho$, Puffer $K$ & **Little's Gesetz**
-
----
-
-### Kontrast: Zeitgewichtetes Flächenintegral statt Event-Mittel
-
-Bei ungleichmäßigen Ereignisabständen $\Delta t$ zählt jeder Zustand $L(t)$ proportional zu seiner **Verweildauer** (`areaUnderL` $= \sum L(t)\,\Delta t$, `meanL` $= \text{areaUnderL} / T$):
-
-![](./Diagramme/Flaechenintegral_Kontrast.svg)
-
-> **Was passiert ohne Zeitgewichtung?** Kurze Spitzen mit vielen Events verzerren den Mittelwert — `meanL` widerspricht dann Little's Gesetz!
-
----
-
-### Der Code zum Zeitintegral (`areaUnderL`)
-
-<style scoped>
-pre { font-size: 0.72em; line-height: 1.32; }
-ul { font-size: 0.96em; line-height: 1.44; }
-</style>
-
-<div class="columns top">
-<div class="three">
-
-```csharp
-while (!fel.IsEmpty)
-{
-    var ev = fel.Dequeue();
-    if (ev.Time > tMax) break;
-
-    // 1. ZUERST Fläche mit altem Bestand aufsummieren
-    double dt = ev.Time - lastEventTime;
-    areaQueueLength += waitingQueue.Count * dt;
-    areaSystemCount += (waitingQueue.Count + busyServers) * dt;
-    lastEventTime = ev.Time;
-
-    // 2. DANACH Zustand ändern ...
-}
-```
-
-</div>
-<div class="two">
-
-#### Drei Schritte je Ereignis
-- **Zeitspanne `dt`:** Differenz von `ev.Time` (`fel`) bis `lastEventTime` (bis `tMax`).
-- **Gewichtung:** `waitingQueue.Count` und `busyServers` fließen in `areaQueueLength` / `areaSystemCount` ein.
-- **Ergebnis:** `areaSystemCount / tMax` liefert $\bar{L}$ (`ScottPlot` in [Anhang A](./Folien_Anhang_A_DES_Formalismus_und_Implementierung.md)).
-
-</div>
-</div>
-
-> **Konventions-Brücke:** Fläche immer **vor** dem Zustandswechsel addieren — sonst misst man das falsche Zeitintervall!
-
----
-
-### Ankunftsrate $\lambda$ & Bedienrate $\mu$ als Exponentialverteilung
-
-<style scoped>
-p, ul { font-size: 0.94em; line-height: 1.40; }
-</style>
-
-<div class="columns top">
-<div class="two">
-
-In Warteschlangen geben **Raten** an, wie viele Ereignisse pro Zeiteinheit passieren — ihr Kehrwert ist die mittlere Dauer:
-
-- **Ankunftsrate $\lambda$:** Bei $\lambda = 4/\mathrm{min}$ kommt im Mittel alle $1/\lambda = 0{,}25\,\mathrm{min}$ ($15\,\mathrm{s}$) ein Kunde ($T_A \sim \text{Exp}(\lambda)$).
-- **Bedienrate $\mu$:** Bei $\mu = 5/\mathrm{min}$ dauert eine Bedienung im Mittel $1/\mu = 0{,}20\,\mathrm{min}$ ($12\,\mathrm{s}$, $T_S \sim \text{Exp}(\mu)$).
-- **Verteilung $f(t)$:** Viele kurze Abstände, wenige lange Ausreißer!
-
-</div>
-<div class="two">
-
-![](./Diagramme/Exponential_Rate_vs_Zeit.svg)
-
-</div>
-</div>
-
-> **Eselsbrücke:** Rate ($\lambda, \mu$) = *Kunden pro Minute*; Kehrwert ($1/\lambda, 1/\mu$) = *Minuten pro Kunde*!
-
----
-
-### Die Exponentialverteilung: Dichte, Kurve & Gedächtnislosigkeit
-
-<style scoped>
-img { max-height: 300px; width: auto; display: block; margin: 0 auto; }
-ul { font-size: 0.92em; line-height: 1.34; }
-</style>
-
-Für $x \ge 0$ beschreiben Dichte $f(x) = \lambda \mathrm{e}^{-\lambda x}$ und Verteilungsfunktion $F(x) = 1 - \mathrm{e}^{-\lambda x}$ zufällige Zeitabstände:
-
-![](./Diagramme/Exponential_PDF_CDF.svg)
-
-<div class="columns">
-<div class="two">
-
-- **Hohe Rate ($\lambda = 1{,}5$):** Steiler Abfall — fast alle Abstände sind sehr kurz.
-
-</div>
-<div class="two">
-
-- **Gedächtnislos ($M$ = Markov):** Bisheriges Warten beeinflusst die Restzeit nicht!
-
-</div>
-</div>
-
----
-
-### Die Kendall-Notation: Steckbrief eines Wartesystems
-
-Mit vier Buchstaben $A/S/c/K$ beschreibt **Kendall** jedes Wartesystem — am Beispiel $M/M/1/K$ mit Ankunftsabstand $T_A$ (Rate $\lambda$) und Bedienzeit $T_S$ (Rate $\mu$; $M$ = *Markov* / Exponentialverteilung):
-
-![](./Diagramme/Kendall_Notation_Baukasten.svg)
-
-> **Merke:** Fehlt der vierte Parameter ($M/M/1$), ist der Puffer unbegrenzt ($K = \infty$) — mit $K$ werden neue Kunden abgewiesen ($N(t) = K \implies \lambda_{\text{eff}}$)!
-
----
-
-### Auslastung $\rho$ und wann die Schlange kippt
-
-<style scoped>
-p { line-height: 1.48; }
-ul { font-size: 1.00em; line-height: 1.54; }
-</style>
-
-<div class="columns top">
-<div class="two">
-
-Für ein Einzelplatz-System ($c = 1$) vergleicht die **Auslastung** $\rho = \frac{\lambda}{\mu}$ die Ankunftsrate $\lambda$ mit der Bedienrate $\mu$:
-
-- **Stabil ($\rho < 1$):** Station arbeitet schneller als Kunden eintreffen ($\bar{L} = \frac{\rho}{1 - \rho}$).
-- **Grenzfall ($\rho \to 1$):** Zufallsschwankungen lassen die Schlange stark wachsen.
-- **Überlast ($\rho \ge 1$):** Schlange divergiert (bei endlichem $K$ läuft der Puffer voll).
-
-</div>
-<div class="two">
-
-![](./Diagramme/Auslastung_Rho_Stabilitaet.svg)
-
-</div>
-</div>
-
-> **Faustregel:** Schon bei $\rho = 0{,}80$ liegen im Mittel $\bar{L} = 4{,}0$ Kunden im System — ab $\rho = 0{,}90$ explodiert die Wartezeit ($\bar{L} = 9{,}0$)!
-
----
-
-### Begrenzter Puffer $K$ & effektiver Durchsatz $\lambda_{\text{eff}}$
-
-<style scoped>
-pre { font-size: 0.74em; line-height: 1.30; }
-ul { font-size: 1.02em; line-height: 1.56; }
-</style>
-
-<div class="columns top">
-<div class="three">
-
-```csharp
-// Stufe 1 - Aufgabe 1.1 (QueueSystem.cs)
-if (ev.Type == SimEventType.Arrival)
-{
-    ScheduleNextArrival(ev.Time);
-    if (waitingQueue.Count >= Capacity)
-    {
-        blockedCustomers++;
-    }
-    else
-    {
-        /* bedienen oder waitingQueue */
-    }
-}
-```
-
-</div>
-<div class="two">
-
-#### Was passiert bei vollem Puffer?
-- **Abweisung (`Capacity`):** Ist `waitingQueue` voll, zählt `blockedCustomers++` für $P_{\text{Block}}$.
-- **Effektive Rate:** Nur $\lambda_{\text{eff}} = \lambda (1 - P_{\text{Block}})$ betritt das System.
-- **Wichtig:** `ScheduleNextArrival` läuft auch bei Blocking!
-
-</div>
-</div>
-
-> **Bilanzgrenze:** Abgewiesene Kunden betreten den Wartebereich nie — sie tragen weder zu $\bar{L}$ noch zu $\bar{W}$ bei!
-
----
-
-### Little's Gesetz: Bestand = Durchsatz $\times$ Verweilzeit
-
-In jedem stabilen Wartesystem gilt unabhängig von der Verteilung **Little's Gesetz** ($\bar{L} = \lambda_{\text{eff}} \cdot \bar{W}$ mit $\lambda_{\text{eff}} = \lambda(1 - P_{\text{Block}})$ sowie $\bar{L}_q = \lambda_{\text{eff}} \cdot \bar{W}_q$):
-
-![](./Diagramme/Littles_Gesetz_Anschauung.svg)
-
-> **Alltags-Eselsbrücke:** Betreten $\lambda_{\text{eff}} = 18\,\text{Kunden/h}$ ein Café und bleiben im Schnitt $\bar{W} = 0{,}25\,\text{h}$ ($15\,\mathrm{min}$), sitzen dort im Mittel $\bar{L} = 18 \cdot 0{,}25 = 4{,}5$ Kunden!
-
----
-
-### Kontrollwerte Stufe 1 & Prioritäts-Warteschlangen
-
-<style scoped>
-pre { font-size: 0.74em; line-height: 1.34; }
-</style>
-
-<div class="columns top">
-<div class="two">
-
-#### Kontrollwerte ($M/M/1$, $\lambda = 4/\mathrm{min},\; \mu = 5/\mathrm{min}$)
-- **Auslastung:** $\rho = \frac{4}{5} = \mathbf{0{,}80}$ ($80\,\%$ — stabil).
-- **Bestand:** $\bar{L}_q = \frac{\rho^2}{1-\rho} = \mathbf{3{,}20}$, $\;\bar{L} = \mathbf{4{,}00}$.
-- **Zeiten:** $\bar{W}_q = \mathbf{0{,}80\,\mathrm{min}}$, $\;\bar{W} = \frac{1}{\mu - \lambda} = \mathbf{1{,}00\,\mathrm{min}}$.
-- **Mit Puffer ($K = 10$):** $\bar{L} = \lambda_{\text{eff}}\bar{W}$ gilt auf $< 0{,}5\,\%$ genau!
-
-</div>
-<div class="two">
-
-#### Prioritäten (Track A & B)
-**Very Important Person (VIP)**- oder Express-Jobs überholen im Puffer (`next` aus `vipQueue` vor `standardQueue`; laufende Jobs laufen zu Ende):
-
-```csharp
-var next = vipQueue.Count > 0
-    ? vipQueue.Dequeue()
-    : standardQueue.Dequeue();
-```
-
-- Laufende Bedienung wird nie unterbrochen (*non-preemptive*).
-
-</div>
-</div>
-
-> **5-Sekunden-Selbsttest:** Stimmt dein Simulator bei $K = \infty$ gegen $\bar{L}_q = 3{,}20$ und $\bar{W} = 1{,}00\,\mathrm{min}$? Erst danach $K$ aktivieren!
-
----
-
-<!-- _class: activity -->
-
-### Aufgabe: Flächenintegral & Little's Gesetz mit Blocking
-
-<style scoped>
-table { font-size: 0.95em; line-height: 1.38; }
-table th, table td { padding: 11px 12px; }
-ol { font-size: 0.98em; line-height: 1.44; }
-ol li { margin-bottom: 6px; }
-</style>
-
-Rechnen Sie beide Kernformeln an prüfungsnahen Beispielen nach (ohne Laptop):
-
-| Teilaufgabe | Gegeben | Gesucht |
-| :--- | :--- | :--- |
-| **1. Zeitintegral** | $T = 8\,\mathrm{min}$; $L = 1$ auf $[0, 2)$, $L = 3$ auf $[2, 6)$, $L = 0$ auf $[6, 8)$ | `areaUnderL` und $\bar{L}$ |
-| **2. Little + Blocking** | $\lambda = 20/\mathrm{h}$, $P_{\text{Block}} = 10\,\%$, $\bar{W} = 15\,\mathrm{min}$ | $\lambda_{\text{eff}}$ und Bestand $\bar{L}$ |
-| **3. Stabilität ($c = 1$)** | Einzelstation mit $\mu = 5{,}0/\mathrm{h}$, $\lambda = 4{,}0/\mathrm{h}$ bzw. $\lambda = 5{,}5/\mathrm{h}$ | Auslastung $\rho$ & Stabilität |
-
-1. Berechnen Sie `areaUnderL` und $\bar{L}$ (im Vergleich zum naiven Event-Mittel).
-2. Bestimmen Sie $\lambda_{\text{eff}}$ und $\bar{L}$ (Achtung auf konsistente Zeiteinheiten!).
-3. Berechnen Sie $\rho = \frac{\lambda}{\mu}$ für beide Ankunftsraten und bewerten Sie die Stabilität.
-
-> **Aufgabe:** Lösen Sie alle drei Teilaufgaben **3 Minuten** im 2er-Team!
-
----
-
-<!-- _class: solution -->
-
-### Auflösung: Flächenintegral, $\lambda_{\text{eff}}$ & Stabilität
-
-1. **Zeitgewichtetes Flächenintegral ($T = 8\,\mathrm{min}$):**
-   - $\text{areaUnderL} = 1 \cdot 2 + 3 \cdot 4 + 0 \cdot 2 = 2 + 12 + 0 = \mathbf{14{,}0}$
-   - $\bar{L} = \frac{14{,}0}{8{,}0} = \mathbf{1{,}75}$ *(naives Event-Mittel $(1+3+0)/3 = 1{,}33$ wäre um $24\,\%$ zu niedrig!)*
-2. **Little's Gesetz mit Blocking ($\lambda = 20/\mathrm{h}$, $P_{\text{Block}} = 0{,}10$, $\bar{W} = 15\,\mathrm{min} = 0{,}25\,\mathrm{h}$):**
-   - Effektiver Durchsatz: $\lambda_{\text{eff}} = 20 \cdot (1 - 0{,}10) = \mathbf{18{,}0/\mathrm{h}}$
-   - Bestand: $\bar{L} = \lambda_{\text{eff}} \cdot \bar{W} = 18{,}0\,\mathrm{h}^{-1} \cdot 0{,}25\,\mathrm{h} = \mathbf{4{,}5}$ Werkstücke *(naiv mit $\lambda$ wären es falsch $5{,}0$!).*
-3. **Stabilität der Einzelstation ($\mu = 5{,}0/\mathrm{h}$):**
-   - Bei $\lambda = 4{,}0/\mathrm{h}$: $\rho = \frac{4{,}0}{5{,}0} = \mathbf{0{,}80 < 1}$ (**stabil**, $\bar{L} = 4{,}0$).
-   - Bei $\lambda = 5{,}5/\mathrm{h}$: $\rho = \frac{5{,}5}{5{,}0} = \mathbf{1{,}10 > 1}$ $\implies$ Puffer läuft voll, $P_{\text{Block}}$ steigt stark an!
-
-> **Merksatz:** In Little's Gesetz gehören immer **zusammenpassende Einheiten** ($\mathrm{h}^{-1} \cdot \mathrm{h}$) und bei Verlusten zwingend $\lambda_{\text{eff}} = \lambda(1 - P_{\text{Block}})$!
+| `clock` | Event | `isBusy` | `waitingQueue` | `fel` danach | Vorgang |
+| :---: | :---: | :---: | :---: | :--- | :--- |
+| $0$ | Init | `false` | `[]` | `[(A,1)]` | Start vor Schleife |
+| $1$ | `A` | `true` | `[]` | `[(A,2),(D,4)]` | K1 $\to$ `(D,4)`, plant `(A,2)` |
+| $2$ | `A` | `true` | `[2]` | `[(D,4),(A,5)]` | K2 wartet, plant `(A,5)` |
+| $4$ | `D` | `true` | `[]` | `[(A,5),(D,6)]` | K1 fertig; K2 $\to$ `(D,6)` |
+| $5$ | `A` | `true` | `[5]` | `[(D,6)]` | K3 wartet |
+| $6$ | `D` | `true` | `[]` | `[(D,9)]` | K2 fertig; K3 $\to$ `(D,9)` |
+| $9$ | `D` | `false` | `[]` | `[]` | K3 fertig, leer |
+
+**2. Zeitsprung:** `(D, 4)` ab $t=1$; kein Event bis $t=4$ $\implies$ `clock = 4`. · **3. Wartezeiten:** K1: $0$, K2: $2$, K3: $1$ ($\bar{W}_q = 1{,}0$).
+
+> **Merksatz:** Die `fel` sichert Chronologie — kein Event übersprungen!
 
 ---
 
 ![bg](./Illustrationen/Abschnitt_3.jpg)
 
-## 9.3: Stochastische Prozesse, Inversionsmethode & Kausalität
+## 9.2: Programmatische Zufallszahlenerzeugung & Inversionsmethode
 
 Dieser Abschnitt umfasst die folgenden Inhalte:
 
 - Von gleichverteilten Zufallszahlen (`NextDouble()`) zu realistischen Ereignisabständen
-- Die **Inversionsmethode** für die Exponentialverteilung ($F^{-1}(U)$)
+- Die **Inversionsmethode** für die Exponentialverteilung ($F^{-1}(U)$) in C#
 - Der kritische Numerik-Schutz: `1.0 - rng.NextDouble()` gegen `Infinity`
-- **Stochastische Kausalität ($T > 0$):** Warum Normalverteilung versagt und **Log-Normal** rettet
+- **Stochastische Kausalität ($T > 0$):** Warum Normalverteilung versagt und **Box-Muller + Log-Normal** retten
 
 ---
 
@@ -575,14 +386,10 @@ Für Poisson-Ankünfte mit Rate $\lambda$ steigt die **Cumulative Distribution F
 
 ---
 
-### Formel & Numerik-Schutz: `1.0 - NextDouble()`
+### Der Code zur Inversionsmethode: `1.0 - NextDouble()`
 
-<style scoped>
-pre { font-size: 0.90em; line-height: 1.62; }
-ul { font-size: 0.92em; line-height: 1.36; }
-</style>
 
-Um aus $U \sim \mathcal{U}(0, 1)$ einen exakten Zeitabstand für die `PriorityQueue` zu berechnen, invertieren wir $F(x)$ analytisch:
+Invertierung von $F(x)$ für $U \sim \mathcal{U}(0, 1)$ in der `PriorityQueue`:
 
 <div class="columns top">
 <div class="three">
@@ -593,18 +400,21 @@ $$F(x) = 1 - \mathrm{e}^{-\lambda x} = U \implies x = -\frac{1}{\lambda}\ln(1 - 
 // Sicher gegen Math.Log(0.0) = -Infinity:
 public double SampleExponential(double lambda, Random rng)
 {
-    double u = 1.0 - rng.NextDouble(); // (0, 1]
+    double u = 1.0 - rng.NextDouble(); // liegt in (0, 1]
     return -Math.Log(u) / lambda;
 }
+// Einsatz in der DES-Ereignisschleife:
+double dt = SampleExponential(lambda, rng);
+fel.Enqueue(new SimEvent(clock + dt, EventType.Arrival), clock + dt);
 ```
 
 </div>
 <div class="two">
 
-#### Die 1-Zeilen-Umkehrung
-- **Formel:** Invertiert die Exponential-CDF direkt für Rate $\lambda$.
-- **Die Falle:** .NET liefert $[0;\; 1)$ — bei $U = 0$ erzeugt `Math.Log(0.0)` ein `+Infinity` in der `PriorityQueue`!
-- **Der Fix:** `1.0 - rng.NextDouble()` bildet sicher auf $(0;\; 1]$ ab (`Math.Log(1.0) == 0.0`).
+#### Die 2-Zeilen-Umkehrung in C#
+- **Formel:** Invertiert die Exponential-CDF für $\lambda$ (`dt` für `clock + dt`).
+- **Falle:** .NET liefert $[0;\; 1)$ — bei $U = 0$ erzeugt `Math.Log(0.0)` ein `+Infinity` in `fel`!
+- **Fix:** `1.0 - rng.NextDouble()` bildet auf $(0;\; 1]$ ab (`Math.Log(1.0) == 0`).
 
 </div>
 </div>
@@ -615,22 +425,18 @@ public double SampleExponential(double lambda, Random rng)
 
 ### Kausalität: Warum Bedienzeiten positiv sein müssen
 
-Bedienzeiten $T$ müssen strikt positiv sein ($P(T < 0) = 0$) — statt $\mathcal{N}(m, s^2)$ garantiert **Log-Normal** $X = \exp(\mu_{ln} + \sigma_{ln} Z)$ Kausalität:
+Bedienzeiten $T$ müssen positiv sein ($P(T < 0) = 0$) — statt $\mathcal{N}(m, s^2)$ garantiert **Log-Normal** $X = \exp(\mu_{ln} + \sigma_{ln} Z)$ ($\mu_{ln}, \sigma_{ln}$ Log-Parameter, nicht Bedienrate $\mu$; $Z \sim \mathcal{N}(0, 1)$) Kausalität:
 
 ![](./Diagramme/Kausalitaet_Normal_vs_LogNormal.svg)
 
-> **Pollaczek-Khinchine-Effekt:** Bei gleichem Mittel $m = 0{,}20\,\mathrm{min}$ halbiert $M/D/1$ die Schlange ($\bar{L}_q \approx 1{,}60$), während Log-Normal ($s = 0{,}40\,\mathrm{min}$) sie stark aufbläht!
+> **Warum Streuung zählt:** Bei $m = 0{,}20\,\mathrm{min}$ bleibt konstante Bedienung kompakt, während **Log-Normal**-Ausreißer ($s = 0{,}40\,\mathrm{min}$) den Stau aufblähen ([Anhang D](./Folien_Anhang_D_Warteschlangentheorie_und_Littles_Gesetz.md))!
 
 ---
 
 ### Warum Box-Muller statt direkter Inversion?
 
-<style scoped>
-img { max-height: 280px; width: auto; display: block; margin: 0 auto; }
-ul { font-size: 0.92em; line-height: 1.34; }
-</style>
 
-Für die Gauß-Dichte $\varphi(x)$ mit Mittelwert $\mu$ und Streuung $\sigma$ besitzt die Verteilungsfunktion $\Phi(x)$ **keine** elementare Umkehrfunktion:
+Für die Gauß-Dichte $\varphi(x)$ mit Lageparameter $\mu$ und Streuung $\sigma$ (Standardnormal $Z \sim \mathcal{N}(0, 1)$, nicht Bedienrate) besitzt die Verteilungsfunktion $\Phi(x)$ **keine** elementare Umkehrfunktion:
 
 ![](./Diagramme/Normal_PDF_CDF.svg)
 
@@ -649,29 +455,26 @@ Für die Gauß-Dichte $\varphi(x)$ mit Mittelwert $\mu$ und Streuung $\sigma$ be
 
 ---
 
-### Der Code zu Log-Normal (`LogNormalDistribution.cs`)
+### Der Code zu Box-Muller & Log-Normal (`LogNormalDistribution`)
 
-<style scoped>
-pre { font-size: 0.68em; line-height: 1.28; }
-</style>
 
 <div class="columns top">
 <div class="three">
 
 ```csharp
-// 1. Konstruktor: Parameterumrechnung (Vorlage)
-double sigma2 = Math.Log(1.0 + (stdDev * stdDev) / (mean * mean));
-SigmaLog = Math.Sqrt(sigma2);
-MuLog = Math.Log(mean) - 0.5 * sigma2;
-
-// 2. Sample() in Aufgabe 1.2: Box-Muller -> Log-Normal
-public double Sample()
+public class LogNormalDistribution(double mean, double stdDev, Random rng)
 {
-    double u1 = 1.0 - _random.NextDouble(); // (0, 1]
-    double u2 = 1.0 - _random.NextDouble();
-    double z = Math.Sqrt(-2.0 * Math.Log(u1))
-             * Math.Cos(2.0 * Math.PI * u2);
-    return Math.Exp(MuLog + SigmaLog * z);  // > 0
+    double sigma2 = Math.Log(1.0 + Math.Pow(stdDev / mean, 2));
+    public double MuLog { get; } = Math.Log(mean) - 0.5 * sigma2;
+    public double SigmaLog { get; } = Math.Sqrt(sigma2);
+
+    public double Sample()
+    {
+        double u1 = 1.0 - rng.NextDouble(); // (0, 1]
+        double u2 = rng.NextDouble();       // [0, 1)
+        double z = Math.Sqrt(-2 * Math.Log(u1)) * Math.Cos(Math.Tau * u2);
+        return Math.Exp(MuLog + SigmaLog * z); // strikt > 0
+    }
 }
 ```
 
@@ -679,14 +482,14 @@ public double Sample()
 <div class="two">
 
 #### Drei Schritte zur kausalen Zeit
-1. **Log-Raum:** `mean` und `stdDev` liefern über `sigma2` `MuLog` und `SigmaLog` ([Anhang B](./Folien_Anhang_B_Verteilungen_und_Herleitungen.md)).
-2. **Box-Muller:** `u1`, `u2` aus `_random` ergeben $z \sim \mathcal{N}(0, 1)$.
-3. **Exp-Mapping (`Sample`):** `Math.Exp(...)` garantiert strikt $X > 0$ — keine Zeitreisen in der `FEL`.
+1. **Log-Raum (`MuLog`, `SigmaLog`):** Aus `mean`, `stdDev` über `sigma2` ([Anhang B](./Folien_Anhang_B_Verteilungen_und_Herleitungen.md)).
+2. **Box-Muller (`Sample`):** `u1`, `u2` aus `rng` ergeben $Z \sim \mathcal{N}(0, 1)$ (`z`).
+3. **Exp-Mapping:** `Math.Exp(...)` garantiert strikt $X > 0$ — keine Zeitreisen in der `fel`!
 
 </div>
 </div>
 
-> **Konventions-Brücke:** Nutze auch bei Box-Muller für `u1` stets `1.0 - _random.NextDouble()`, damit `Math.Log(u1)` niemals `-Infinity` liefert!
+> **Konventions-Brücke:** Auch bei Box-Muller für `u1` stets `1.0 - rng.NextDouble()` nutzen!
 
 ---
 
@@ -694,12 +497,6 @@ public double Sample()
 
 ### Frage: Inversionsmethode & Kausalität im Check
 
-<style scoped>
-table { font-size: 0.94em; line-height: 1.38; }
-table th, table td { padding: 10px 12px; }
-ol { font-size: 0.98em; line-height: 1.48; }
-ol li { margin-bottom: 6px; }
-</style>
 
 Prüfen Sie drei typische Stolpersteine bei der Zufallszahlengenerierung (ohne Laptop):
 
@@ -721,10 +518,6 @@ Prüfen Sie drei typische Stolpersteine bei der Zufallszahlengenerierung (ohne L
 
 ### Auflösung: Inversionsmethode & Kausalität
 
-<style scoped>
-ol { font-size: 1.04em; line-height: 1.60; }
-ol li { margin-bottom: 12px; }
-</style>
 
 1. **Exponential-Sample bei $U = 0{,}50$, $\lambda = 2/\mathrm{min}$:**
    - $x = -\frac{1}{2} \cdot \ln(1 - 0{,}50) = -\frac{1}{2} \cdot (-0{,}69) \approx \mathbf{0{,}35\,\mathrm{min}}$ (der Median liegt knapp unter dem Mittelwert $1/\lambda = 0{,}50\,\mathrm{min}$).
@@ -732,6 +525,7 @@ ol li { margin-bottom: 12px; }
    - Bei $m = 0{,}20$ und $s = 0{,}40$ liegen rund $31\,\%$ aller Werte unter $0$ — eine negative Bedienzeit würde in der `FEL` ein Ereignis in der **Vergangenheit** einplanen!
 3. **Singularität bei `NextDouble() == 0.0`:**
    - `Math.Log(0.0)` liefert `-Infinity`, mit Minuszeichen also `+Infinity` als Zeitstempel — die `PriorityQueue` plant ein Ereignis bei $t = +\infty$, die Ankunftskette reißt ab.
+   - **Abhilfe:** `1.0 - rng.NextDouble()` bildet das Intervall sicher auf $(0;\; 1]$ ab.
 
 > **Merksatz:** `Exp(λ)` invertiert man direkt per `ln(1 - u)`; positive Bedienzeiten mit beliebiger Streuung liefert `LogNormal` via Box-Muller!
 
@@ -739,14 +533,14 @@ ol li { margin-bottom: 12px; }
 
 ![bg](./Illustrationen/Abschnitt_4.jpg)
 
-## 9.4: Monte-Carlo-Replikationen, Konfidenz & TPL-Parallelisierung
+## 9.3: Monte-Carlo-Methoden, Konfidenz & TPL-Parallelisierung
 
 Dieser Abschnitt umfasst die folgenden Inhalte:
 
 - Warum ein einziger Zufallslauf (Sample Path) kein belastbares Ergebnis liefert
 - **Standardfehler (SE)** $= s / \sqrt{R}$ und $95\,\%$-Konfidenzintervall
-- Parallele Replikationen mit `Parallel.For` (Brücke zu T06 & T04)
-- Deterministische Seeds statt Race Conditions & Code-Defense-Check
+- Parallele Replikationen mit `Parallel.For` und deterministischen Seeds (Brücke zu T06 & T04)
+- Vollständige C#-Auswertung von Mittelwert, Streuung und Konfidenzintervall
 
 ---
 
@@ -760,7 +554,7 @@ Dieser Abschnitt umfasst die folgenden Inhalte:
 </div>
 <div class="two">
 
-Ein einzelner DES-Lauf mit einem festen `Seed` liefert nur **eine** zufällige Stichprobe von $\bar{W}$:
+Ein einzelner DES-Lauf mit einem festen `Seed` liefert nur **eine** zufällige Stichprobe der mittleren System-/Wartezeit $\bar{W}$ (bzw. $\bar{W}_q$):
 
 - **Zufallsstreuung:** Startet man den Lauf mit einem anderen `Seed`, springt das Ergebnis deutlich um den wahren Erwartungswert $\mathbb{E}[W]$.
 - **Trugschluss:** Ein einzelner Lauf kann zufällig extrem optimistisch oder pessimistisch ausfallen.
@@ -797,37 +591,37 @@ $$\text{SE} = \frac{s}{\sqrt{R}}, \qquad \text{CI}_{95} = \bar{W} \pm 1{,}96 \cd
 
 ---
 
-### Parallele Replikationen mit `Parallel.For`
+### Der Code: Parallele Replikationen mit `Parallel.For`
 
-<style scoped>
-pre { font-size: 0.82em; line-height: 1.50; }
-ul { font-size: 0.92em; line-height: 1.36; }
-</style>
+Mit `QueueSimulator(lambda, mu, seed)` und `sim.Run(tMaxReplication)` parallelisieren:
 
 <div class="columns top">
 <div class="three">
 
 ```csharp
-// Stufe 1 - Aufgabe 1.3 (MainWindow.xaml.cs)
 int replications = 100;
+double lambda = 1.8;
+double mu = 2.0;
+double tMaxReplication = 1000.0;
 double[] meanWPerRun = new double[replications];
 
 Parallel.For(0, replications, r =>
 {
-    int seed = 42 + r * 104729;
-    var qs = new QueueSystem(lambda, mu, servers, capacity);
-    var runRes = qs.Simulate(tMaxReplication, seed);
-    meanWPerRun[r] = runRes.MeanSystemTimeW;
+    int seed = 42 + r * 104729; // Prime-Stride entkorreliert
+    var sim = new QueueSimulator(lambda, mu, seed);
+    meanWPerRun[r] = sim.Run(tMaxReplication);
 });
+
+// Kein Lock nötig: jeder Thread schreibt an Index r
 ```
 
 </div>
 <div class="two">
 
 #### Rückbrücke zu T06 & T04
-- **Unabhängigkeit (T06):** Jeder Lauf `r` erstellt sein eigenes `qs` (`lambda`, `mu`, `servers`, `capacity`) bis `tMaxReplication`.
-- **Ergebnis-Array:** `runRes.MeanSystemTimeW` landet kollisionsfrei in `meanWPerRun[r]` (`replications`).
-- **Große Studien:** **Welford (T04)** & **Chan-Merge** ([Anhang C](./Folien_Anhang_C_Welford_Chan_und_Parallele_Reduktion.md)).
+- **Entkorreliert:** Prime-Stride `104729` (`42 + r * 104729`) je `seed` (`lambda`, `mu`).
+- **Kollisionsfrei (T06):** `sim.Run(tMaxReplication)` $\to$ `meanWPerRun[r]` (`replications`).
+- **Großstudien ($R \ge 10^6$):** **Welford (T04)** & **Chan** ([Anhang C](./Folien_Anhang_C_Welford_Chan_und_Parallele_Reduktion.md)).
 
 </div>
 </div>
@@ -846,36 +640,75 @@ Teilen sich mehrere Threads denselben **Pseudo-Random Number Generator (PRNG)**,
 
 ---
 
+### Der Code: Mittelwert, Streuung & Konfidenzintervall
+
+
+<div class="columns top">
+<div class="three">
+
+```csharp
+double sum = 0.0;
+for (int r = 0; r < replications; r++)
+    sum += meanWPerRun[r];
+double mean = sum / replications;
+
+double sqDiff = 0.0;
+for (int r = 0; r < replications; r++)
+    sqDiff += (meanWPerRun[r] - mean) * (meanWPerRun[r] - mean);
+
+double stdDev = Math.Sqrt(sqDiff / (replications - 1));
+double se = stdDev / Math.Sqrt(replications);
+double ciHalf = 1.96 * se;
+
+Console.WriteLine($"95%-CI: {mean:F3} ± {ciHalf:F3} min");
+```
+
+</div>
+<div class="two">
+
+#### Statistische Auswertung in C#
+- **Mittelwert (`mean`):** Durchschnitt aus `sum` über alle `replications` Läufe (`meanWPerRun`).
+- **Stichprobenstreuung (`stdDev`):** `sqDiff` wird durch `replications - 1` (Bessel-Korrektur) geteilt.
+- **Konfidenzintervall (`ciHalf`):** `se` skaliert mit $1 / \sqrt{R}$; Faktor `1.96` liefert die $95\,\%$-Grenzen.
+
+</div>
+</div>
+
+> **Reproduzierbarkeit:** Dank deterministischer Seeds `42 + r * 104729` liefert derselbe Lauf trotz `Parallel.For` bitgenau dasselbe `ciHalf`!
+
+---
+
 <!-- _class: activity -->
 
-### Frage: Code-Defense-Check zu Kausalität, Blocking & Monte-Carlo
+### Frage: Monte-Carlo, Seeds & Konfidenzintervall im Check
 
-Beim Live-Showcase zu Beginn von Termin 10 prüfen wir Ihre DES-Engine auf drei typische Implementierungsfehler:
 
-1. **Singularität in der Inversionsmethode:**  
-   Was passiert in `PriorityQueue<SimEvent, double>`, wenn ein Student versehentlich `-Math.Log(rng.NextDouble()) / lambda` statt `1.0 - rng.NextDouble()` schreibt und `NextDouble()` exakt `0.0` liefert?
-2. **Blocking-Falle (`Aufgabe 1.1`):**  
-   Warum liefert Little's Gesetz bei $K = 10$ und Überlast ($\lambda = 6 > \mu = 5$) mit der Brutto-Rate $\lambda$ einen massiven Fehler, mit $\lambda_{\text{eff}}$ hingegen $< 0{,}5\,\%$?
-3. **Monte-Carlo-Skalierung:**  
+Beim Live-Showcase prüfen wir Ihre Monte-Carlo-Auswertung auf drei typische Implementierungsfehler:
+
+1. **Parallele `Random`-Falle:**  
+   Warum ist ein gemeinsam genutztes `Random`-Objekt in `Parallel.For` fehlerhaft, und welchen Vorteil bietet `int seed = 42 + r * 104729` gegenüber `new Random()`?
+2. **Monte-Carlo-Skalierung:**  
    Ihr $95\,\%$-Konfidenzintervall ist bei $R = 100$ Replikationen noch doppelt so breit wie gefordert ($\pm 0{,}04\,\mathrm{min}$ statt $\pm 0{,}02\,\mathrm{min}$). Wie viele Replikationen $R$ benötigen Sie?
+3. **Streuung vs. Standardfehler:**  
+   Warum dividiert man bei der Stichprobenstreuung $s$ durch `replications - 1` und teilt für $\text{SE}$ zusätzlich durch $\sqrt{R}$?
+   *(Hinweis: Unterscheiden Sie die Streuung einzelner Läufe von der Unsicherheit des Gesamtmittelwerts.)*
 
-> **Aufgabe:** Beantworten Sie alle drei Code-Defense-Fragen **3 Minuten** lang im 2er-Team!
+> **Aufgabe:** Beantworten Sie alle drei Fragen **3 Minuten** lang im 2er-Team!
 
 ---
 
 <!-- _class: solution -->
 
-### Auflösung: Code-Defense-Checks
+### Auflösung: Monte-Carlo, Seeds & Konfidenzintervall
 
-1. **Singularität bei `rng.NextDouble() == 0.0`:**
-   - `Math.Log(0.0)` ergibt `-Infinity`, mit Vorzeichenwechsel also `+Infinity` als Zeitstempel — die `PriorityQueue` plant ein Ereignis bei $t = +\infty$, die Ankunftskette reißt ab!
-   - `1.0 - rng.NextDouble()` bildet $[0; 1)$ sicher auf $(0; 1]$ ab (`Math.Log(1.0) == 0.0`).
-2. **Brutto-$\lambda$ vs. effektives $\lambda_{\text{eff}}$:**
-   - Abgewiesene Kunden betreten das System **nie** und tragen weder zu $\bar{L}$ noch zu $\bar{W}$ bei — nur der tatsächlich durchlaufende Strom $\lambda_{\text{eff}} = \lambda(1 - P_{\text{Block}})$ erfüllt $\bar{L} = \lambda_{\text{eff}}\bar{W}$.
-3. **Vervierfachung der Replikationen:**
+1. **Thread-Isolation & Reproduzierbarkeit:**
+   - Ein geteiltes `Random`-Objekt ist nicht threadsicher (Race Conditions korrumpieren den Zustand). `42 + r * 104729` trennt alle Threads sauber **und** macht jeden Lauf unabhängig von der Thread-Reihenfolge bitgenau reproduzierbar.
+2. **Vervierfachung der Replikationen:**
    - Wegen $\text{SE} = s / \sqrt{R}$ erfordert eine Halbierung der CI-Breite die **4-fache** Stichprobe: $R = 4 \cdot 100 = \mathbf{400}$ Replikationen (dank `Parallel.For` in Sekundenbruchteilen!).
+3. **Bessel-Korrektur & Standardfehler:**
+   - `replications - 1` korrigiert die Unterschätzung der Varianz aus der eigenen Stichprobe; $\text{SE} = s / \sqrt{R}$ misst die Unsicherheit des **Mittelwerts** $\bar{W}$ (nicht die Streuung einzelner Läufe).
 
-> **Merksatz:** Sichere Grenzen (`1.0 - u`, `X > 0`), saubere Bilanzgrenze ($\lambda_{\text{eff}}$) und Konfidenzintervalle ($\propto 1/\sqrt{R}$) machen eine DES erst ingenieurtauglich!
+> **Merksatz:** Isolierte Seeds, `Parallel.For` und $\text{CI}_{95} = \bar{W} \pm 1{,}96 \cdot s/\sqrt{R}$ machen stochastische Simulationen reproduzierbar und belastbar!
 
 ---
 
@@ -883,28 +716,29 @@ Beim Live-Showcase zu Beginn von Termin 10 prüfen wir Ihre DES-Engine auf drei 
 
 # Zusammenfassung Kapitel 9
 
-- **Next-Event Time Advance:** Die `PriorityQueue` (**FEL**) springt in $\mathcal{O}(\log n)$ exakt von Ereignis zu Ereignis — keine Leerschritte, kein `DispatcherTimer`.
-- **Zeitgewichtete Statistik:** Mittlerer Bestand $\bar{L} = \frac{1}{T}\int_0^T L(t)\,\mathrm{d}t$ entsteht durch `areaUnderL += L * dt` **vor** dem Zustandswechsel.
-- **Warteschlangentheorie & Little:** Für $M/M/c/K$ mit Blocking gilt $\rho = \frac{\lambda}{c\mu}$ und exakt $\bar{L} = \lambda_{\text{eff}}\bar{W}$ mit $\lambda_{\text{eff}} = \lambda(1 - P_{\text{Block}})$.
-- **Stochastische Kausalität:** Exponential-Ankünfte via `-Math.Log(1.0 - u) / lambda`; Bedienzeiten strikt positiv via **Log-Normal + Box-Muller** statt Normalverteilung.
-- **Monte-Carlo & TPL:** Unabhängige Läufe via `Parallel.For` mit deterministischen Seeds liefern belastbare $95\,\%$-Konfidenzintervalle ($\text{SE} = s/\sqrt{R}$).
+- **Next-Event Time Advance:** Die `PriorityQueue` (**FEL**) springt in $\mathcal{O}(\log n)$ exakt von Ereignis zu Ereignis (`clock = ev.Time`) — keine Leerschritte, kein `DispatcherTimer`.
+- **Zustandsübergänge in C#:** `Arrival` plant die nächste Ankunft und bei `!isBusy` sofort die `Departure`; `Departure` startet bei `waitingQueue.Count > 0` den nächsten Kunden.
+- **Stochastische Kausalität:** Exponential-Ankünfte via `-Math.Log(1.0 - u) / lambda`; positive Bedienzeiten mit beliebiger Streuung via **Box-Muller + Log-Normal** statt Normalverteilung.
+- **Monte-Carlo & TPL:** Unabhängige Läufe via `Parallel.For` mit deterministischen Seeds (`42 + r * 104729`) liefern belastbare $95\,\%$-Konfidenzintervalle ($\text{SE} = s/\sqrt{R}$).
 
-> **Kernbotschaft:** Diskrete Ereignissimulation kombiniert exakte Chronologie (`FEL`), stochastische Kausalität ($T > 0$) und statistische Absicherung ($\text{CI}_{95\%}$)!
+> **Kernbotschaft:** Diskrete Ereignissimulation verbindet exakte Chronologie (`FEL`), kausale Zufallszahlen ($T > 0$) und statistische Absicherung ($\text{CI}_{95\%}$)!
 
 ---
 
 <!-- _class: appendix -->
 
-### Vertiefung im Selbststudium: Anhänge A–C
+### Vertiefung im Selbststudium: Anhänge A–D
+
 
 <div class="columns top">
 <div>
 
-Drei optionale Vertiefungs-Anhänge fürs Selbststudium:
+Vier Vertiefungs-Anhänge fürs Selbststudium:
 
-- **[Anhang A: DES & Code](./Folien_Anhang_A_DES_Formalismus_und_Implementierung.md)** — Domänen, Formalismus $(f, g, L)$, komplette C#-Klassen & `ScottPlot`.
-- **[Anhang B: Verteilungen](./Folien_Anhang_B_Verteilungen_und_Herleitungen.md)** — PDF/CDF, Inversions- & Box-Muller-Beweis, Log-Normal-Umrechnung.
-- **[Anhang C: Welford & Chan](./Folien_Anhang_C_Welford_Chan_und_Parallele_Reduktion.md)** — 2-Pass-Falle, Welford (1962), Chan-Merge & `ParallelWelfordAccumulator`.
+- **[Anhang A: DES & Code](./Folien_Anhang_A_DES_Formalismus_und_Implementierung.md)** — Formalismus $(f, g, L)$, Klassen & `ScottPlot`.
+- **[Anhang B: Verteilungen](./Folien_Anhang_B_Verteilungen_und_Herleitungen.md)** — Inversions- & Box-Muller-Beweis.
+- **[Anhang C: Welford & Chan](./Folien_Anhang_C_Welford_Chan_und_Parallele_Reduktion.md)** — Welford (1962) & Chan-Merge.
+- **[Anhang D: Warteschlangentheorie](./Folien_Anhang_D_Warteschlangentheorie_und_Littles_Gesetz.md)** — `areaUnderL`, $A/S/c/K$, $\rho$, $K$ & Little.
 
 </div>
 <div>
@@ -914,7 +748,7 @@ Drei optionale Vertiefungs-Anhänge fürs Selbststudium:
 </div>
 </div>
 
-> **Prüfungshinweis:** Alle Pflichtinhalte für Laborübung 09 & **Quiz 04** stehen im Hauptfoliensatz; Anhänge A–C vertiefen optional.
+> **Hinweis zu HÜ 09:** Alle Formeln zu `areaUnderL`, Puffer $K$, $\lambda_{\text{eff}}$ und Little's Gesetz finden Sie vollständig ausgearbeitet in **Anhang D**!
 
 ---
 
@@ -945,7 +779,8 @@ In der Automatisierungstechnik existieren kontinuierliche Physik und diskrete Er
 
 ### Hausübung Termin 09: Diskrete Ereignissimulation (DES)
 
-**Stufe 1 (Basisaufgabe `1.1`–`1.4` für alle Teams auf `DiscreteEventSimulation.sln`):** Wartepuffer $K$ & Little's Gesetz, Box-Muller Log-Normal, `Parallel.For`-Monte-Carlo & Unit-Tests ([Aufgabenblatt 09](../Uebung/Aufgabenblatt.md)) $\to$ **Stufe 2 (Vertiefung – Wahl: Track A ODER Track B, 10 Pkt.):**
+
+**Stufe 1 (Basisaufgabe `1.1`–`1.4` für alle Teams auf `DiscreteEventSimulation.sln`):** Wartepuffer $K$ & Little's Gesetz, Box-Muller Log-Normal, `Parallel.For`-Monte-Carlo & Unit-Tests ([Aufgabenblatt 09](../Uebung/Aufgabenblatt.md), Theorie in [Anhang D](./Folien_Anhang_D_Warteschlangentheorie_und_Littles_Gesetz.md)) $\to$ **Stufe 2 (Vertiefung – Wahl: Track A ODER Track B, 10 Pkt.):**
 
 <div class="columns">
 <div class="two">
@@ -953,7 +788,7 @@ In der Automatisierungstechnik existieren kontinuierliche Physik und diskrete Er
 #### Stufe 2 – Track A: Automobil-Lackierstraße (Industrie)
 - **Szenario:** Lackierstraße ($c = 3$, $\mu = 1{,}5/\mathrm{h}$)
 - Puffer mit Blocking ($K = 25$) & $P_{\text{Block}}$
-- Priority Queue (20 % Express vs. 80 % Standard)
+- Priority Queue (20 % Express / 80 % Standard)
 - Verifikation Little's Gesetz ($\bar{L} = \lambda_{\text{eff}}\bar{W}$)
 - 100 Monte-Carlo-Läufe (`Parallel.For`) & Plot
 
@@ -962,8 +797,8 @@ In der Automatisierungstechnik existieren kontinuierliche Physik und diskrete Er
 
 #### Stufe 2 – Track B: Theme Park Rush (Game)
 - **Szenario:** Achterbahn-Station ($c = 3$ Drehkreuze)
-- Begrenzter Wartebereich ($K = 25$, Lost Visitors)
-- VIP-Fastpass (20 % VIP vs. 80 % Regulär)
+- Puffer ($K = 25$, Lost Visitors)
+- Very Important Person (VIP) (20 % vs. 80 %)
 - Getrennte Wartezeitstatistik & Little's Gesetz
 - 100 Monte-Carlo-Läufe (12-h-Tag) & Plot
 

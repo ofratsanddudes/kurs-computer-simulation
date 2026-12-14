@@ -135,8 +135,8 @@ Bringen Sie die **vier Ausführungsphasen einer entkoppelten WPF-Simulation** vo
 * `[[2]]` (Gruppe 1): `await Task.Run(() => RunSimulation(_cts.Token), _cts.Token);`
 * `[[3]]` (Gruppe 1): `progress.Report(value) gedrosselt per Modulo-Schritt im Worker`
 * `[[4]]` (Gruppe 1): `catch (OperationCanceledException) und finally { _cts?.Dispose(); }`
-* `[[5]]` (Gruppe 1): `await Task.Run(...) vor Initialisierung der CancellationTokenSource`
-* `[[6]]` (Gruppe 1): `progress.Report(value) ungedrosselt in jeder einzelnen Partikeliteration`
+* `[[5]]` (Gruppe 1): `Synchrones Task.Run(...).Wait() direkt nach dem Deaktivieren des Start-Buttons`
+* `[[6]]` (Gruppe 1): `ProgressBar.Value = value direkt innerhalb der Worker-Schleife im ThreadPool`
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -153,8 +153,8 @@ Warum versagt beim SCARA-Roboter am äußeren Arbeitsraumrand ($\theta_2 = 0^\ci
   * *Feedback:* Exakt! Da det(J) = -L1*L2*sin(theta2) bei theta2 = 0° verschwindet, liefert erst die gedämpfte Normalengleichung (J^T*J + lambda^2*I) eine garantiert SPD-Matrix für Cholesky.
 * [ ] (0%) Am Rand des Arbeitsraums kehrt die Jacobi-Matrix ihre Determinante um, weshalb DLS einfach den halben letzten Gelenkschritt wiederholt.
   * *Feedback:* Falsch. Die Determinante wird bei theta2 = 0° nicht bloß negativ, sondern exakt null (nicht invertierbar), und DLS berechnet echte gedämpfte Normalenschritte.
-* [ ] (0%) Bei gestrecktem Arm versagt die Bogenmaß-Umrechnung der Winkelfunktionen, sodass DLS für diesen Punkt auf reine Vorwärtskinematik umschaltet.
-  * *Feedback:* Falsch. Die Umrechnung in Radiant funktioniert unabhängig von der Pose; DLS löst weiterhin ein lineares Gleichungssystem für korrigierte Gelenkänderungen.
+* [ ] (0%) Bei gestrecktem Arm wechselt die Normalengleichung J^T*J ihr Vorzeichen, sodass DLS die Schrittweite über einen negativen Dämpfungsterm umkehrt.
+  * *Feedback:* Falsch. Die Gram-Matrix J^T*J bleibt immer positiv semidefinit; DLS addiert einen positiven Dämpfungsterm lambda^2*I für strikte Definitheit.
 * [ ] (0%) Nahe der Grenzlage wird die Systemmatrix symmetrisch negativ definit, weshalb DLS die rechte Seite ohne Matrixzerlegung direkt skaliert.
   * *Feedback:* Falsch. Die ungedämpfte Jacobi-Matrix J ist im Allgemeinen unsymmetrisch und bei theta2 = 0° singulär; erst J^T*J + lambda^2*I wird symmetrisch positiv definit.
 
@@ -189,8 +189,8 @@ Worauf beruht die Abweichung zwischen diesem Ergebnis und dem rechtshändigen Op
   * *Feedback:* Falsch. Da _arm2Node Kind von _arm1Node ist, addieren sich die gleichsinnigen Drehungen um +Y zu (theta1Deg + theta2Deg).
 * [ ] (0%) Die Ausfahrstrecke der Pinole d3 muss auf die Sockelhöhe HBase addiert werden, weil OpenGL nach unten steigende Y-Werte nutzt.
   * *Feedback:* Falsch. In OpenGL zeigt +Y nach oben; das vertikale Ausfahren nach unten vermindert die Höhe korrekt um d3 (y = HBase - d3).
-* [ ] (0%) Im ersten Term der Z-Berechnung vertauscht System.Numerics bei float-Werten Sinus und Cosinus gegenüber der doppelten Genauigkeit.
-  * *Feedback:* Falsch. MathF.Sin und MathF.Cos folgen derselben Definition wie Math.Sin und Math.Cos; Ursache ist einzig das fehlende Vorzeichen bei z.
+* [ ] (0%) Die Längen L1 und L2 müssen bei der Z-Berechnung mit cos statt sin multipliziert werden, da der Nullwinkel in OpenGL entlang +Z liegt.
+  * *Feedback:* Falsch. Im SCARA-Szenengraphen zeigt der Ausleger bei Nullwinkel entlang +X; daher liefert sin den Z-Anteil, benötigt aber das Minuszeichen.
 
 **Musterherleitung & Gesamt-Feedback:**
 

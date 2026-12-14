@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 400" width="1080" height="400">
+  <defs>
+    <!-- @svg-palette-defs:start -->
+    <linearGradient id="grad-sem-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="grad-sem-primary-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4" />
+      <stop offset="100%" stop-color="#dcfce7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#166534" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb" />
+      <stop offset="100%" stop-color="#fef3c7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#92400e" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef2f2" />
+      <stop offset="100%" stop-color="#fee2e2" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dc2626" />
+      <stop offset="100%" stop-color="#b91c1c" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <!-- @svg-palette-defs:end -->
+    <marker id="arr-neutral" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="sem-neutral-fill" d="M 0 1.5 L 8 5 L 0 8.5 z" />
+    </marker>
+    <marker id="arr-danger" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="sem-danger-fill" d="M 0 1.5 L 8 5 L 0 8.5 z" />
+    </marker>
+    <marker id="arr-success" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="sem-success-fill" d="M 0 1.5 L 8 5 L 0 8.5 z" />
+    </marker>
+    <marker id="arr-primary" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="sem-primary-fill" d="M 0 1.5 L 8 5 L 0 8.5 z" />
+    </marker>
+  </defs>
+
+  <style>
+    /* @svg-palette:start */
+      .sem-primary { fill: url(#grad-sem-primary); stroke: #2563eb; }
+      .sem-primary-bg { fill: url(#grad-sem-primary); stroke: none; }
+      .sem-primary-stroke { stroke: #2563eb; }
+      .sem-primary-fill { fill: url(#grad-sem-primary-fill); }
+      .sem-primary-text { fill: #1e40af; }
+      .sem-success { fill: url(#grad-sem-success); stroke: #15803d; }
+      .sem-success-bg { fill: url(#grad-sem-success); stroke: none; }
+      .sem-success-stroke { stroke: #15803d; }
+      .sem-success-fill { fill: url(#grad-sem-success-fill); }
+      .sem-success-text { fill: #166534; }
+      .sem-warning { fill: url(#grad-sem-warning); stroke: #b45309; }
+      .sem-warning-bg { fill: url(#grad-sem-warning); stroke: none; }
+      .sem-warning-stroke { stroke: #b45309; }
+      .sem-warning-fill { fill: url(#grad-sem-warning-fill); }
+      .sem-warning-text { fill: #92400e; }
+      .sem-danger { fill: url(#grad-sem-danger); stroke: #dc2626; }
+      .sem-danger-bg { fill: url(#grad-sem-danger); stroke: none; }
+      .sem-danger-stroke { stroke: #dc2626; }
+      .sem-danger-fill { fill: url(#grad-sem-danger-fill); }
+      .sem-danger-text { fill: #991b1b; }
+      .sem-neutral { fill: url(#grad-sem-neutral); stroke: #334155; }
+      .sem-neutral-bg { fill: url(#grad-sem-neutral); stroke: none; }
+      .sem-neutral-stroke { stroke: #334155; }
+      .sem-neutral-fill { fill: url(#grad-sem-neutral-fill); }
+      .sem-neutral-text { fill: #0f172a; }
+      /* @svg-palette:end */
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .hdr { font-size: 16px; font-weight: 700; }
+    .lbl { font-size: 14px; font-weight: 600; }
+    .val { font-size: 14px; font-weight: 700; font-family: Consolas, "Courier New", monospace; }
+    .sub { font-size: 13.5px; font-weight: 500; }
+  </style>
+
+  <!-- OBERES PANEL: FALSCH (Ohne Takt-Klemmung) -->
+  <rect class="sem-danger-stroke" fill="none" x="15" y="10" width="1050" height="180" rx="10" stroke-width="2.5" />
+  <text class="hdr sem-danger-text" x="35" y="38" text-anchor="start">FALSCH: Ohne Takt-Klemmung (dt = 15 ms, period = 20 ms)</text>
+  <text class="sub sem-danger-text" x="1045" y="38" text-anchor="end">Takte 20 ms &amp; 40 ms verpasst (Jitter!)</text>
+
+  <!-- Diskrete Soll-Takte (gestrichelt) oben -->
+  <line class="sem-warning-stroke" x1="400" y1="68" x2="400" y2="136" stroke-width="2" stroke-dasharray="5,4" />
+  <line class="sem-warning-stroke" x1="690" y1="68" x2="690" y2="136" stroke-width="2" stroke-dasharray="5,4" />
+  <line class="sem-warning-stroke" x1="980" y1="68" x2="980" y2="136" stroke-width="2" stroke-dasharray="5,4" />
+  <text class="sub sem-warning-text" x="400" y="62" text-anchor="middle">Takt 20 (verpasst)</text>
+  <text class="sub sem-warning-text" x="690" y="62" text-anchor="middle">Takt 40 (verpasst)</text>
+  <text class="sub sem-warning-text" x="980" y="62" text-anchor="middle">Takt 60</text>
+
+  <!-- Zeitachse oben -->
+  <line class="sem-neutral-stroke" x1="75" y1="130" x2="1030" y2="130" stroke-width="2.2" marker-end="url(#arr-neutral)" />
+  <text class="val sem-neutral-text" x="1045" y="135" text-anchor="start">t</text>
+
+  <!-- Sprungboegen (dt = 15 ms) -->
+  <path class="sem-danger-stroke" d="M 110 124 Q 218.75 74 323 124" fill="none" stroke-width="2.5" marker-end="url(#arr-danger)" />
+  <path class="sem-danger-stroke" d="M 327.5 124 Q 436.25 74 541 124" fill="none" stroke-width="2.5" marker-end="url(#arr-danger)" />
+  <path class="sem-danger-stroke" d="M 545 124 Q 653.75 74 758 124" fill="none" stroke-width="2.5" marker-end="url(#arr-danger)" />
+  <path class="sem-danger-stroke" d="M 762.5 124 Q 871.25 74 976 124" fill="none" stroke-width="2.5" marker-end="url(#arr-danger)" />
+
+  <text class="val sem-danger-text" x="218" y="92" text-anchor="middle">15 ms</text>
+  <text class="val sem-danger-text" x="436" y="92" text-anchor="middle">15 ms</text>
+  <text class="val sem-danger-text" x="654" y="92" text-anchor="middle">15 ms</text>
+  <text class="val sem-danger-text" x="871" y="92" text-anchor="middle">15 ms</text>
+
+  <!-- Schritte bei 0, 15, 30, 45, 60 -->
+  <circle class="sem-neutral-fill" cx="110" cy="130" r="6" />
+  <circle class="sem-primary-fill" cx="327.5" cy="130" r="6" />
+  <circle class="sem-danger-fill" cx="545" cy="130" r="6" />
+  <circle class="sem-danger-fill" cx="762.5" cy="130" r="6" />
+  <circle class="sem-primary-fill" cx="980" cy="130" r="6" />
+
+  <text class="val sem-neutral-text" x="110" y="154" text-anchor="middle">0</text>
+  <text class="val sem-primary-text" x="327.5" y="154" text-anchor="middle">15</text>
+  <text class="val sem-danger-text" x="545" y="154" text-anchor="middle">30</text>
+  <text class="val sem-danger-text" x="762.5" y="154" text-anchor="middle">45</text>
+  <text class="val sem-primary-text" x="980" y="154" text-anchor="middle">60 ms</text>
+
+  <!-- Jitter-Annotationen -->
+  <text class="sub sem-danger-text" x="545" y="176" text-anchor="middle">+10 ms Jitter</text>
+  <text class="sub sem-danger-text" x="762.5" y="176" text-anchor="middle">+5 ms Jitter</text>
+
+
+  <!-- UNTERES PANEL: RICHTIG (Mit Takt-Klemmung) -->
+  <rect class="sem-success-stroke" fill="none" x="15" y="210" width="1050" height="180" rx="10" stroke-width="2.5" />
+  <text class="hdr sem-success-text" x="35" y="238" text-anchor="start">RICHTIG: Mit Math.Min(dt, nextHit - time)</text>
+  <text class="sub sem-success-text" x="1045" y="238" text-anchor="end">Exakte Landung auf jedem Takt (0 Jitter)</text>
+
+  <!-- Diskrete Soll-Takte (gestrichelt) unten -->
+  <line class="sem-success-stroke" x1="400" y1="268" x2="400" y2="336" stroke-width="2" stroke-dasharray="5,4" />
+  <line class="sem-success-stroke" x1="690" y1="268" x2="690" y2="336" stroke-width="2" stroke-dasharray="5,4" />
+  <line class="sem-success-stroke" x1="980" y1="268" x2="980" y2="336" stroke-width="2" stroke-dasharray="5,4" />
+  <text class="sub sem-success-text" x="400" y="262" text-anchor="middle">Takt 20</text>
+  <text class="sub sem-success-text" x="690" y="262" text-anchor="middle">Takt 40</text>
+  <text class="sub sem-success-text" x="980" y="262" text-anchor="middle">Takt 60</text>
+
+  <!-- Zeitachse unten -->
+  <line class="sem-neutral-stroke" x1="75" y1="330" x2="1030" y2="330" stroke-width="2.2" marker-end="url(#arr-neutral)" />
+  <text class="val sem-neutral-text" x="1045" y="335" text-anchor="start">t</text>
+
+  <!-- Sprungboegen: 0->15, 15->20, 20->35, 35->40, 40->55, 55->60 -->
+  <path class="sem-primary-stroke" d="M 110 324 Q 218.75 274 323 324" fill="none" stroke-width="2.5" marker-end="url(#arr-primary)" />
+  <path class="sem-success-stroke" d="M 327.5 324 Q 363.75 288 396 324" fill="none" stroke-width="2.5" marker-end="url(#arr-success)" />
+  <path class="sem-primary-stroke" d="M 400 324 Q 508.75 274 613 324" fill="none" stroke-width="2.5" marker-end="url(#arr-primary)" />
+  <path class="sem-success-stroke" d="M 617.5 324 Q 653.75 288 686 324" fill="none" stroke-width="2.5" marker-end="url(#arr-success)" />
+  <path class="sem-primary-stroke" d="M 690 324 Q 798.75 274 903 324" fill="none" stroke-width="2.5" marker-end="url(#arr-primary)" />
+  <path class="sem-success-stroke" d="M 907.5 324 Q 943.75 288 976 324" fill="none" stroke-width="2.5" marker-end="url(#arr-success)" />
+
+  <text class="val sem-primary-text" x="218" y="292" text-anchor="middle">15</text>
+  <text class="val sem-success-text" x="364" y="294" text-anchor="middle">5</text>
+  <text class="val sem-primary-text" x="509" y="292" text-anchor="middle">15</text>
+  <text class="val sem-success-text" x="654" y="294" text-anchor="middle">5</text>
+  <text class="val sem-primary-text" x="799" y="292" text-anchor="middle">15</text>
+  <text class="val sem-success-text" x="944" y="294" text-anchor="middle">5</text>
+
+  <!-- Schritte bei 0, 15, 20, 35, 40, 55, 60 -->
+  <circle class="sem-neutral-fill" cx="110" cy="330" r="6" />
+  <circle class="sem-primary-fill" cx="327.5" cy="330" r="6" />
+  <circle class="sem-success-fill" cx="400" cy="330" r="7" />
+  <circle class="sem-primary-fill" cx="617.5" cy="330" r="6" />
+  <circle class="sem-success-fill" cx="690" cy="330" r="7" />
+  <circle class="sem-primary-fill" cx="907.5" cy="330" r="6" />
+  <circle class="sem-success-fill" cx="980" cy="330" r="7" />
+
+  <text class="val sem-neutral-text" x="110" y="354" text-anchor="middle">0</text>
+  <text class="val sem-primary-text" x="327.5" y="354" text-anchor="middle">15</text>
+  <text class="val sem-success-text" x="400" y="354" text-anchor="middle">20</text>
+  <text class="val sem-primary-text" x="617.5" y="354" text-anchor="middle">35</text>
+  <text class="val sem-success-text" x="690" y="354" text-anchor="middle">40</text>
+  <text class="val sem-primary-text" x="907.5" y="354" text-anchor="middle">55</text>
+  <text class="val sem-success-text" x="980" y="354" text-anchor="middle">60 ms</text>
+
+  <!-- Exakte Treffer unten -->
+  <text class="sub sem-success-text" x="400" y="376" text-anchor="middle">Takt-Hit</text>
+  <text class="sub sem-success-text" x="690" y="376" text-anchor="middle">Takt-Hit</text>
+  <text class="sub sem-success-text" x="980" y="376" text-anchor="middle">Takt-Hit</text>
+</svg>

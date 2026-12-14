@@ -145,12 +145,12 @@ In `OrbitCamera` wird der Elevationswinkel `ElevationDeg` intern auf das Interva
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Der Blickvektor verläuft kollinear zum festen Welt-Up-Vektor, wodurch das Kreuzprodukt der Seitenachse kollabiert.
   * *Feedback:* Richtig! `gl.LookAt` bildet die lokale Kamera-Rechtsachse über das Kreuzprodukt f x e_up; bei parallelen Vektoren wird es null und die View-Matrix springt unkontrolliert.
-* [ ] (0%) Die zNear-Clipping-Ebene schneidet ab exakt 90 Grad den Zielpunkt LookAt, weshalb die Geometrie abgeschnitten wird.
-  * *Feedback:* Falsch. Die Clipping-Ebenen zNear und zFar beziehen sich auf den radialen Abstand entlang der Blickachse, unabhängig von der Elevation.
-* [ ] (0%) Der modulo-basierte Azimut-Wrap auf 360 Grad kehrt bei 90 Grad das Vorzeichen von zEye in der View-Matrix um.
+* [ ] (0%) Die Elevationsdrehung um die lokale Rechtsachse überdreht bei exakt 90 Grad und invertiert die Vorzeichen von EyeY und EyeZ.
+  * *Feedback:* Falsch. Die Kugelkoordinaten bleiben bei 90 Grad stetig und ohne Vorzeichensprung; instabil wird allein das Kreuzprodukt in gl.LookAt.
+* [ ] (0%) Bei exakt 90 Grad kehrt sich die Drehrichtung des Azimuts um die Welt-Y-Achse um, sodass Pan-Befehle spiegelverkehrt wirken.
   * *Feedback:* Falsch. Der Azimutwinkel steuert die Rotation in der XZ-Ebene unabhängig vom Polabstand phi und erzeugt keinen Vorzeichenwechsel bei 90 Grad.
-* [ ] (0%) Die Normalenvektoren im Phong-Modell wechseln in der Kameratransformation ihr Vorzeichen und verdunkeln die Szene.
-  * *Feedback:* Falsch. Eine View-Drehung erhält die Determinante +1 einer reinen Rotation und invertiert weder Oberflächennormalen noch die Lichtrichtung.
+* [ ] (0%) Die Perspektivprojektion teilt durch den Kosinus der Elevation, was bei 90 Grad zu einer Division durch null im Viewport führt.
+  * *Feedback:* Falsch. Die Perspektivmatrix hängt nur von Öffnungswinkel, Seitenverhältnis sowie zNear/zFar ab und teilt nicht durch cos(phi).
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -179,12 +179,12 @@ Obwohl `IsWithinTolerance(i)` deterministisch arbeitet, liefert `validCount` bei
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Das Inkrement zerfällt in Lesen, Addieren und Zurückschreiben, wodurch sich parallele Threads gegenseitig überschreiben.
   * *Feedback:* Exakt! Bei dieser klassischen Race Condition (Lost Update) überschreiben Threads zwischendurch geänderte Zählerstände mit veralteten Summen.
-* [ ] (0%) Die vier Einträge des ParallelOptions-Objekts teilen sich eine gemeinsame Cache-Line und blockieren damit die Zählervariable.
+* [ ] (0%) Durch False Sharing auf benachbarten Cache-Lines verwerfen die Kerne konkurrierende Schreibzugriffe auf validCount.
   * *Feedback:* Falsch. False Sharing verlangsamt lediglich den Durchsatz durch Cache-Kohärenzverkehr, verfälscht aber niemals die korrekte Endsumme.
 * [ ] (0%) Der Lambda-Ausdruck erfasst validCount zu Beginn als lokale Wertkopie, sodass jeder Thread nur sein eigenes Objekt erhöht.
   * *Feedback:* Falsch. C# erfasst geschlossene lokale Variablen über eine gemeinsame Referenzklasse im Heap, sodass alle Threads auf dasselbe Feld zugreifen.
-* [ ] (0%) Die Parallel.For-Schleife bricht nach Ablauf eines festen ThreadPool-Zeitbudgets ab und überspringt restliche Iterationen.
-  * *Feedback:* Falsch. Parallel.For wartet ohne Timeout bis zur vollständigen Bearbeitung sämtlicher Indizes von 0 bis 9999.
+* [ ] (0%) Der C#-Compiler optimiert validCount++ in ein lokales CPU-Register, das beim Beenden der Worker-Threads nicht zurückgeschrieben wird.
+  * *Feedback:* Falsch. Das Problem ist kein vergessenes Zurückschreiben am Thread-Ende, sondern das fortlaufende gegenseitige Überschreiben bei nicht-atomarem Read-Modify-Write.
 
 **Musterherleitung & Gesamt-Feedback:**
 
