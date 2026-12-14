@@ -1,4 +1,4 @@
-# Quiz 04 - Test 07 (Prüfungstest): Federpendel-Energie, Little-Inversion & Konvergenzordnung
+# Quiz 04 - Test 07 (Prüfungstest): Federpendel-Energie, Monte-Carlo-Inversion & Konvergenzordnung
 
 **Test-ID:** `Test_07_Pruefung`  
 **Kategorie:** `$course$/Quiz_04_Termin_10/Test_07_Pruefung`  
@@ -25,24 +25,24 @@ Ein ungedämpftes Federpendel mit Masse $m = 2{,}0\,\text{kg}$ und Federsteifigk
 
 ---
 
-## Frage 2 [Q04_T07_Q2]: Warteschlangentheorie (Inversion): Mittlere Wartezeit $\bar{W}_q$ *(numerical, 1.5 Pkt.)*
+## Frage 2 [Q04_T07_Q2]: Monte-Carlo-Statistik (Inversion): Stichproben-Standardabweichung $s_W$ *(numerical, 1.5 Pkt.)*
 
-In einem stationären $M/M/1/K$-Warteschlangensystem beträgt die zeitlich gemittelte Warteschlangenlänge im Puffer $\bar{L}_q = 2{,}4$ Einheiten bei einer effektiven Ankunftsrate von $\lambda_{\text{eff}} = 12\,\text{Einheiten/h}$.
+In einer Monte-Carlo-Studie über $R = 25$ unabhängige DES-Replikationen wurde für die mittlere Wartezeit ein 95-%-Konfidenzintervall mit der Halbbreite $\text{CI}_{\text{half}} = 0{,}392\,\text{min}$ (mit $z$-Faktor $1{,}96$) ermittelt.
 
-Berechnen Sie die **mittlere reine Wartezeit $\bar{W}_q$ im Puffer** in **Minuten ($\text{min}$)**.
+Rekonstruieren Sie die zugrundeliegende **Stichproben-Standardabweichung $s_W$** der 25 Replikationen in **Minuten ($\text{min}$)**.
 
 **Automatische Bewertung & Teilpunkte (`numerical`):**
-* **Wert `12.0` (± `0.1`) → 100%:** Exakt! Little's Gesetz liefert W_q = L_q / lambda_eff = 2.4 / 12 = 0.20 h = 12.0 Minuten.
-* **Wert `0.2` (± `0.02`) → 50%:** Teilpunkte: 0.20 ist die richtige mittlere Wartezeit in Stunden statt in Minuten (0.20 * 60 = 12.0 min).
-* **Wert `5.0` (± `0.05`) → 50%:** Teilpunkte: 5.0 entsteht durch den Kehrwert lambda_eff / L_q = 12 / 2.4 statt L_q / lambda_eff.
+* **Wert `1.0` (± `0.03`) → 100%:** Exakt! Der Standardfehler beträgt SE = 0.392 / 1.96 = 0.20 min. Daraus folgt s_W = SE * sqrt(25) = 0.20 * 5 = 1.0 min.
+* **Wert `0.2` (± `0.02`) → 50%:** Teilpunkte: 0.20 min ist erst der Standardfehler SE = CI_half / 1.96 vor der Multiplikation mit sqrt(R) = 5.
+* **Wert `5.0` (± `0.1`) → 50%:** Teilpunkte: 5.0 min entsteht, wenn SE mit R = 25 statt mit sqrt(R) = 5 multipliziert wird.
 
 **Musterherleitung & Gesamt-Feedback:**
 
 **Musterherleitung:**
 
-1. Little's Gesetz für die Warteschlange: $\bar{W}_q = \frac{\bar{L}_q}{\lambda_{\text{eff}}} = \frac{2{,}4}{12\,\text{h}^{-1}} = 0{,}20\,\text{h}$.
+1. Standardfehler aus der Konfidenzintervall-Halbbreite: $\text{SE} = \frac{0{,}392\,\text{min}}{1{,}96} = 0{,}20\,\text{min}$.
 
-2. Umrechnung in Minuten: $\bar{W}_q = 0{,}20 \cdot 60\,\text{min} = \mathbf{12{,}0\,\text{min}}$.
+2. Stichproben-Standardabweichung: $s_W = \text{SE} \cdot \sqrt{R} = 0{,}20\,\text{min} \cdot \sqrt{25} = \mathbf{1{,}0\,\text{min}}$.
 
 ---
 

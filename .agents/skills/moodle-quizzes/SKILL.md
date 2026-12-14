@@ -16,6 +16,7 @@ Verbindliche Regeln für die Erstellung, Validierung und den Moodle-XML-Export s
 ## 1. Strikte Rückwärts-Kausalität
 
 - Jedes Quiz findet in den ersten 15 Minuten **vor** dem Theorie-Impuls des Prüfungstermins statt und darf **ausschließlich den Stoff der vorangegangenen Termine** abfragen (niemals den Stoff des aktuellen Termins, an dem das Quiz geschrieben wird!).
+- **Nur Hauptfolien (`Folien.md`), keine Anhänge (`Folien_Anhang_*.md`):** Optionale Vertiefungsanhänge dienen ausschließlich dem freiwilligen Selbststudium bzw. als Nachschlagewerk für die Hausübung und dürfen im summativen Quiz **nicht** vorausgesetzt oder abgefragt werden.
 - Prüfe vor dem Entwurf jeder Frage die **Kapitel-Abhängigkeits- & Quiz-Matrix** in `Konzept/02_*.md` und `03_*.md` auf explizit ausgeschlossene spätere Konzepte.
 
 ---

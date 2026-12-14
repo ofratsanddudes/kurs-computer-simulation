@@ -1,4 +1,4 @@
-# Quiz 04 - Test 09 (Prüfungstest): DES-Inversion, Impliziter Euler & Steifigkeit
+# Quiz 04 - Test 09 (Prüfungstest): Monte-Carlo-Inversion, Impliziter Euler & Steifigkeit
 
 **Test-ID:** `Test_09_Pruefung`  
 **Kategorie:** `$course$/Quiz_04_Termin_10/Test_09_Pruefung`  
@@ -6,22 +6,22 @@
 
 ---
 
-## Frage 1 [Q04_T09_Q1]: Warteschlangentheorie (Inversion): Durchsatz und mittlere Verweilzeit $\bar{W}$ *(cloze, 2.0 Pkt.)*
+## Frage 1 [Q04_T09_Q1]: Monte-Carlo-Statistik (Inversion): Standardfehler und Streuung $s_W$ *(cloze, 2.0 Pkt.)*
 
-Ein Bearbeitungszentrum mit begrenztem Puffer hat eine externe Ankunftsrate von $\lambda = 60\,\frac{\text{Teile}}{\text{h}}$, wovon im stationären Betrieb $P_{\text{Block}} = 25\,\%$ wegen Überfüllung abgewiesen werden. Die zeitlich gemittelte Anzahl der Teile im Gesamtsystem beträgt $\bar{L} = 3{,}0$.
+Eine Monte-Carlo-Studie über $R = 100$ unabhängige DES-Replikationen liefert für die mittlere Wartezeit ein 95-%-Konfidenzintervall (mit $z$-Faktor $1{,}96$) der Form $\bar{W} \pm 0{,}294\,\text{min}$.
 
-**a)** Berechnen Sie die **effektive Ankunftsrate** $\lambda_{\text{eff}}$ in **Teilen pro Stunde ($\text{h}^{-1}$)**: {1:NUMERICAL:=45.0:0.2#Exakt! lambda_eff = 60 * (1 - 0.25) = 45.0 Teile/h.~%50%15.0:0.2#Teilpunkte: 15.0 Teile/h ist die Rate der abgewiesenen Teile (lambda * P_Block) statt der angenommenen Teile.~%50%60.0:0.2#Teilpunkte: 60.0 ist die Brutto-Ankunftsrate ohne Abzug der 25 % Blockierung.}
+**a)** Berechnen Sie den zugrundeliegenden **Standardfehler $\text{SE}$** des Mittelwerts in **Minuten ($\text{min}$)**: {1:NUMERICAL:=0.15:0.01#Exakt! Aus CI_half = 1.96 * SE = 0.294 min folgt SE = 0.294 / 1.96 = 0.15 min.~%50%0.294:0.01#Teilpunkte: 0.294 min ist die Halbbreite des 95-%-Konfidenzintervalls vor der Division durch 1.96.~%50%0.588:0.02#Teilpunkte: 0.588 min ist die gesamte Intervallbreite (2 * CI_half) statt des Standardfehlers SE.}
 
-**b)** Berechnen Sie die **mittlere Verweilzeit** $\bar{W}$ eines angenommenen Teils in **Minuten ($\text{min}$)**: {1:NUMERICAL:=4.0:0.05#Richtig! W = L / lambda_eff = 3.0 / 45.0 h = 1/15 h = 4.0 min.~%50%3.0:0.05#Teilpunkte: 3.0 min entsteht, wenn mit der Brutto-Rate 60/h statt der effektiven Rate 45/h gerechnet wird (3.0 / 60 h = 3.0 min).~%50%0.067:0.01#Teilpunkte: 0.067 h ist die Verweilzeit in Stunden statt in Minuten (4.0 min).}
+**b)** Rekonstruieren Sie daraus die **Stichproben-Standardabweichung $s_W$** der 100 Einzelläufe in **Minuten ($\text{min}$)**: {1:NUMERICAL:=1.5:0.05#Richtig! Mit sqrt(100) = 10 gilt s_W = SE * sqrt(R) = 0.15 * 10 = 1.5 min.~%50%15.0:0.2#Teilpunkte: 15.0 min entsteht, wenn SE mit R = 100 statt mit sqrt(R) = 10 multipliziert wird.~%50%0.015:0.005#Teilpunkte: 0.015 min entsteht, wenn SE durch sqrt(R) = 10 dividiert statt damit multipliziert wird.}
 
 
 **Musterherleitung & Gesamt-Feedback:**
 
 **Musterherleitung:**
 
-  * **Effektive Rate:** $\lambda_{\text{eff}} = \lambda (1 - P_{\text{Block}}) = 60 \cdot 0{,}75 = \mathbf{45{,}0\,\text{Teile/h}}$.
+  * **Standardfehler:** $\text{SE} = \frac{\text{CI}_{\text{half}}}{1{,}96} = \frac{0{,}294\,\text{min}}{1{,}96} = \mathbf{0{,}15\,\text{min}}$.
 
-  * **Verweilzeit:** $\bar{W} = \frac{\bar{L}}{\lambda_{\text{eff}}} = \frac{3{,}0}{45{,}0\,\text{h}^{-1}} = \frac{1}{15}\,\text{h} = \mathbf{4{,}0\,\text{min}}$.
+  * **Stichproben-Standardabweichung:** $s_W = \text{SE} \cdot \sqrt{R} = 0{,}15\,\text{min} \cdot \sqrt{100} = \mathbf{1{,}5\,\text{min}}$.
 
 ---
 

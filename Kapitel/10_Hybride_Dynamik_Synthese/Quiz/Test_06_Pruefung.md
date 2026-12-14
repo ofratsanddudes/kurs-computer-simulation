@@ -1,4 +1,4 @@
-# Quiz 04 - Test 06 (Prüfungstest): Linearschlitten-Inversion, Exponential-Rate & Blocking-Bug
+# Quiz 04 - Test 06 (Prüfungstest): Linearschlitten-Inversion, Exponential-Rate & DES-Bug
 
 **Test-ID:** `Test_06_Pruefung`  
 **Kategorie:** `$course$/Quiz_04_Termin_10/Test_06_Pruefung`  
@@ -167,38 +167,41 @@ In der statistischen Auswertung einer Monte-Carlo-Studie über $R$ Replikationen
 
 ---
 
-## Frage 7 [Q04_T06_Q7]: C#-Code-Diagnose: Falsche Blockierungsrate in `QueueSystem` *(multichoice, 1.0 Pkt.)*
+## Frage 7 [Q04_T06_Q7]: C#-Code-Diagnose: Parallelbedienung im Einzelplatz-Server (`HandleArrival`) *(multichoice, 1.0 Pkt.)*
 
-In einem $M/M/1/K$-Warteschlangensystem mit `Capacity = 10` (Pufferplätze) und `c = 1` Server liefert eine Simulation eine höhere Blockierungsrate $P_{\text{Block}}$ als die analytische Referenz:
+In einer diskreten Ereignissimulation eines Einzelplatz-Servers werden in `waitTimes` fast nur noch Wartezeiten von `0.0` gemessen, obwohl die Ankunftsrate hoch ist:
 
 ```csharp
 private void HandleArrival()
 {
-    int totalInSystem = _waitingQueue.Count + _busyServers;
-    if (totalInSystem >= Capacity)
+    ScheduleNextArrival(_clock + _interArrivalDist.Sample());
+    if (!_isBusy)
     {
-        _blockedCount++;
-        return;
+        _waitTimes.Add(0.0);
+        ScheduleDeparture(_clock + _serviceDist.Sample());
     }
-    // ... Einreihen oder Bedienen ...
+    else
+    {
+        _waitingQueue.Enqueue(_clock);
+    }
 }
 ```
 
-Worauf beruht diese Abweichung in `HandleArrival()`?
+Worauf beruht dieses fehlerhafte Verhalten in `HandleArrival()`?
 
 **Antwortoptionen (Single-Choice):**
-* [x] **(100%)** Die Abfrage zählt den belegten Server mit und weist Kunden ab, obwohl noch ein Wartepufferplatz frei ist.
-  * *Feedback:* Richtig! Wenn `Capacity` die reine Wartepuffer-Kapazität beschreibt, muss auf `_waitingQueue.Count >= Capacity` geprüft werden; sonst stehen effektiv nur `Capacity - 1` Pufferplätze bereit.
-* [ ] (0%) Bei vollem Puffer wird `_blockedCount` erhöht, ohne gleichzeitig das nächste `Arrival`-Ereignis abzubrechen.
-  * *Feedback:* Falsch. Ein abgewiesener Kunde blockiert lediglich seinen eigenen Eintritt; der externe Ankunftsstrom läuft natürlich weiter.
-* [ ] (0%) Die Summe `_waitingQueue.Count + _busyServers` muss bei `c = 1` mit zwei multipliziert werden, um beide Kanäle zu zählen.
-  * *Feedback:* Falsch. Bei einem Einzelserver (`c = 1`) gibt es nur einen Bedienkanal (`_busyServers` ist `0` oder `1`).
-* [ ] (0%) Die Abfrage prüft `>= Capacity` statt `> Capacity`, wodurch erst bei elf statt zehn Kunden blockiert wird.
-  * *Feedback:* Falsch. Bei `>=` wird bereits ab Erreichen von `Capacity` blockiert; `>` würde sogar einen Platz zu viel zulassen.
+* [x] **(100%)** Das Flag `_isBusy = true` wird bei Bedienbeginn nicht gesetzt, sodass nachfolgende Ankünfte den Server fälschlich als frei sehen.
+  * *Feedback:* Richtig! Ohne `_isBusy = true` bleibt der Server dauerhaft frei, und jeder ankommende Kunde startet sofort ein paralleles `Departure`-Ereignis statt zu warten.
+* [ ] (0%) Die Folge-Ankunft wird zu Beginn von `HandleArrival()` geplant, bevor der aktuelle Kunde in `_waitingQueue` eingereiht wurde.
+  * *Feedback:* Falsch. Die Planung der nächsten Ankunft hängt nicht vom Server-Zustand ab und verändert die Wartezeit des aktuellen Kunden nicht.
+* [ ] (0%) Bei freiem Server darf `0.0` nicht zu `_waitTimes` hinzugefügt werden, weil sonst der Durchschnitt aller Wartezeiten verfälscht wird.
+  * *Feedback:* Falsch. Auch Kunden ohne Wartezeit gehören mit `0.0` zur Stichprobe der mittleren Wartezeit, solange der Server korrekt belegt markiert wird.
+* [ ] (0%) Im `else`-Zweig muss statt `_clock` direkt der Rückgabewert von `_serviceDist.Sample()` in `_waitingQueue` gespeichert werden.
+  * *Feedback:* Falsch. Für die spätere Berechnung von `_clock - arrivalTime` bei `Departure` muss zwingend der Ankunftszeitpunkt `_clock` gemerkt werden.
 
 **Musterherleitung & Gesamt-Feedback:**
 
-**Lösung:** Begrenzt `Capacity` den reinen Wartepuffer, lautet die korrekte Bedingung `_waitingQueue.Count >= Capacity`. Das Mitzählen von `_busyServers` reduziert die effektive Puffergröße um `c`.
+**Lösung:** Beginnt ein Kunde bei freiem Server sofort mit der Bedienung, muss zwingend `_isBusy = true;` gesetzt werden, damit nachfolgende Ankünfte korrekt in `_waitingQueue` eingereiht werden.
 
 ---
 

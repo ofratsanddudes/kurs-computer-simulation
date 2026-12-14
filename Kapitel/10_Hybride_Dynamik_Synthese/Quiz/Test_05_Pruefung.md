@@ -1,4 +1,4 @@
-# Quiz 04 - Test 05 (Prüfungstest): Heun-Inversion, DES-Statistik & `areaUnderL`-Bug
+# Quiz 04 - Test 05 (Prüfungstest): Heun-Inversion, Box-Muller-Inversion & DES-Bug
 
 **Test-ID:** `Test_05_Pruefung`  
 **Kategorie:** `$course$/Quiz_04_Termin_10/Test_05_Pruefung`  
@@ -25,26 +25,24 @@ Für das lineare Anfangswertproblem $\dot{x} = a \cdot x$ mit Startwert $x(0) = 
 
 ---
 
-## Frage 2 [Q04_T05_Q2]: DES-Flächenintegral (Inversion): Unbekannter Systembestand $L_3$ *(numerical, 1.5 Pkt.)*
+## Frage 2 [Q04_T05_Q2]: Stochastik (Inversion): Standardnormal-Stichprobe $Z$ bei Log-Normal *(numerical, 1.5 Pkt.)*
 
-In einer diskreten Ereignissimulation über die Gesamtdauer $T = 20{,}0\,\text{s}$ wurde am Ende ein zeitlich gemittelter Bestand von $\bar{L} = 2{,}4$ gemessen. Im Teilintervall $[0;\; 4{,}0)\,\text{s}$ befanden sich konstant $L_1 = 2$ Einheiten im System, im Teilintervall $[4{,}0;\; 12{,}0)\,\text{s}$ konstant $L_2 = 3$ Einheiten. Im letzten Abschnitt $[12{,}0;\; 20{,}0]\,\text{s}$ blieb der Bestand auf einem konstanten Wert $L_3$.
+Ein Bedienzeit-Generator erzeugt streng positive Bedienzeiten über eine Log-Normalverteilung mit den Parametern $\mu_{\ln} = \ln(4{,}0)$ und $\sigma_{\ln} = 0{,}50$. In einem konkreten Simulationslauf wurde die Bedienzeit $\tau = 4{,}0 \cdot e^{1{,}0}\,\text{min}$ gezogen.
 
-Berechnen Sie den **Systembestand $L_3$** im letzten Zeitintervall.
+Rekonstruieren Sie den Zahlenwert der zugrundeliegenden standardnormalverteilten Zufallsvariable $Z$ (aus der Box-Muller-Transformation).
 
 **Automatische Bewertung & Teilpunkte (`numerical`):**
-* **Wert `2.0` (± `0.05`) → 100%:** Exakt! Das Gesamtintegral beträgt 2.4 * 20 = 48.0. Davon entfallen 2*4 = 8.0 auf Abschnitt 1 und 3*8 = 24.0 auf Abschnitt 2. Es verbleiben 16.0 / 8.0 s = 2 Einheiten.
-* **Wert `16.0` (± `0.1`) → 50%:** Teilpunkte: 16.0 ist die verbleibende Teilfläche (areaUnderL) für das dritte Intervall vor der Division durch dt = 8.0 s.
-* **Wert `4.0` (± `0.05`) → 50%:** Teilpunkte: 4.0 entsteht, wenn man durch die Intervalllänge 4.0 s des ersten Abschnitts statt durch 8.0 s dividiert.
+* **Wert `2.0` (± `0.05`) → 100%:** Exakt! Aus tau = exp(ln(4.0) + 0.50 * Z) = 4.0 * exp(0.50 * Z) folgt 0.50 * Z = 1.0 und damit Z = 2.0.
+* **Wert `1.0` (± `0.05`) → 50%:** Teilpunkte: 1.0 ist der gesamte Exponent sigma_ln * Z vor der Division durch sigma_ln = 0.50.
+* **Wert `0.5` (± `0.05`) → 50%:** Teilpunkte: 0.5 entsteht, wenn der Exponent 1.0 mit sigma_ln = 0.50 multipliziert statt durch 0.50 dividiert wird.
 
 **Musterherleitung & Gesamt-Feedback:**
 
 **Musterherleitung:**
 
-1. Gesamtfläche: $\text{areaUnderL} = \bar{L} \cdot T = 2{,}4 \cdot 20{,}0 = 48{,}0$.
+1. Einsetzen von $\mu_{\ln} = \ln(4{,}0)$: $\tau = \exp(\ln(4{,}0) + \sigma_{\ln} \cdot Z) = 4{,}0 \cdot \exp(0{,}50 \cdot Z)$.
 
-2. Bekannte Teilflächen: $A_1 = 2 \cdot 4{,}0 = 8{,}0$ und $A_2 = 3 \cdot (12{,}0 - 4{,}0) = 24{,}0$.
-
-3. Restfläche und Bestand $L_3$: $A_3 = 48{,}0 - 8{,}0 - 24{,}0 = 16{,}0 \implies L_3 = \frac{16{,}0}{20{,}0 - 12{,}0} = \mathbf{2}$.
+2. Vergleich mit $\tau = 4{,}0 \cdot e^{1{,}0}$: $0{,}50 \cdot Z = 1{,}0 \implies Z = \frac{1{,}0}{0{,}50} = \mathbf{2{,}0}$.
 
 ---
 
@@ -53,8 +51,7 @@ Berechnen Sie den **Systembestand $L_3$** im letzten Zeitintervall.
 Verfolgen Sie die folgende diskrete Ereignisschleife mit einem einzelnen Server (`busy = false`) und einer FIFO-Warteschlange über $4$ Ereignisse:
 
 ```csharp
-double clock = 0.0, areaUnderL = 0.0;
-int L = 0;
+double clock = 0.0;
 bool busy = false;
 var queue = new Queue<double>();
 double sumWait = 0.0;
@@ -67,45 +64,42 @@ int served = 0;
 
 foreach (var ev in events)
 {
-    areaUnderL += L * (ev.t - clock);
     clock = ev.t;
     if (ev.type == "A")
     {
-        L++;
         if (!busy) { busy = true; }
         else { queue.Enqueue(ev.t); }
     }
     else
     {
-        L--;
         served++;
         if (queue.Count > 0) { sumWait += clock - queue.Dequeue(); }
         else { busy = false; }
     }
 }
-double result = (areaUnderL / clock) + (sumWait / served);
+double result = clock + (sumWait / served);
 ```
 
 Welchen exakten numerischen Wert besitzt `result` nach der Schleife?
 
 **Automatische Bewertung & Teilpunkte (`numerical`):**
-* **Wert `2.25` (± `0.02`) → 100%:** Richtig! areaUnderL = 0 + 1*2 + 2*2 + 1*4 = 10.0, also meanL = 10/8 = 1.25. Die zweite Einheit wartet von t=2 bis t=4 (sumWait = 2.0 bei 2 Bedienungen -> meanW_q = 1.0). Summe = 2.25.
-* **Wert `3.25` (± `0.02`) → 50%:** Teilpunkte: 3.25 entsteht, wenn sumWait = 2.0 nur durch 1 statt durch served = 2 geteilt wird (1.25 + 2.0 = 3.25).
-* **Wert `1.25` (± `0.02`) → 50%:** Teilpunkte: 1.25 ist lediglich der zeitlich gemittelte Bestand areaUnderL / clock ohne den Wartezeitanteil sumWait / served.
+* **Wert `9.0` (± `0.05`) → 100%:** Richtig! Nach dem letzten Ereignis ist clock = 8.0. Die zweite Einheit wartet von t=2 bis t=4 (sumWait = 2.0 bei served = 2 -> meanW_q = 1.0). Summe = 8.0 + 1.0 = 9.0.
+* **Wert `10.0` (± `0.05`) → 50%:** Teilpunkte: 10.0 entsteht, wenn sumWait = 2.0 nicht durch served = 2 geteilt wird (8.0 + 2.0 = 10.0).
+* **Wert `8.0` (± `0.05`) → 50%:** Teilpunkte: 8.0 ist lediglich die Endzeit clock ohne den Wartezeitanteil sumWait / served.
 
 **Musterherleitung & Gesamt-Feedback:**
 
 **Musterherleitung:**
 
-  * **`t = 0.0` (A):** $\text{areaUnderL} = 0$, $L = 1$, Server wird belegt (`busy = true`).
+  * **`t = 0.0` (A):** `clock = 0.0`, Server wird belegt (`busy = true`).
 
-  * **`t = 2.0` (A):** $\text{areaUnderL} = 0 + 1 \cdot 2{,}0 = 2{,}0$, $L = 2$, zweite Einheit geht in die Queue (`2.0`).
+  * **`t = 2.0` (A):** `clock = 2.0`, zweite Einheit geht in die Queue (`[2.0]`).
 
-  * **`t = 4.0` (D):** $\text{areaUnderL} = 2{,}0 + 2 \cdot 2{,}0 = 6{,}0$, $L = 1$, `served = 1`, Wartende rückt nach: `sumWait = 4.0 - 2.0 = 2.0`.
+  * **`t = 4.0` (D):** `clock = 4.0`, `served = 1`, Wartende rückt nach: `sumWait = 4.0 - 2.0 = 2.0`.
 
-  * **`t = 8.0` (D):** $\text{areaUnderL} = 6{,}0 + 1 \cdot 4{,}0 = 10{,}0$, $L = 0$, `served = 2`, `busy = false`.
+  * **`t = 8.0` (D):** `clock = 8.0`, `served = 2`, Queue leer $\implies$ `busy = false`.
 
-  * **Ergebnis:** $\text{result} = \frac{10{,}0}{8{,}0} + \frac{2{,}0}{2} = 1{,}25 + 1{,}0 = \mathbf{2{,}25}$.
+  * **Ergebnis:** $\text{result} = 8{,}0 + \frac{2{,}0}{2} = 8{,}0 + 1{,}0 = \mathbf{9{,}0}$.
 
 ---
 
@@ -168,7 +162,7 @@ Warum werden manuelle Bedienzeiten in einer diskreten Ereignissimulation bevorzu
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Die Log-Normalverteilung garantiert strikt positive Bedienzeiten und bildet rechtsschiefe Ausreißer realistisch ab.
   * *Feedback:* Exakt! Da $\exp(\mu_{\ln} + \sigma_{\ln} Z) > 0$ für jedes $Z \in \mathbb{R}$ gilt, sind negative Bedienzeiten ausgeschlossen und seltene Verzögerungen abbildbar.
-* [ ] (0%) Die Normalverteilung besitzt keinen definierten Mittelwert und kann daher in Little's Gesetz nicht verwendet werden.
+* [ ] (0%) Die Normalverteilung besitzt keinen definierten Mittelwert und kann daher in einer Ereignissimulation nicht verwendet werden.
   * *Feedback:* Falsch. Eine Normalverteilung hat sehr wohl den wohldefinierten Erwartungswert $\mu$; ihr Problem für Bedienzeiten sind mögliche negative Werte.
 * [ ] (0%) Die Log-Normalverteilung liefert immer exakt konstante Bedienzeiten ohne Varianz, wodurch Warteschlangen kürzer bleiben.
   * *Feedback:* Falsch. Eine konstante Bedienzeit wäre deterministisch ($M/D/1$); die Log-Normalverteilung besitzt Varianz und vergrößert durch Rechtsschiefe sogar die Queue.
@@ -181,32 +175,37 @@ Warum werden manuelle Bedienzeiten in einer diskreten Ereignissimulation bevorzu
 
 ---
 
-## Frage 7 [Q04_T05_Q7]: C#-Code-Diagnose: Fehlerhafte Bestandsstatistik in DES *(multichoice, 1.0 Pkt.)*
+## Frage 7 [Q04_T05_Q7]: C#-Code-Diagnose: Fehlerhafte `Departure`-Behandlung in DES *(multichoice, 1.0 Pkt.)*
 
-In einer diskreten Ereignissimulation weicht der berechnete zeitlich gemittelte Bestand `meanL` systematisch von Little's Gesetz ab:
+In einer diskreten Ereignissimulation eines Einzelplatz-Servers wachsen die gemessenen Wartezeiten unbegrenzt an, obwohl der Server nach der ersten Bedienphase leerlaufen müsste:
 
 ```csharp
-double dt = ev.Time - clock;
-L += ev.DeltaL;
-areaUnderL += L * dt;
-clock = ev.Time;
+private void HandleDeparture()
+{
+    if (_waitingQueue.Count > 0)
+    {
+        double arrivalTime = _waitingQueue.Dequeue();
+        _waitTimes.Add(_clock - arrivalTime);
+        ScheduleDeparture(_clock + _serviceDist.Sample());
+    }
+}
 ```
 
-Welcher konkrete Fehler in dieser Ereignisbehandlung verfälscht das Integral `areaUnderL`?
+Welcher konkrete Fehler in dieser Ereignisbehandlung verfälscht die Simulation?
 
 **Antwortoptionen (Single-Choice):**
-* [x] **(100%)** `L` wird vor der Flächenberechnung verändert, sodass der neue Bestand über das bereits vergangene Intervall `dt` integriert wird.
-  * *Feedback:* Richtig! Während des vergangenen Intervalls `dt` lag noch der *alte* Bestand `L` vor; `areaUnderL += L * dt` muss daher zwingend vor `L += ev.DeltaL` stehen.
-* [ ] (0%) Die Zeitdifferenz `dt` muss als `clock - ev.Time` gebildet werden, damit Abgänge den Flächeninhalt entsprechend reduzieren.
-  * *Feedback:* Falsch. Die Zeitdifferenz `dt = ev.Time - clock` ist stets positiv (`dt >= 0`); Abgänge verringern nicht die Fläche, sondern senken `L` für das folgende Intervall.
-* [ ] (0%) Die Variable `L` darf bei einem `Departure`-Ereignis nicht dekrementiert werden, solange `areaUnderL` positiv ist.
-  * *Feedback:* Falsch. Bei jedem `Departure` verlässt eine Einheit das System, sodass `L` korrekt um `1` sinkt (`DeltaL = -1`).
-* [ ] (0%) Das Produkt `L * dt` muss in jedem Ereignisschritt durch `ev.Time` geteilt werden, bevor es aufsummiert wird.
-  * *Feedback:* Falsch. Die Division durch die gesamte Simulationsdauer erfolgt erst ein einziges Mal am Ende der Simulation (`areaUnderL / clock`).
+* [x] **(100%)** Im fehlenden `else`-Zweig wird `_isBusy = false` nicht gesetzt, sodass der Server bei leerer Warteschlange dauerhaft belegt bleibt.
+  * *Feedback:* Richtig! Wenn die Warteschlange leer ist, muss `_isBusy = false` gesetzt werden; sonst landen alle späteren Ankünfte in `_waitingQueue` und werden nie mehr bedient.
+* [ ] (0%) Die Wartezeit muss als `arrivalTime - _clock` berechnet werden, damit `waitTimes` keine positiven Ausreißer akkumuliert.
+  * *Feedback:* Falsch. Da `arrivalTime <= _clock` gilt, liefert `_clock - arrivalTime` die korrekte nicht-negative Wartezeit in der Warteschlange.
+* [ ] (0%) Vor dem Aufruf von `ScheduleDeparture` muss `_waitingQueue.Clear()` aufgerufen werden, um alte Zeitstempel zu entfernen.
+  * *Feedback:* Falsch. `Dequeue()` entfernt bereits genau den nächsten wartenden Kunden; `Clear()` würde alle übrigen wartenden Kunden verwerfen.
+* [ ] (0%) Der Zeitpunkt für `ScheduleDeparture` muss ohne `_clock` direkt als `_serviceDist.Sample()` an die FEL übergeben werden.
+  * *Feedback:* Falsch. Die FEL speichert absolute Simulationszeitpunkte, daher muss die Bediendauer immer auf die aktuelle Uhrzeit `_clock` addiert werden.
 
 **Musterherleitung & Gesamt-Feedback:**
 
-**Lösung:** Während des Zeitintervalls $[t_{\text{alt}}, t_{\text{neu}})$ war der Zustand vor dem Ereignis aktiv. Daher gilt immer: zuerst `areaUnderL += L * dt;`, erst danach `L += ev.DeltaL;` und `clock = ev.Time;`.
+**Lösung:** Beim `Departure`-Ereignis gibt es zwei Fälle: Entweder wartet ein Kunde (`Dequeue()` und nächstes `Departure` planen), oder die Warteschlange ist leer — dann muss der Server zwingend per `_isBusy = false` freigegeben werden.
 
 ---
 

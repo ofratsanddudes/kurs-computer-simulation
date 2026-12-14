@@ -216,8 +216,8 @@ Welche **zwei** Aussagen zur Diskreten Ereignissimulation (DES) und zur Future E
   * *Feedback:* Richtig! Mit dem Ereigniszeitpunkt als Priorität liefert `Dequeue()` effizient das zeitlich früheste Ereignis in $\mathcal{O}(\log N)$.
 * [ ] (-50%) Bei jedem `Arrival`-Ereignis wird zwingend ein bereits laufender Bedienvorgang sofort abgebrochen und neu gestartet.
   * *Feedback:* Falsch. In Standard-Wartesystemen wartet eine neu ankommende Einheit in der Queue, bis ein Server per `Departure` frei wird.
-* [ ] (-50%) Die Future Event List speichert ausschließlich vergangene Ereignisse zur nachträglichen Berechnung des Zeitintegrals `areaUnderL`.
-  * *Feedback:* Falsch. Die FEL verwaltet geplante *zukünftige* Ereignisse (`Arrival`, `Departure`), während `areaUnderL` beim Abarbeiten fortlaufend aufsummiert wird.
+* [ ] (-50%) Die Future Event List speichert ausschließlich vergangene Ereignisse zur nachträglichen Sortierung der Wartezeiten.
+  * *Feedback:* Falsch. Die FEL verwaltet geplante *zukünftige* Ereignisse (`Arrival`, `Departure`), während abgeschlossene Wartezeiten direkt in `waitTimes` protokolliert werden.
 
 **Musterherleitung & Gesamt-Feedback:**
 

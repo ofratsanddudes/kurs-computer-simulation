@@ -1,4 +1,4 @@
-# Quiz 04 - Test 01 (Vorbereitungstest): DGL-Solver, Little's Gesetz & S-Functions
+# Quiz 04 - Test 01 (Vorbereitungstest): DGL-Solver, DES & S-Functions
 
 **Test-ID:** `Test_01_Vorbereitung`  
 **Kategorie:** `$course$/Quiz_04_Termin_10/Test_01_Vorbereitung`  
@@ -28,74 +28,79 @@ Ausgehend von $t_0 = 0\,\text{s}$ soll mit einer konstanten Schrittweite von $h 
 
 ---
 
-## Frage 2 [Q04_T01_Q2]: Warteschlangentheorie & Little's Gesetz mit Blocking *(numerical, 1.5 Pkt.)*
+## Frage 2 [Q04_T01_Q2]: Monte-Carlo-Statistik: Standardfehler & 95-%-Konfidenzintervall *(numerical, 1.5 Pkt.)*
 
-Eine automatisierte Prüfstation in einer Fertigungslinie besitzt einen begrenzten Eingangspuffer und arbeitet im stationären Zustand. Aus einer Langzeitsimulation sind folgende Betriebskennzahlen bekannt:
-* Externe Ankunftsrate der Rohteile am Systemeingang: $\lambda = 30\,\frac{\text{Teile}}{\text{h}}$
-* Anteil der wegen vollem Eingangspuffer abgewiesenen Teile: $P_{\text{Block}} = 20\,\%$
-* Mittlere Gesamtdurchlaufzeit eines angenommenen Werkstücks: $\bar{W} = 10{,}0\,\text{Minuten}$
+Eine diskrete Ereignissimulation (DES) eines Fertigungsplatzes wurde mit $R = 64$ unabhängigen Replikationen (unterschiedliche deterministische Seeds) ausgewertet. Über die 64 Einzelläufe ergaben sich für die mittlere Wartezeit ein Stichprobenmittelwert von $\bar{W} = 4{,}50\,\text{min}$ und eine Stichproben-Standardabweichung von $s_W = 0{,}80\,\text{min}$.
 
-Berechnen Sie die **zeitlich gemittelte Anzahl an Werkstücken $\bar{L}$ im Gesamtsystem**.
+Berechnen Sie die **Halbbreite $\text{CI}_{\text{half}}$ des 95-%-Konfidenzintervalls** (mit dem $z$-Faktor $1{,}96$) in **Minuten ($\text{min}$)**.
 
 **Automatische Bewertung & Teilpunkte (`numerical`):**
-* **Wert `4.0` (± `0.05`) → 100%:** Exakt! Die effektive Ankunftsrate beträgt lambda_eff = 30 * (1 - 0.20) = 24 Teile/h. Mit W = 10/60 h = 1/6 h folgt L = 24 * (1/6) = 4.0 Teile.
-* **Wert `5.0` (± `0.05`) → 50%:** Teilpunkte: 5.0 verwendet die Brutto-Ankunftsrate lambda = 30/h statt der um die abgewiesenen Teile reduzierten effektiven Rate lambda_eff = 24/h.
-* **Wert `240` (± `2.0`) → 50%:** Teilpunkte: 240 entsteht, wenn lambda_eff (pro Stunde) direkt mit W = 10 Minuten multipliziert wird, ohne Minuten in Stunden umzurechnen.
+* **Wert `0.196` (± `0.005`) → 100%:** Exakt! Der Standardfehler beträgt SE = 0.80 / sqrt(64) = 0.10 min; die Halbbreite des 95-%-Konfidenzintervalls ist 1.96 * 0.10 = 0.196 min.
+* **Wert `0.10` (± `0.005`) → 50%:** Teilpunkte: 0.10 min ist erst der Standardfehler SE = s_W / sqrt(R) vor der Multiplikation mit dem 95-%-Faktor 1.96.
+* **Wert `0.392` (± `0.008`) → 50%:** Teilpunkte: 0.392 min ist die gesamte Intervallbreite (2 * CI_half) statt der gefragten Halbbreite.
+* **Wert `0.0245` (± `0.002`) → 50%:** Teilpunkte: 0.0245 entsteht, wenn durch R = 64 statt durch sqrt(R) = 8 geteilt wird.
 
 **Musterherleitung & Gesamt-Feedback:**
 
 **Musterherleitung:**
 
-1. Effektive Ankunftsrate: $\lambda_{\text{eff}} = \lambda \cdot (1 - P_{\text{Block}}) = 30\,\text{h}^{-1} \cdot (1 - 0{,}20) = 24\,\text{Teile/h}$.
+1. Standardfehler des Mittelwerts: $\text{SE} = \frac{s_W}{\sqrt{R}} = \frac{0{,}80\,\text{min}}{\sqrt{64}} = \frac{0{,}80}{8} = 0{,}10\,\text{min}$.
 
-2. Umrechnung der Durchlaufzeit in Stunden: $\bar{W} = 10{,}0\,\text{min} = \frac{10}{60}\,\text{h} = \frac{1}{6}\,\text{h}$.
-
-3. Little's Gesetz: $\bar{L} = \lambda_{\text{eff}} \cdot \bar{W} = 24\,\text{h}^{-1} \cdot \frac{1}{6}\,\text{h} = \mathbf{4{,}0}$.
+2. Halbbreite des 95-%-Konfidenzintervalls: $\text{CI}_{\text{half}} = 1{,}96 \cdot \text{SE} = 1{,}96 \cdot 0{,}10\,\text{min} = \mathbf{0{,}196\,\text{min}}$.
 
 ---
 
-## Frage 3 [Q04_T01_Q3]: C#-Code-Tracing: Zeitgewichtetes Flächenintegral (`areaUnderL`) in DES *(numerical, 1.5 Pkt.)*
+## Frage 3 [Q04_T01_Q3]: C#-Code-Tracing: Ereignisverarbeitung & Wartezeit in DES *(numerical, 1.5 Pkt.)*
 
-In einer diskreten Ereignissimulation (DES) wird die mittlere Anzahl der Werkstücke im System (`meanL`) über das zeitgewichtete Flächenintegral `areaUnderL` bestimmt. Verfolgen Sie folgenden C#-Codeausschnitt über drei Ereignisse:
+In einer diskreten Ereignissimulation (DES) eines Einzelplatz-Servers wird bei jedem `Arrival`- und `Departure`-Ereignis die Summe der Wartezeiten (`sumWait`) aktualisiert. Verfolgen Sie folgenden C#-Codeausschnitt über fünf chronologische Ereignisse:
 
 ```csharp
-double clock = 0.0;
-double areaUnderL = 0.0;
-int L = 0;
+bool isBusy = false;
+var waitingQueue = new Queue<double>();
+double sumWait = 0.0;
 
-double[] eventTimes = { 2.0, 5.0, 10.0 };
-int[] deltaL        = {  +2,  +1,   -2 };
+// Typ: 'A' = Arrival, 'D' = Departure
+(char Type, double Time)[] events = {
+    ('A', 1.0), ('A', 2.0), ('D', 4.0), ('A', 5.0), ('D', 6.5)
+};
 
-for (int i = 0; i < eventTimes.Length; i++)
+foreach (var ev in events)
 {
-    double tNow = eventTimes[i];
-    double dt = tNow - clock;
-    areaUnderL += L * dt;
-    L += deltaL[i];
-    clock = tNow;
+    if (ev.Type == 'A')
+    {
+        if (!isBusy) isBusy = true;
+        else waitingQueue.Enqueue(ev.Time);
+    }
+    else
+    {
+        if (waitingQueue.Count > 0)
+            sumWait += ev.Time - waitingQueue.Dequeue();
+        else
+            isBusy = false;
+    }
 }
-
-double meanL = areaUnderL / clock;
 ```
 
-Welchen exakten numerischen Wert besitzt `meanL` nach Beendigung der Schleife?
+Welchen exakten numerischen Wert besitzt `sumWait` nach Beendigung der Schleife?
 
 **Automatische Bewertung & Teilpunkte (`numerical`):**
-* **Wert `2.1` (± `0.02`) → 100%:** Richtig! Die Teilflächen betragen 0*2 + 2*3 + 3*5 = 21.0 über 10.0 Zeiteinheiten, also meanL = 21.0 / 10.0 = 2.1.
-* **Wert `1.8` (± `0.02`) → 50%:** Teilpunkte: 1.8 entsteht, wenn L += deltaL[i] fälschlich vor areaUnderL += L * dt ausgeführt wird (2*2 + 3*3 + 1*5 = 18.0 / 10.0 = 1.8).
-* **Wert `21.0` (± `0.1`) → 50%:** Teilpunkte: 21.0 ist das ungeteilte Flächenintegral areaUnderL vor der Division durch die Gesamtzeit clock = 10.0.
+* **Wert `3.5` (± `0.02`) → 100%:** Richtig! Kunde 2 wartet von t=2.0 bis t=4.0 (2.0 min), Kunde 3 von t=5.0 bis t=6.5 (1.5 min); sumWait = 2.0 + 1.5 = 3.5.
+* **Wert `2.0` (± `0.02`) → 50%:** Teilpunkte: 2.0 berücksichtigt nur das erste Departure-Ereignis bei t=4.0 und lässt die Wartezeit 1.5 des nächsten Kunden bei t=6.5 weg.
+* **Wert `1.75` (± `0.02`) → 50%:** Teilpunkte: 1.75 ist die mittlere Wartezeit der beiden wartenden Kunden (3.5 / 2) statt der gefragten Summe sumWait.
 
 **Musterherleitung & Gesamt-Feedback:**
 
 **Musterherleitung:**
 
-  * **Ereignis $i = 0$ ($t = 2{,}0$):** $\Delta t = 2{,}0$, $\text{areaUnderL} \mathrel{+}= 0 \cdot 2{,}0 = 0{,}0$, danach $L = 2$, $\text{clock} = 2{,}0$.
+  * **Ereignis `('A', 1.0)`:** Server frei $\implies$ `isBusy = true`, keine Warteschlange.
 
-  * **Ereignis $i = 1$ ($t = 5{,}0$):** $\Delta t = 3{,}0$, $\text{areaUnderL} \mathrel{+}= 2 \cdot 3{,}0 = 6{,}0$, danach $L = 3$, $\text{clock} = 5{,}0$.
+  * **Ereignis `('A', 2.0)`:** Server belegt $\implies$ `waitingQueue = [2.0]`.
 
-  * **Ereignis $i = 2$ ($t = 10{,}0$):** $\Delta t = 5{,}0$, $\text{areaUnderL} \mathrel{+}= 3 \cdot 5{,}0 = 15{,}0 \implies \text{areaUnderL} = 21{,}0$, danach $L = 1$, $\text{clock} = 10{,}0$.
+  * **Ereignis `('D', 4.0)`:** Kunde bei `2.0` wird entnommen $\implies$ `sumWait += 4.0 - 2.0 = 2.0`.
 
-  * **Mittelwert:** $\text{meanL} = \frac{21{,}0}{10{,}0} = \mathbf{2{,}1}$.
+  * **Ereignis `('A', 5.0)`:** Server weiterhin belegt $\implies$ `waitingQueue = [5.0]`.
+
+  * **Ereignis `('D', 6.5)`:** Kunde bei `5.0` wird entnommen $\implies$ `sumWait += 6.5 - 5.0 = 1.5` $\implies$ `sumWait` $= \mathbf{3{,}5}$.
 
 ---
 

@@ -46,43 +46,50 @@ Berechnen Sie die resultierende **Momentanbeschleunigung $\ddot{x}$** in **$\tex
 
 ---
 
-## Frage 3 [Q04_T10_Q3]: C#-Code-Tracing: `areaUnderL`-Auswertung bis Simulationsende `tEnd` *(numerical, 1.5 Pkt.)*
+## Frage 3 [Q04_T10_Q3]: C#-Code-Tracing: DES-Wartezeiten mit `waitingQueue` *(numerical, 1.5 Pkt.)*
 
-Verfolgen Sie die folgende Berechnung von `meanL` über drei Ereignisse und das abschließende Restintervall bis `tEnd = 10.0`:
+Verfolgen Sie die folgende diskrete Ereignisschleife mit einem Einzelplatz-Server (`isBusy`) über sechs chronologische Ereignisse:
 
 ```csharp
-double clock = 0.0, areaUnderL = 0.0, tEnd = 10.0;
-int L = 0;
-double[] eventTimes = { 1.0, 3.0, 6.0 };
-int[] deltaL        = {  +2,  +1,  -1 };
+bool isBusy = false;
+var waitingQueue = new Queue<double>();
+double sumWait = 0.0;
 
-for (int i = 0; i < eventTimes.Length; i++)
+(char Type, double Time)[] events = {
+    ('A', 1.0), ('A', 2.0), ('A', 3.5), ('D', 5.0), ('A', 6.0), ('D', 8.0)
+};
+
+foreach (var ev in events)
 {
-    double tNow = eventTimes[i];
-    areaUnderL += L * (tNow - clock);
-    L += deltaL[i];
-    clock = tNow;
+    if (ev.Type == 'A')
+    {
+        if (!isBusy) isBusy = true;
+        else waitingQueue.Enqueue(ev.Time);
+    }
+    else if (waitingQueue.Count > 0)
+    {
+        sumWait += ev.Time - waitingQueue.Dequeue();
+    }
+    else isBusy = false;
 }
-areaUnderL += L * (tEnd - clock);
-double meanL = areaUnderL / tEnd;
 ```
 
-Welchen exakten numerischen Wert besitzt `meanL` am Ende des Programms?
+Welchen exakten numerischen Wert besitzt `sumWait` am Ende der Schleife?
 
 **Automatische Bewertung & Teilpunkte (`numerical`):**
-* **Wert `2.1` (± `0.02`) → 100%:** Richtig! Ereignisflächen: 0*1 + 2*2 + 3*3 = 13.0. Restintervall [6.0, 10.0] bei L=2 liefert 2*4.0 = 8.0, Summe = 21.0, also meanL = 21.0 / 10.0 = 2.1.
-* **Wert `1.3` (± `0.02`) → 50%:** Teilpunkte: 1.3 entsteht, wenn das Restintervall nach der Schleife (L * (tEnd - clock) = 8.0) vergessen und 13.0 durch tEnd = 10.0 geteilt wurde.
-* **Wert `2.167` (± `0.02`) → 50%:** Teilpunkte: 2.167 teilt die Teilfläche 13.0 durch clock = 6.0 und übersieht das finale Restintervall bis tEnd = 10.0.
+* **Wert `7.5` (± `0.05`) → 100%:** Richtig! Kunde 2 wartet von 2.0 bis 5.0 (3.0) und Kunde 3 von 3.5 bis 8.0 (4.5), sodass sumWait = 3.0 + 4.5 = 7.5 beträgt.
+* **Wert `3.0` (± `0.05`) → 50%:** Teilpunkte: 3.0 berücksichtigt nur das erste Departure-Ereignis bei t=5.0 und übersieht das zweite Departure bei t=8.0.
+* **Wert `3.75` (± `0.05`) → 50%:** Teilpunkte: 3.75 ist der Mittelwert der beiden entnommenen Wartezeiten (7.5 / 2) statt der gefragten Summe sumWait.
 
 **Musterherleitung & Gesamt-Feedback:**
 
 **Musterherleitung:**
 
-  * **Ereignisse:** `i=0`: `area += 0*1 = 0`, `L=2`; `i=1`: `area += 2*2 = 4`, `L=3`; `i=2`: `area += 3*3 = 13`, `L=2`, `clock=6.0`.
-
-  * **Restintervall bis `tEnd`:** `area += 2 * (10.0 - 6.0) = 8.0` $\implies$ `areaUnderL = 21.0`.
-
-  * **Mittelwert:** $\text{meanL} = \frac{21{,}0}{10{,}0} = \mathbf{2{,}1}$.
+  * **`('A', 1.0)`:** Server frei $\implies$ `isBusy = true`.
+  * **`('A', 2.0)`, `('A', 3.5)`:** Server belegt $\implies$ `waitingQueue = [2.0, 3.5]`.
+  * **`('D', 5.0)`:** Kunde `2.0` wird entnommen $\implies$ `sumWait += 5.0 - 2.0 = 3.0`, `waitingQueue = [3.5]`.
+  * **`('A', 6.0)`:** Server belegt $\implies$ `waitingQueue = [3.5, 6.0]`.
+  * **`('D', 8.0)`:** Kunde `3.5` wird entnommen $\implies$ `sumWait += 8.0 - 3.5 = 4.5` $\implies$ `sumWait` $= \mathbf{7{,}5}$.
 
 ---
 
@@ -94,9 +101,8 @@ Vervollständigen Sie die zentrale Ereignisschleife eines diskreten Warteschlang
 while (fel.Count > 0)
 {
     SimEvent ev = fel.[[1]]();
-    if (ev.Time > tMax) break;
+    if (ev.Time > tMax) [[2]];
 
-    areaUnderL += L * (ev.Time - [[2]]);
     clock = ev.Time;
 
     if (ev.Type == EventType.Arrival)
@@ -110,18 +116,18 @@ while (fel.Count > 0)
 
 **Dropdown-Optionen (`gapselect`):**
 * `[[1]]` (Gruppe 1): `Dequeue`
-* `[[2]]` (Gruppe 2): `clock`
+* `[[2]]` (Gruppe 2): `break`
 * `[[3]]` (Gruppe 3): `Enqueue`
 * `[[4]]` (Gruppe 1): `Enqueue`
 * `[[5]]` (Gruppe 1): `Peek`
-* `[[6]]` (Gruppe 2): `tMax`
-* `[[7]]` (Gruppe 2): `ev.Time`
+* `[[6]]` (Gruppe 2): `continue`
+* `[[7]]` (Gruppe 2): `yield`
 * `[[8]]` (Gruppe 3): `Dequeue`
 * `[[9]]` (Gruppe 3): `Clear`
 
 **Musterherleitung & Gesamt-Feedback:**
 
-**Erklärung:** `fel.Dequeue()` entnimmt das früheste Ereignis, `ev.Time - clock` liefert die verstrichene Zeitspanne seit dem letzten Ereignis, und `fel.Enqueue(newEv, newEv.Time)` plant Folgeereignisse chronologisch ein.
+**Erklärung:** `fel.Dequeue()` entnimmt das früheste Ereignis, `break` beendet die Hauptschleife sauber bei Überschreiten von `tMax`, und `fel.Enqueue(newEv, newEv.Time)` plant Folgeereignisse chronologisch ein.
 
 ---
 
@@ -214,8 +220,8 @@ Welche **zwei** Aussagen zu kontinuierlichen DGL-Solvern und diskreten Ereigniss
   * *Feedback:* Richtig! `xTemp` schützt den Startvektor vor Stufen-Seiteneffekten, disjunkte Array-Slots und eigene Seeds schützen vor Race Conditions.
 * [ ] (-50%) Die Inversionsmethode `1.0 - NextDouble()` darf nur bei `EulerExplicitSolver`, nicht aber bei DES-Ankünften eingesetzt werden.
   * *Feedback:* Falsch. Die Inversionsmethode dient gerade in DES zur Erzeugung exponentialverteilter Zwischenankunftszeiten.
-* [ ] (-50%) Anti-Windup Clamping ersetzt in einer DES-Warteschlange die `PriorityQueue`, sobald der Puffer `Capacity` voll ist.
-  * *Feedback:* Falsch. Anti-Windup Clamping gehört zu kontinuierlichen PID-Reglern; Pufferüberläufe in DES werden über Blocking (`P_Block`) behandelt.
+* [ ] (-50%) Anti-Windup Clamping ersetzt in einer DES-Warteschlange die `PriorityQueue`, sobald viele Ankünfte warten.
+  * *Feedback:* Falsch. Anti-Windup Clamping gehört zu kontinuierlichen PID-Reglern; wartende Ankünfte in DES werden in `waitingQueue` bzw. der `PriorityQueue` verwaltet.
 
 **Musterherleitung & Gesamt-Feedback:**
 

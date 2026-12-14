@@ -212,20 +212,20 @@ Welcher Fehler in diesen drei Schleifenzeilen hebt die symplektische Eigenschaft
 
 ---
 
-## Frage 8 [Q04_T08_Q8]: Systemanalyse: Little's Gesetz & Blocking in DES (Kapitel 09) *(multichoice, 1.0 Pkt.)*
+## Frage 8 [Q04_T08_Q8]: Systemanalyse: DES-Ereignisverarbeitung & Verteilungen (Kapitel 09) *(multichoice, 1.0 Pkt.)*
 
-Welche **zwei** Aussagen zu Little's Gesetz und Wartesystemen mit begrenzter Kapazität $K$ ($M/M/1/K$) treffen zu?
+Welche **zwei** Aussagen zur Diskreten Ereignissimulation (DES) und zur Zufallszahlenerzeugung treffen zu?
 
 **Antwortoptionen (Multiple-Select):**
-* [x] **(50%)** Bei begrenztem Puffer muss für Little's Gesetz die effektive Rate $\lambda_{\text{eff}} = \lambda (1 - P_{\text{Block}})$ verwendet werden.
-  * *Feedback:* Richtig! Abgewiesene Einheiten betreten das System nicht; nur die tatsächlich aufgenommenen Einheiten tragen zu $\bar{L}$ und $\bar{W}$ bei.
-* [x] **(50%)** Im Unterschied zum unbegrenzten $M/M/1$ bleibt ein begrenztes $M/M/1/K$-System auch bei Überlast ($\lambda > \mu$) dauerhaft stationär stabil.
-  * *Feedback:* Richtig! Weil der Puffer auf $K$ Plätze begrenzt ist, kann die Queue nicht unendlich anwachsen; überschüssige Ankünfte werden blockiert.
-* [ ] (-50%) Little's Gesetz gilt ausschließlich für exponentialverteilte Bedienzeiten und verliert bei Log-Normalzeiten seine Gültigkeit.
-  * *Feedback:* Falsch. Little's Gesetz ist verteilungsfrei und gilt für beliebige stationäre Ankunfts- und Bedienprozesse ($G/G/c/K$).
-* [ ] (-50%) Bei abgewiesenen Kunden darf `areaUnderL` um die verlorene Wartezeit korrigiert werden, damit $\lambda \cdot \bar{W} = \bar{L}$ gilt.
-  * *Feedback:* Falsch. Blockierte Kunden verbringen keine Zeit im System und verändern `areaUnderL` nicht; stattdessen wird $\lambda_{\text{eff}}$ eingesetzt.
+* [x] **(50%)** Bei der Inversionsmethode verhindert `1.0 - rng.NextDouble()` ein Argument `0.0` in `Math.Log`, weil `NextDouble()` im Intervall `[0, 1)` liegt.
+  * *Feedback:* Richtig! Da `NextDouble()` `0.0` liefern kann, aber niemals `1.0` erreicht, liegt `1.0 - u` garantiert in `(0, 1]` und `Math.Log` bleibt endlich.
+* [x] **(50%)** Bei einem `Departure`-Ereignis startet ein direkt wartender Kunde aus `waitingQueue` seine Bedienung, ohne dass `isBusy` auf `false` wechselt.
+  * *Feedback:* Richtig! Solange mindestens ein Kunde in `waitingQueue` wartet, übernimmt der Server sofort den nächsten Kunden und plant direkt das nächste `Departure`.
+* [ ] (-50%) Die Normalverteilung eignet sich direkt für Bedienzeiten, weil ihr Mittelwert immer größer als null und damit kausal bleibt.
+  * *Feedback:* Falsch. Eine Normalverteilung besitzt unbeschränkten Träger $(-\infty, +\infty)$ und kann daher unphysikalische negative Bedienzeiten ziehen.
+* [ ] (-50%) In `PriorityQueue<SimEvent, double>` wird beim Einfügen eines neuen `Arrival`-Ereignisses stets die Simulationsuhr `clock` zurückgesetzt.
+  * *Feedback:* Falsch. `clock` rückt beim *Entnehmen* (`Dequeue`) monoton vorwärts; das Einfügen (`Enqueue`) plant lediglich einen zukünftigen Zeitstempel ein.
 
 **Musterherleitung & Gesamt-Feedback:**
 
-**Zusammenfassung:** Little's Gesetz gilt verteilungsfrei für jeden stationären Prozess, erfordert bei Blocking aber die effektive Ankunftsrate $\lambda_{\text{eff}} = \lambda (1 - P_{\text{Block}})$.
+**Zusammenfassung:** `1.0 - rng.NextDouble()` schützt `Math.Log` vor `0.0`, und bei `Departure` übernimmt der Server direkt den nächsten wartenden Kunden, solange `waitingQueue` nicht leer ist.

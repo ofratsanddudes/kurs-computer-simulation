@@ -1,4 +1,4 @@
-# Quiz 04 - Test 04 (Prüfungstest): Little-Inversion, Monte-Carlo-Planung & RK4-Bug
+# Quiz 04 - Test 04 (Prüfungstest): Inversionsmethode, Monte-Carlo-Planung & RK4-Bug
 
 **Test-ID:** `Test_04_Pruefung`  
 **Kategorie:** `$course$/Quiz_04_Termin_10/Test_04_Pruefung`  
@@ -6,22 +6,22 @@
 
 ---
 
-## Frage 1 [Q04_T04_Q1]: Warteschlangentheorie (Inversion): Effektive Rate und Blockierungsanteil *(cloze, 2.0 Pkt.)*
+## Frage 1 [Q04_T04_Q1]: Stochastik (Inversion): Ankunftsrate aus Inversionsstichprobe *(cloze, 2.0 Pkt.)*
 
-Eine Fertigungszelle mit begrenztem Eingangspuffer wird mit einer externen Ankunftsrate von $\lambda = 25\,\frac{\text{Teile}}{\text{h}}$ betrieben. Im stationären Zustand beträgt die zeitlich gemittelte Anzahl der Werkstücke im System $\bar{L} = 4{,}5$ bei einer mittleren Verweilzeit angenommener Teile von $\bar{W} = 15{,}0\,\text{Minuten}$.
+Bei der Erzeugung exponentialverteilter Zwischenankunftszeiten mittels Inversionsmethode liefert die gleichverteilte Zufallszahl $u = 0{,}50$ (mit $\ln(2) \approx 0{,}6931$) eine konkrete Zwischenankunftszeit von $\Delta t = 2{,}772\,\text{Minuten}$.
 
-**a)** Rekonstruieren Sie die **effektive Ankunftsrate** $\lambda_{\text{eff}}$ der angenommenen Teile in **Teilen pro Stunde ($\text{h}^{-1}$)**: {1:NUMERICAL:=18.0:0.1#Exakt! Mit W = 15 min = 0.25 h folgt aus Little's Gesetz lambda_eff = L / W = 4.5 / 0.25 = 18.0 Teile/h.~%50%0.3:0.02#Teilpunkte: 0.3 ist die effektive Ankunftsrate pro Minute (4.5 / 15) statt pro Stunde.~%50%25.0:0.1#Teilpunkte: 25.0 ist die Brutto-Ankunftsrate am Eingang ohne Berücksichtigung der abgewiesenen Teile.}
+**a)** Rekonstruieren Sie die **Ankunftsrate $\lambda$** der Exponentialverteilung in **Ankünften pro Minute ($\text{min}^{-1}$)**: {1:NUMERICAL:=0.25:0.01#Exakt! Mit -ln(1 - 0.50) = ln(2) = 0.6931 folgt lambda = 0.6931 / 2.772 = 0.25 min^-1.~%50%4.0:0.1#Teilpunkte: 4.0 min ist der Kehrwert (mittlere Zwischenankunftszeit E[T] = 1 / lambda) statt der Rate lambda.~%50%0.50:0.02#Teilpunkte: 0.50 entsteht, wenn u = 0.50 ohne den natürlichen Logarithmus durch Delta t geteilt wird.}
 
-**b)** Berechnen Sie den **Anteil der blockierten (abgewiesenen) Teile** $P_{\text{Block}}$ in **Prozent ($\%$)** : {1:NUMERICAL:=28.0:0.2#Richtig! Von 25 Teilen/h werden 18 angenommen, also gehen 7 Teile/h verloren: P_Block = (25 - 18) / 25 = 0.28 = 28.0 %.~%50%72.0:0.2#Teilpunkte: 72.0 % ist der Anteil der angenommenen Teile (1 - P_Block) statt der abgewiesenen Teile.~%50%0.28:0.02#Teilpunkte: 0.28 ist der Blockierungsanteil als Dezimalbruch statt in Prozent (28.0 %).}
+**b)** Wie groß ist folglich die **erwartete mittlere Zwischenankunftszeit $E[T]$** dieses Ankunftsprozesses in **Minuten ($\text{min}$)**? {1:NUMERICAL:=4.0:0.1#Richtig! Für eine Exponentialverteilung beträgt der Erwartungswert E[T] = 1 / lambda = 1 / 0.25 = 4.0 min.~%50%2.0:0.05#Teilpunkte: 2.0 entsteht, wenn fälschlich der Median (ln(2)/lambda) bzw. 0.5 / lambda gerechnet wird.~%50%0.25:0.01#Teilpunkte: 0.25 ist die Rate lambda in min^-1 statt der mittleren Zwischenankunftszeit E[T] = 1 / lambda.}
 
 
 **Musterherleitung & Gesamt-Feedback:**
 
 **Musterherleitung:**
 
-  * **Effektive Ankunftsrate:** Mit $\bar{W} = 15{,}0\,\text{min} = 0{,}25\,\text{h}$ liefert Little's Gesetz $\lambda_{\text{eff}} = \frac{\bar{L}}{\bar{W}} = \frac{4{,}5}{0{,}25\,\text{h}} = \mathbf{18{,}0\,\text{Teile/h}}$.
+  * **Ankunftsrate $\lambda$:** Aus $\Delta t = -\frac{\ln(1 - u)}{\lambda}$ folgt mit $1 - u = 0{,}50$: $\lambda = \frac{\ln(2)}{\Delta t} = \frac{0{,}6931}{2{,}772\,\text{min}} = \mathbf{0{,}25\,\text{min}^{-1}}$.
 
-  * **Blockierungsanteil:** Aus $\lambda_{\text{eff}} = \lambda (1 - P_{\text{Block}})$ folgt $P_{\text{Block}} = 1 - \frac{18{,}0}{25{,}0} = 0{,}28 = \mathbf{28{,}0\,\%}$.
+  * **Erwartete Zwischenankunftszeit:** $E[T] = \frac{1}{\lambda} = \frac{1}{0{,}25\,\text{min}^{-1}} = \mathbf{4{,}0\,\text{min}}$.
 
 ---
 
@@ -121,7 +121,7 @@ Bringen Sie die **vier Schritte bei der Verarbeitung eines `Arrival`-Ereignisses
 
 **Schritt 1:** [[1]] (Zeitlich nächstes Ereignis aus der FEL entnehmen)  
 
-**Schritt 2:** [[2]] (Zeitgewichtetes Integral aktualisieren und Uhr vorrücken)  
+**Schritt 2:** [[2]] (Simulationsuhr auf den Zeitstempel des Ereignisses vorrücken)  
 
 **Schritt 3:** [[3]] (Nächste Ankunft per Inversionsmethode in der FEL einplanen)  
 
@@ -129,15 +129,15 @@ Bringen Sie die **vier Schritte bei der Verarbeitung eines `Arrival`-Ereignisses
 
 **Drag-and-Drop-Bausteine (`ddwtos`):**
 * `[[1]]` (Gruppe 1): `Event ev = fel.Dequeue();`
-* `[[2]]` (Gruppe 1): `areaUnderL += L * (ev.Time - clock); clock = ev.Time;`
+* `[[2]]` (Gruppe 1): `clock = ev.Time;`
 * `[[3]]` (Gruppe 1): `fel.Enqueue(new Event(Arrival, clock + exp.Sample()), ...);`
 * `[[4]]` (Gruppe 1): `Wenn Server frei: Departure planen; sonst Queue.Enqueue(...)`
 * `[[5]]` (Gruppe 1): `clock += fixedDt; mit festem Zeitschritt vor dem Entnehmen`
-* `[[6]]` (Gruppe 1): `L += 1; vor der Aktualisierung von areaUnderL ausführen`
+* `[[6]]` (Gruppe 1): `waitTimes.Add(clock - ev.ArrivalTime); bereits beim Arrival-Ereignis`
 
 **Musterherleitung & Gesamt-Feedback:**
 
-**Ablauf:** Zuerst liefert `fel.Dequeue()` das nächste Ereignis. Danach wird die alte Fläche `L * (ev.Time - clock)` verbucht und `clock` nachgezogen, bevor die Folge-Ankunft eingeplant und der Zustand aktualisiert wird.
+**Ablauf:** Zuerst liefert `fel.Dequeue()` das nächste Ereignis. Danach wird `clock = ev.Time` gesetzt, bevor die Folge-Ankunft eingeplant und der Server- bzw. Warteschlangenzustand aktualisiert wird.
 
 ---
 
