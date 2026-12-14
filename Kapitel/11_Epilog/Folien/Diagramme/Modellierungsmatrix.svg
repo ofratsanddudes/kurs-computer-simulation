@@ -1,1 +1,153 @@
-<svg id="my-svg" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="flowchart" style="max-width: 1346px; background-color: white;" viewBox="0 0 1346 369" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#my-svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:20px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#my-svg .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#my-svg .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#my-svg .error-icon{fill:#552222;}#my-svg .error-text{fill:#552222;stroke:#552222;}#my-svg .edge-thickness-normal{stroke-width:1px;}#my-svg .edge-thickness-thick{stroke-width:3.5px;}#my-svg .edge-pattern-solid{stroke-dasharray:0;}#my-svg .edge-thickness-invisible{stroke-width:0;fill:none;}#my-svg .edge-pattern-dashed{stroke-dasharray:3;}#my-svg .edge-pattern-dotted{stroke-dasharray:2;}#my-svg .marker{fill:#333333;stroke:#333333;}#my-svg .marker.cross{stroke:#333333;}#my-svg svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:20px;}#my-svg p{margin:0;}#my-svg .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#my-svg .cluster-label text{fill:#333;}#my-svg .cluster-label span{color:#333;}#my-svg .cluster-label span p{background-color:transparent;}#my-svg .label text,#my-svg span{fill:#333;color:#333;}#my-svg .node rect,#my-svg .node circle,#my-svg .node ellipse,#my-svg .node polygon,#my-svg .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#my-svg .rough-node .label text,#my-svg .node .label text,#my-svg .image-shape .label,#my-svg .icon-shape .label{text-anchor:middle;}#my-svg .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#my-svg .rough-node .label,#my-svg .node .label,#my-svg .image-shape .label,#my-svg .icon-shape .label{text-align:center;}#my-svg .node.clickable{cursor:pointer;}#my-svg .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#my-svg .arrowheadPath{fill:#333333;}#my-svg .edgePath .path{stroke:#333333;stroke-width:2.0px;}#my-svg .flowchart-link{stroke:#333333;fill:none;}#my-svg .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#my-svg .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#my-svg .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#my-svg .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#my-svg .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#my-svg .cluster text{fill:#333;}#my-svg .cluster span{color:#333;}#my-svg div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:20px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#my-svg .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#my-svg rect.text{fill:none;stroke-width:0;}#my-svg .icon-shape,#my-svg .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#my-svg .icon-shape p,#my-svg .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#my-svg .icon-shape rect,#my-svg .image-shape rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#my-svg .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#my-svg .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#my-svg :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><marker id="my-svg_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><g class="root"><g class="clusters"/><g class="edgePaths"><path d="M648,184.5L652.167,184.5C656.333,184.5,664.667,184.5,673,184.5C681.333,184.5,689.667,184.5,693.833,184.5L698,184.5" id="L_KONT_DISK_0" class="edge-thickness-invisible edge-pattern-solid" style=";" data-edge="true" data-et="edge" data-id="L_KONT_DISK_0" data-points="W3sieCI6NjQ4LCJ5IjoxODQuNX0seyJ4Ijo2NzMsInkiOjE4NC41fSx7IngiOjY5OCwieSI6MTg0LjV9XQ=="/></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="L_KONT_DISK_0" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g class="root" transform="translate(690, 0)"><g class="clusters"><g class="cluster" id="DISK" data-look="classic"><rect style="fill:#fff8e1 !important;stroke:#f57f17 !important;stroke-width:2px !important" x="8" y="8" width="640" height="353"/><g class="cluster-label" transform="translate(228, 8)"><foreignObject width="200" height="60"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p>Diskreter &amp; Hybrider Zustandsraum</p></span></div></foreignObject></g></g></g><g class="edgePaths"/><g class="edgeLabels"/><g class="nodes"><g class="node default" id="flowchart-M_Disk-2" transform="translate(173, 184.5)"><rect class="basic label-container" style="fill:#fffde7 !important;stroke:#f57f17 !important;stroke-width:1.5px !important" x="-130" y="-139" width="260" height="278"/><g class="label" style="" transform="translate(-100, -124)"><rect/><foreignObject width="200" height="248"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p><b>Diskrete Modelle (Kap. 9)</b><br />• <i>Zeit:</i> Getaktet t<sub>k</sub> / Events t<sub>e</sub><br />• <i>Zustand:</i> Zählbar s ∈ S<br />• <i>Solver:</i> Next-Event-Time, DEVS</p></span></div></foreignObject></g></g><g class="node default" id="flowchart-M_Hybr-3" transform="translate(483, 184.5)"><rect class="basic label-container" style="fill:#f3e5f5 !important;stroke:#8e24aa !important;stroke-width:1.5px !important" x="-130" y="-135" width="260" height="270"/><g class="label" style="" transform="translate(-100, -120)"><rect/><foreignObject width="200" height="240"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p><b>Hybride Modelle (Kap. 10)</b><br />• <i>Zeit:</i> Phasen stetig + Eventsprünge<br />• <i>Zustand:</i> (x(t), m) ∈ ℝⁿ × M<br />• <i>Solver:</i> Integrator + Zero-Crossing</p></span></div></foreignObject></g></g></g></g><g class="root" transform="translate(0, 4)"><g class="clusters"><g class="cluster" id="KONT" data-look="classic"><rect style="fill:#f0f4f8 !important;stroke:#004B96 !important;stroke-width:2px !important" x="8" y="8" width="640" height="345"/><g class="cluster-label" transform="translate(228, 8)"><foreignObject width="200" height="90"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p>Kontinuierlicher Zustandsraum (x ∈ ℝⁿ)</p></span></div></foreignObject></g></g></g><g class="edgePaths"/><g class="edgeLabels"/><g class="nodes"><g class="node default" id="flowchart-M_Stat-0" transform="translate(173, 180.5)"><rect class="basic label-container" style="fill:#e8f4fd !important;stroke:#004B96 !important;stroke-width:1.5px !important" x="-130" y="-135" width="260" height="270"/><g class="label" style="" transform="translate(-100, -120)"><rect/><foreignObject width="200" height="240"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p><b>Statische Modelle (Kap. 7)</b><br />• <i>Zeit:</i> Zeitinvariant / Stationär<br />• <i>Mathematik:</i> A·x = b, f(x) = 0<br />• <i>Solver:</i> LU-Zerlegung, Math.NET</p></span></div></foreignObject></g></g><g class="node default" id="flowchart-M_Kont-1" transform="translate(483, 180.5)"><rect class="basic label-container" style="fill:#e8f8f5 !important;stroke:#00897b !important;stroke-width:1.5px !important" x="-130" y="-135" width="260" height="270"/><g class="label" style="" transform="translate(-100, -120)"><rect/><foreignObject width="200" height="240"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p><b>Kontinuierliche Modelle (Kap. 8)</b><br />• <i>Zeit:</i> Kontinuierlich t ∈ ℝ<br />• <i>Mathematik:</i> dx/dt = f(x, u, t)<br />• <i>Solver:</i> Euler, Heun, RK4</p></span></div></foreignObject></g></g></g></g></g></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 420" width="1080" height="420">
+  <defs>
+    <!-- @svg-palette-defs:start -->
+    <linearGradient id="grad-sem-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="grad-sem-primary-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f9ff" />
+      <stop offset="100%" stop-color="#bae6fd" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0369a1" />
+      <stop offset="100%" stop-color="#075985" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb" />
+      <stop offset="100%" stop-color="#fef3c7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#92400e" />
+    </linearGradient>
+    <linearGradient id="grad-sem-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5f3ff" />
+      <stop offset="100%" stop-color="#ede9fe" />
+    </linearGradient>
+    <linearGradient id="grad-sem-accent-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#6d28d9" />
+    </linearGradient>
+    <linearGradient id="grad-sem-muted" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+    <linearGradient id="grad-sem-muted-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <!-- @svg-palette-defs:end -->
+    <marker id="arr-neutral" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="sem-neutral-fill" d="M 0 1.5 L 8 5 L 0 8.5 z" />
+    </marker>
+  </defs>
+  <style>
+    
+/* @svg-palette:start */
+      .sem-primary { fill: url(#grad-sem-primary); stroke: #2563eb; }
+      .sem-primary-bg { fill: url(#grad-sem-primary); stroke: none; }
+      .sem-primary-stroke { stroke: #2563eb; }
+      .sem-primary-fill { fill: url(#grad-sem-primary-fill); }
+      .sem-primary-text { fill: #1e40af; }
+      .sem-info { fill: url(#grad-sem-info); stroke: #0369a1; }
+      .sem-info-bg { fill: url(#grad-sem-info); stroke: none; }
+      .sem-info-stroke { stroke: #0369a1; }
+      .sem-info-fill { fill: url(#grad-sem-info-fill); }
+      .sem-info-text { fill: #075985; }
+      .sem-warning { fill: url(#grad-sem-warning); stroke: #b45309; }
+      .sem-warning-bg { fill: url(#grad-sem-warning); stroke: none; }
+      .sem-warning-stroke { stroke: #b45309; }
+      .sem-warning-fill { fill: url(#grad-sem-warning-fill); }
+      .sem-warning-text { fill: #92400e; }
+      .sem-accent { fill: url(#grad-sem-accent); stroke: #7c3aed; }
+      .sem-accent-bg { fill: url(#grad-sem-accent); stroke: none; }
+      .sem-accent-stroke { stroke: #7c3aed; }
+      .sem-accent-fill { fill: url(#grad-sem-accent-fill); }
+      .sem-accent-text { fill: #6d28d9; }
+      .sem-muted { fill: url(#grad-sem-muted); stroke: #94a3b8; }
+      .sem-muted-bg { fill: url(#grad-sem-muted); stroke: none; }
+      .sem-muted-stroke { stroke: #94a3b8; }
+      .sem-muted-fill { fill: url(#grad-sem-muted-fill); }
+      .sem-muted-text { fill: #334155; }
+      .sem-neutral { fill: url(#grad-sem-neutral); stroke: #334155; }
+      .sem-neutral-bg { fill: url(#grad-sem-neutral); stroke: none; }
+      .sem-neutral-stroke { stroke: #334155; }
+      .sem-neutral-fill { fill: url(#grad-sem-neutral-fill); }
+      .sem-neutral-text { fill: #0f172a; }
+      /* @svg-palette:end */
+text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .hdr { font-size: 16px; font-weight: 700; }
+    .lbl { font-size: 14px; font-weight: 600; }
+    .val { font-size: 14px; font-weight: 700; font-family: Consolas, "Courier New", monospace; }
+    .sub { font-size: 13px; font-weight: 500; }
+  </style>
+
+  <!-- Achsen -->
+  <line class="sem-neutral-stroke" x1="170" y1="355" x2="1045" y2="355" stroke-width="2.5" marker-end="url(#arr-neutral)" />
+  <line class="sem-neutral-stroke" x1="170" y1="355" x2="170" y2="25" stroke-width="2.5" marker-end="url(#arr-neutral)" />
+
+  <text class="hdr sem-neutral-text" x="610" y="405" text-anchor="middle">Zeitverhalten</text>
+  <text class="hdr sem-neutral-text" x="30" y="190" text-anchor="middle" transform="rotate(-90 30 190)">Zustandsraum</text>
+
+  <!-- X-Achsen-Kategorien -->
+  <text class="lbl sem-neutral-text" x="280" y="378" text-anchor="middle">Zeitinvariant</text>
+  <text class="lbl sem-neutral-text" x="500" y="378" text-anchor="middle">Stetig (t &#8712; &#8477;)</text>
+  <text class="lbl sem-neutral-text" x="720" y="378" text-anchor="middle">Diskret (Ereignisse)</text>
+  <text class="lbl sem-neutral-text" x="940" y="378" text-anchor="middle">Stetig + Events</text>
+
+  <!-- Y-Achsen-Kategorien -->
+  <text class="lbl sem-neutral-text" x="155" y="295" text-anchor="end">Kontinuierlich</text>
+  <text class="sub sem-muted-text" x="155" y="313" text-anchor="end">(x &#8712; &#8477;&#8319;)</text>
+
+  <text class="lbl sem-neutral-text" x="155" y="185" text-anchor="end">Abz&#228;hlbar</text>
+  <text class="sub sem-muted-text" x="155" y="203" text-anchor="end">(s &#8712; S)</text>
+
+  <text class="lbl sem-neutral-text" x="155" y="75" text-anchor="end">Gemischt</text>
+  <text class="sub sem-muted-text" x="155" y="93" text-anchor="end">(x_c, m)</text>
+
+  <!-- Hilfslinien Gitter -->
+  <line class="sem-muted-stroke" x1="170" y1="245" x2="1035" y2="245" stroke-width="1.2" stroke-dasharray="5,5" />
+  <line class="sem-muted-stroke" x1="170" y1="135" x2="1035" y2="135" stroke-width="1.2" stroke-dasharray="5,5" />
+  <line class="sem-muted-stroke" x1="390" y1="35" x2="390" y2="355" stroke-width="1.2" stroke-dasharray="5,5" />
+  <line class="sem-muted-stroke" x1="610" y1="35" x2="610" y2="355" stroke-width="1.2" stroke-dasharray="5,5" />
+  <line class="sem-muted-stroke" x1="830" y1="35" x2="830" y2="355" stroke-width="1.2" stroke-dasharray="5,5" />
+
+  <!-- Karte 1: Statisch -->
+  <rect class="sem-info" x="185" y="255" width="190" height="88" rx="10" stroke-width="2.2" />
+  <text class="hdr sem-info-text" x="280" y="280" text-anchor="middle">1. Statisch (Kap. 7)</text>
+  <text class="val sem-info-text" x="280" y="303" text-anchor="middle">A &#183; x = b</text>
+  <text class="sub sem-neutral-text" x="280" y="326" text-anchor="middle">Fachwerk, Gleichgewicht</text>
+
+  <!-- Karte 2: Kontinuierlich -->
+  <rect class="sem-primary" x="405" y="255" width="190" height="88" rx="10" stroke-width="2.2" />
+  <text class="hdr sem-primary-text" x="500" y="280" text-anchor="middle">2. Kontinuierlich (Kap. 8)</text>
+  <text class="val sem-primary-text" x="500" y="303" text-anchor="middle">dx/dt = f(t, x, u)</text>
+  <text class="sub sem-neutral-text" x="500" y="326" text-anchor="middle">Federpendel, Euler / RK4</text>
+
+  <!-- Karte 3: Diskret -->
+  <rect class="sem-warning" x="625" y="145" width="190" height="88" rx="10" stroke-width="2.2" />
+  <text class="hdr sem-warning-text" x="720" y="170" text-anchor="middle">3. Diskret (Kap. 9)</text>
+  <text class="val sem-warning-text" x="720" y="193" text-anchor="middle">s_k+1 = &#948;(s_k, e)</text>
+  <text class="sub sem-neutral-text" x="720" y="216" text-anchor="middle">Warteschlange, DES</text>
+
+  <!-- Karte 4: Hybrid -->
+  <rect class="sem-accent" x="845" y="35" width="190" height="88" rx="10" stroke-width="2.2" />
+  <text class="hdr sem-accent-text" x="940" y="60" text-anchor="middle">4. Hybrid (Kap. 10)</text>
+  <text class="val sem-accent-text" x="940" y="83" text-anchor="middle">z(x_c) = 0 &#8594; x_c&#8314;</text>
+  <text class="sub sem-neutral-text" x="940" y="106" text-anchor="middle">Bouncing Ball, Kontakt</text>
+</svg>
