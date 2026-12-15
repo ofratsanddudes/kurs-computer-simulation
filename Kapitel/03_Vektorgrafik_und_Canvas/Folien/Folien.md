@@ -43,10 +43,10 @@ Zu Beginn (15 Min.): **Moodle-Quiz 1** (Kapitel 00–02) – danach **Live-Showc
 </div>
 <div class="two">
 
-#### Track B: Falling Sand & Lava-Simulator
-- **Hybrid-Gitter:** 5-Punkt-FDM Wärmefeld gekoppelt mit zellulärem Sand-/Lava-Automat.
-- **Performance:** Allokationsfreier Render-Loop auf `WriteableBitmap.BackBuffer` ($\ge 45\,\text{FPS}$).
-- **Stresstest:** Diffusionsfaktor überkriechen lassen oder Großbrand live auslösen.
+#### Stufe 2 – Track B: 2D-Lava- & Doom-Fire-Temperaturfeld
+- **FDM-Glutfeld:** Inhomogenes 5-Punkt-FDM mit Abkühl-/Quellterm & Basalt-Wänden.
+- **Performance:** Umschaltbare Black-Body-LUT auf `WriteableBitmap.BackBuffer` (0 B GC).
+- **Stresstest:** Abkühlrate $\gamma$ variieren oder $\alpha > \alpha_{\max}$ live über das Limit treiben.
 
 </div>
 </div>

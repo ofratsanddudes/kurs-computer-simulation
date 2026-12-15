@@ -123,8 +123,8 @@ Phase 4: [[4]]
 * `[[2]]` (Gruppe 1): `Aufstellen der kontinuierlichen Differentialgleichungen (ODE / PDE) und Randbedingungen`
 * `[[3]]` (Gruppe 1): `Zeitliche und räumliche Diskretisierung (z. B. Euler-Verfahren, 5-Punkt-Stern, CFL-Prüfung)`
 * `[[4]]` (Gruppe 1): `Implementierung in C# mit Double-Buffering und WriteableBitmap-Echtzeit-Rendering`
-* `[[5]]` (Gruppe 1): `Löschen aller Randbedingungen zur Vermeidung von Rechenaufwand`
-* `[[6]]` (Gruppe 1): `Zufälliges Würfeln der Zeitschrittweite ohne Stabilitätsprüfung`
+* `[[5]]` (Gruppe 1): `Implementierung der Visualisierung vor Festlegung des mathematischen Gleichungsmodells`
+* `[[6]]` (Gruppe 1): `Wahl der Zeitschrittweite dt allein anhand der Monitor-Bildwiederholrate ohne Stabilitätsprüfung`
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -145,7 +145,7 @@ Eine quadratische Metallplatte ohne innere Wärmequellen ist an **allen vier Au�
   * *Feedback:* Falsch. Eine Ableitung von Null bedeutet Wärmedämmung (Energieerhaltung), nicht Abkühlung auf 0 °C!
 * [ ] (0%) Die linke Hälfte bleibt dauerhaft auf 80 °C und die rechte Hälfte dauerhaft auf 20 °C stehen.
   * *Feedback:* Falsch. Im Inneren der Platte findet weiterhin Wärmeleitung vom heißen zum kalten Bereich statt, bis alle Gradienten ausgeglichen sind.
-* [ ] (0%) Die Temperatur wächst in der Plattenmitte unbegrenzt an, weil die Wärme am Rand reflektiert wird.
+* [ ] (0%) An den isolierten Rändern staut sich die Wärme, sodass dort lokale Maxima über 80 °C entstehen.
   * *Feedback:* Falsch. Nach dem 2. Hauptsatz der Thermodynamik (und dem Maximumprinzip der Wärmeleitungsgleichung) kann ohne Quellen kein neuer Maximalwert > 80 °C entstehen.
 
 **Musterherleitung & Gesamt-Feedback:**
@@ -176,8 +176,8 @@ Wie reagiert WPF zur Laufzeit auf den Aufruf von `bmp.AddDirtyRect(...)` ohne vo
   * *Feedback:* Falsch. AddDirtyRect führt kein automatisches Locking durch, sondern setzt einen bestehenden Lock-Kontext zwingend voraus.
 * [ ] (0%) Der C#-Compiler verweigert bereits zur Übersetzungszeit den Zugriff auf die Eigenschaft BackBuffer.
   * *Feedback:* Falsch. Ob Lock() zuvor aufgerufen wurde, ist eine reine Laufzeiteigenschaft und kann vom C#-Compiler nicht statisch geprüft werden.
-* [ ] (0%) Das Pixel wird statt im WriteableBitmap automatisch in der Titelleiste des Windows-Fensters gezeichnet.
-  * *Feedback:* Falsch. Es findet kein Zeichnen in fremde Fensterelemente statt, sondern die Laufzeit bricht den Aufruf mit einer InvalidOperationException ab.
+* [ ] (0%) Der Aufruf von AddDirtyRect wird stillschweigend ignoriert, sodass das Bild unverändert weiß bleibt.
+  * *Feedback:* Falsch. WPF ignoriert diesen Vertragsbruch nicht still, sondern bricht den Aufruf sofort mit einer InvalidOperationException ab.
 
 **Musterherleitung & Gesamt-Feedback:**
 

@@ -9,7 +9,7 @@
 | :--- | :--- | :--- |
 | **Stufe 1 (Basisaufgabe)** | ca. 60 Min. | `Task.Run`, `IProgress<T>`, `CancellationTokenSource` & Amdahl-Skalierung auf `MultithreadingBenchmark.sln` (`1.1`–`1.4`) |
 | **Stufe 2 – Track A (Industrie)** | ca. 3–4 h *(Wahl)* | Parallele Monte-Carlo-Toleranzanalyse für Baugruppen-Passungen |
-| **Stufe 2 – Track B (Simulation Game)** | ca. 3–4 h *(Wahl)* | Interaktive 2D-Schwarm- & Zombie-Horden-Simulation in WPF |
+| **Stufe 2 – Track B (Simulation Game)** | ca. 3–4 h *(Wahl)* | Paralleles Partikel-Schwarm-Minispiel mit Double-Buffering in WPF |
 
 > [!IMPORTANT]
 > **Technische Rahmenbedingungen**
@@ -89,7 +89,7 @@ Führt der WPF-UI-Thread eine lange Simulationsschleife direkt im Button-Click-H
 4. **Aufgabe 1.4 – Automatisierte Unit-Test-Verifikation & 5-Sekunden-Selbsttest (`dotnet test`):**
    - Führen Sie im Projektverzeichnis `Vorlage/` den Befehl `dotnet test` aus, stellen Sie sicher, dass die vorbereiteten Basis-Tests in `ThreadingTests.cs` grün durchlaufen, und ergänzen Sie dort einen eigenen Testfall `TestCustomAmdahlReference`, der die untenstehenden Kontrollwerte prüft.
    - **Selbsttest-Tipp (Golden Reference Numbers):** Prüfen Sie Ihre Amdahl-Auswertung und die Partikel-Äquivalenz gegen folgende Referenzwerte:
-     - Bei $p = 4$ Kernen und einem seriellen Anteil von $s = 0{,}10$ ($10\,\%$) ergibt sich exakt $S(4) = \frac{1}{0{,}10 + 0{,}90 / 4} = 3{,}076923$ und eine Effizienz $E(4) = 0{,}7692$ ($76{,}9\,\%$).
+     - Bei $p = 4$ Kernen und einem seriellen Anteil von $s = 0{,}25$ ($25\,\%$) ergibt sich für `TestCustomAmdahlReference` exakt $S(4) = \frac{1}{0{,}25 + 0{,}75 / 4} = 2{,}285714$ (und bei $s = 0{,}10$ exakt $S(4) = 3{,}076923$, $E(4) = 0{,}7692$).
      - Umgekehrt liefert ein gemessener Speedup von $S(8) = 5{,}128205$ bei $p = 8$ Kernen einen rekonstruierten seriellen Anteil von exakt $s = 0{,}080$ ($8{,}0\,\%$).
      - Im Partikel-Äquivalenztest (`count = 2000`, `seed = 12345`, `dt = 0.001`, 10 Schritte) dürfen `StepSequential` und `StepParallel` maximal um $10^{-12}$ abweichen.
 
@@ -100,7 +100,7 @@ Führt der WPF-UI-Thread eine lange Simulationsschleife direkt im Button-Click-H
 > **Pick your Track (Wahlmodell – KEINE Doppelbelastung!):**  
 > Wählen Sie als 2er-Team für die Hausübung **GENAU EINEN** der beiden Tracks:
 > - **Track A (Industrie):** Parallele Monte-Carlo-Toleranzanalyse & Passungsprüfung im WPF-Dashboard
-> - **Track B (Simulation Game):** Interaktive 2D-Schwarm- & Zombie-Horden-Simulation (50.000+ Agenten) in WPF
+> - **Track B (Simulation Game):** Paralleles Partikel-Schwarm-Minispiel ($100\,000$ Partikel) mit Double-Buffering in WPF
 > 
 > Beide Aufgaben basieren auf derselben TPL-Multithreading- und WPF-Entkopplungs-Methodik (`Parallel.For`, `Task.Run`, `IProgress<T>`, `CancellationToken`), erfordern denselben Arbeitsaufwand und führen zur maximalen Punktzahl (10 Punkte). Bearbeiten Sie **NUR EINEN** Track!
 
@@ -151,42 +151,42 @@ In der automatisierten Serienfertigung (z. B. Getriebe- oder Spindellagerung) ad
    - Messen Sie die Laufzeit der $10\,000\,000$ Montagen für $p \in \{1, 2, 4, \dots, P_{\max}\}$ Threads (inkl. JIT-Warmup) und stellen Sie Speedup $S(p)$, Effizienz $E(p)$ und den geschätzten seriellen Anteil $s$ in der `DataGrid`-Tabelle sowie im `README.md`-Bericht dar.
 
 
-### Track B (Simulation Game): Interaktive 2D-Schwarm- & Zombie-Horden-Simulation in WPF
+### Track B (Simulation Game): Paralleles Partikel-Schwarm-Minispiel mit Double-Buffering in WPF
 
 #### Game-Kontext:
-In modernen Crowd-Simulationen und Survival-Games müssen zehntausende autonome Agenten zeitgleich Zielverfolgung, Hindernisumgehung und gegenseitige Abstoßung berechnen. Auf einem einzelnen CPU-Kern bricht die Bildrate ein – mit `Parallel.For` und Double-Buffering erreichen Sie flüssige Echtzeit!
+In interaktiven Partikel- und Schwarm-Simulationen bewegen sich zehntausende Agenten auf einen steuerbaren Zielpunkt zu, reagieren aufeinander und zeigen lebendiges Schwarm-Rauschen. Mit `Parallel.For`, thread-lokalem `Random` und striktem Double-Buffering auf der bestehenden `MultithreadingBenchmark.sln`-Vorlage erreichen Sie flüssige Echtzeit auf allen CPU-Kernen!
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│ TRACK B: SCHWARM-VEKTORFELD & DOUBLE-BUFFERING IN WPF                  │
+│ TRACK B: PARTIKEL-SCHWARM & DOUBLE-BUFFERING IN WPF (N = 100.000)      │
 │                                                                        │
-│   Agent i liest aus StateCurrent[]:                                    │
-│     • Attraktion zum beweglichen Spieler-Zielpunkt P_target (Mausklick)│
-│     • Lokale Abstoßung / Wirbelkraft + Geschwindigkeitsbegrenzung v_max│
-│   Agent i schreibt neuen Zustand exklusiv in StateNext[i]              │
-│   Am Ende des Zeitschritts: Referenztausch Swap(ref Current, ref Next) │
+│   Partikel i liest aus StateCurrent[]:                                 │
+│     • Attraktion zum beweglichen Maus-Zielpunkt (AttractorX/Y)         │
+│     • Leichte Nachbar-Kopplung (StateCurrent[(i + 1) % N])             │
+│     • Stochastisches Schwarm-Rauschen (Random.Shared / ThreadLocal)    │
+│   Partikel i schreibt neuen Zustand exklusiv in StateNext[i]           │
+│   Am Ende des Zeitschritts: O(1)-Referenztausch Current <-> Next       │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
 #### Aufgabenstellung Track B:
 
-1. **Arbeitspaket B.1 – Agentenmodell & Schwarmdynamik ($N = 50\,000 \dots 100\,000$ Agenten):**
-   - Jeder Agent $i$ besitzt Position $\mathbf{x}_i = (x_i, y_i)$, Geschwindigkeit $\mathbf{v}_i = (v_{x,i}, v_{y,i})$ und einen Typ/Zustand (z. B. langsame vs. schnelle Agenten oder infizierte vs. fliehende Agenten).
-   - Pro Zeitschritt wirkt auf jeden Agenten:
-     - **Zielverfolgung:** Beschleunigung in Richtung des per Maus im `WriteableBitmap` steuerbaren Zielpunkts $\mathbf{P}_{\text{Target}}$.
-     - **Lokale Interaktion / Repulsionsfeld:** Abstoßung von lokalen Nachbarn (z. B. über ein schnelles räumliches 2D-Gitter / Spatial Grid oder lokale Nachbarschaftsstichprobe) sowie Abprallen an Kreishindernissen auf der Karte.
-     - **Geschwindigkeitsdämpfung & Maximalbegrenzung:** $\|\mathbf{v}_i\| \le v_{\max}$.
+1. **Arbeitspaket B.1 – Erweitertes Partikel-Schwarm-Modell ($N = 100\,000$ Partikel):**
+   - Bauen Sie direkt auf `ParticleField` ($N = 100\,000$ Partikel) aus Stufe 1 auf und erweitern Sie die Kinetik um zwei schwarmtypische Effekte:
+     - **Stochastisches Schwarm-Rauschen:** Addieren Sie pro Zeitschritt eine zufällige Störbeschleunigung $(a_{x,\text{rand}}, a_{y,\text{rand}}) \in [-a_{\text{jitter}}, +a_{\text{jitter}}]$ (z. B. $a_{\text{jitter}} = 50{,}0\,\text{m/s}^2$). Nutzen Sie zwingend `Random.Shared` oder `ThreadLocal<Random>` – niemals eine ungeschützte gemeinsame `Random`-Instanz!
+     - **Geschwindigkeitsbegrenzung:** Begrenzen Sie nach dem Euler-Cromer-Update den Geschwindigkeitsbetrag auf $\|\mathbf{v}_i\| \le v_{\max}$ (z. B. $v_{\max} = 80{,}0\,\text{m/s}$), damit der Schwarm stabil um den per Maus steuerbaren Attraktor kreist.
 
 2. **Arbeitspaket B.2 – Thread-Sicherheit durch striktes Double-Buffering:**
-   - Da Agent $i$ beim Update die Positionen anderer Agenten $j$ liest, würde direktes Überschreiben eines einzigen Arrays zu **Race Conditions (Tearing)** führen!
-   - Implementieren Sie zwei Arrays `StateCurrent[]` und `StateNext[]`: Innerhalb von `Parallel.For` wird ausschließlich aus `StateCurrent` gelesen und in `StateNext[i]` geschrieben; nach der Schleife werden die Array-Referenzen getauscht.
+   - Ergänzen Sie `ParticleField` um ein zweites Puffer-Array `ParticlesNext` (`Particle[]`), sodass Lesezustand (`StateCurrent`) und Schreibzustand (`StateNext`) strikt getrennt sind.
+   - Innerhalb von `Parallel.For` liest jeder Thread ausschließlich aus `StateCurrent` (inkl. einer leichten Schwarm-Kopplung von $5\,\%$ an das zyklische Nachbar-Partikel `StateCurrent[(i + 1) % Count]`) und schreibt das Ergebnis exklusiv nach `StateNext[i]`.
+   - Tauschen Sie am Ende jedes Zeitschritts die beiden Array-Referenzen in $O(1)$ ohne Array-Kopie.
 
-3. **Arbeitspaket B.3 – Reaktives WPF-Echtzeit-Dashboard:**
-   - Starten und stoppen Sie die Endlos-Echtzeitsimulation im Hintergrund über `await Task.Run(...)`, `IProgress<T>` und `CancellationToken` (Not-Aus).
-   - Ermöglichen Sie im laufenden Betrieb das Live-Umschalten zwischen **Sequentiell (1 Thread)** und **TPL `Parallel.For` ($p$ Threads)** sowie das Einstellen der Thread-Anzahl per Slider, sodass der drastische FPS- und Speedup-Unterschied sofort visuell im `WriteableBitmap` und in der Telemetrie sichtbar wird!
+3. **Arbeitspaket B.3 – Reaktive Live-Steuerung im WPF-Dashboard:**
+   - Nutzen Sie das bestehende WPF-Dashboard (`WriteableBitmap`, `SliderThreads`, `ChkUseParallel`, `BtnStart`, `BtnCancel`) und ermöglichen Sie eine längere Echtzeit-Laufzeit (z. B. $1\,000$ Schritte oder fortlaufend bis Not-Aus) über `await Task.Run(...)`, `IProgress<T>` und `CancellationToken`.
+   - Schalten Sie im laufenden Betrieb per Checkbox/Slider zwischen **Sequentiell (1 Thread)** und **TPL `Parallel.For` ($p$ Threads)** um und verschieben Sie den Attraktor per Mausklick, sodass der FPS- und Speedup-Unterschied sofort in `WriteableBitmap` und Telemetrie sichtbar wird.
 
 4. **Arbeitspaket B.4 – Systematische Skalierungsreihe & Amdahl-Auswertung:**
-   - Führen Sie über die `DataGrid`-Tabelle im UI eine reproduzierbare Benchmark-Skalierungsreihe über $p \in \{1, 2, 4, \dots, P_{\max}\}$ Threads durch und dokumentieren Sie Speedup $S(p)$, Effizienz $E(p)$ und den seriellen Anteil $s$ nach Amdahl in Ihrer `README.md`.
+   - Messen Sie die Laufzeit Ihrer Double-Buffering-Schwarmsimulation (z. B. $20$ Schritte auf $N = 100\,000$ Partikeln) für $p \in \{1, 2, 4, \dots, P_{\max}\}$ Threads (inkl. JIT-Warmup) über die bestehende `DataGrid`-Tabelle (`ScalingGrid`) im UI und dokumentieren Sie Speedup $S(p)$, Effizienz $E(p)$ und den seriellen Anteil $s$ nach Amdahl in Ihrer `README.md`.
 
 
 ## 5. Akzeptanzkriterien & Bewertungsrubrik (10 Punkte)

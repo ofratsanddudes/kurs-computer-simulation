@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 390" width="660" height="390">
+  <defs>
+    <!-- @svg-palette-defs:start -->
+    <linearGradient id="grad-sem-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="grad-sem-primary-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f9ff" />
+      <stop offset="100%" stop-color="#bae6fd" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0369a1" />
+      <stop offset="100%" stop-color="#075985" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4" />
+      <stop offset="100%" stop-color="#dcfce7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#166534" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb" />
+      <stop offset="100%" stop-color="#fef3c7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#92400e" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <!-- @svg-palette-defs:end -->
+    <marker id="arr-n" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="sem-neutral-fill" d="M 0 1.5 L 8 5 L 0 8.5 z"/>
+    </marker>
+    <style>
+      /* @svg-palette:start */
+      .sem-primary { fill: url(#grad-sem-primary); stroke: #2563eb; }
+      .sem-primary-bg { fill: url(#grad-sem-primary); stroke: none; }
+      .sem-primary-stroke { stroke: #2563eb; }
+      .sem-primary-fill { fill: url(#grad-sem-primary-fill); }
+      .sem-primary-text { fill: #1e40af; }
+      .sem-info { fill: url(#grad-sem-info); stroke: #0369a1; }
+      .sem-info-bg { fill: url(#grad-sem-info); stroke: none; }
+      .sem-info-stroke { stroke: #0369a1; }
+      .sem-info-fill { fill: url(#grad-sem-info-fill); }
+      .sem-info-text { fill: #075985; }
+      .sem-success { fill: url(#grad-sem-success); stroke: #15803d; }
+      .sem-success-bg { fill: url(#grad-sem-success); stroke: none; }
+      .sem-success-stroke { stroke: #15803d; }
+      .sem-success-fill { fill: url(#grad-sem-success-fill); }
+      .sem-success-text { fill: #166534; }
+      .sem-warning { fill: url(#grad-sem-warning); stroke: #b45309; }
+      .sem-warning-bg { fill: url(#grad-sem-warning); stroke: none; }
+      .sem-warning-stroke { stroke: #b45309; }
+      .sem-warning-fill { fill: url(#grad-sem-warning-fill); }
+      .sem-warning-text { fill: #92400e; }
+      .sem-neutral { fill: url(#grad-sem-neutral); stroke: #334155; }
+      .sem-neutral-bg { fill: url(#grad-sem-neutral); stroke: none; }
+      .sem-neutral-stroke { stroke: #334155; }
+      .sem-neutral-fill { fill: url(#grad-sem-neutral-fill); }
+      .sem-neutral-text { fill: #0f172a; }
+      /* @svg-palette:end */
+      text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; }
+    </style>
+  </defs>
+
+  <!-- PANEL 1: STATION isBusy -->
+  <text class="sem-primary-text" x="80" y="26" font-size="16" font-weight="700">Station (c = 1): isBusy / Belegung B(t)</text>
+
+  <!-- Y-Achse oben -->
+  <line class="sem-neutral-stroke" x1="80" y1="148" x2="80" y2="46" stroke-width="2" marker-end="url(#arr-n)"/>
+  <text class="sem-neutral-text mono" x="70" y="75" font-size="13.5" font-weight="700" text-anchor="end">true</text>
+  <text class="sem-neutral-text mono" x="70" y="148" font-size="13.5" font-weight="700" text-anchor="end">false</text>
+
+  <!-- Fläche & Stufenkurve isBusy -->
+  <rect class="sem-primary-bg" x="80" y="70" width="455" height="78"/>
+  <path class="sem-primary-stroke" d="M 80 148 L 80 70 L 535 70 L 535 148 L 600 148" fill="none" stroke-width="3"/>
+  <line class="sem-primary-stroke" x1="340" y1="70" x2="340" y2="148" stroke-width="1.8" stroke-dasharray="4,3"/>
+
+  <!-- Labels im isBusy-Block -->
+  <text class="sem-primary-text" x="275" y="114" font-size="13" font-weight="700" text-anchor="middle">K1 in Bedienung</text>
+  <text class="sem-primary-text" x="437" y="114" font-size="13" font-weight="700" text-anchor="middle">K2 in Bedienung</text>
+
+  <!-- X-Achse oben -->
+  <line class="sem-neutral-stroke" x1="80" y1="148" x2="612" y2="148" stroke-width="2" marker-end="url(#arr-n)"/>
+
+  <!-- PANEL 2: WARTESCHLANGE waitingQueue.Count -->
+  <text class="sem-warning-text" x="80" y="198" font-size="16" font-weight="700">Warteschlange: waitingQueue.Count &amp; waitTimes</text>
+
+  <!-- Y-Achse unten -->
+  <line class="sem-neutral-stroke" x1="80" y1="328" x2="80" y2="226" stroke-width="2" marker-end="url(#arr-n)"/>
+  <text class="sem-neutral-text mono" x="70" y="255" font-size="13.5" font-weight="700" text-anchor="end">1</text>
+  <text class="sem-neutral-text mono" x="70" y="328" font-size="13.5" font-weight="700" text-anchor="end">0</text>
+
+  <!-- Fläche & Stufenkurve waitingQueue -->
+  <rect class="sem-warning-bg" x="210" y="250" width="130" height="78"/>
+  <path class="sem-warning-stroke" d="M 80 328 L 210 328 L 210 250 L 340 250 L 340 328 L 600 328" fill="none" stroke-width="3"/>
+
+  <!-- Labels im waitingQueue-Block -->
+  <text class="sem-warning-text" x="275" y="282" font-size="13.5" font-weight="700" text-anchor="middle">K2 wartet</text>
+  <text class="sem-warning-text mono" x="275" y="304" font-size="13" font-weight="700" text-anchor="middle">waitTimes: 2</text>
+
+  <!-- X-Achse unten -->
+  <line class="sem-neutral-stroke" x1="80" y1="328" x2="612" y2="328" stroke-width="2" marker-end="url(#arr-n)"/>
+  <text class="sem-neutral-text mono" x="622" y="332" font-size="14" font-weight="700">clock</text>
+
+  <!-- VERTIKALE EREIGNIS-MARKIERUNGEN (je Panel getrennt, keine Titel-Kollision) -->
+  <!-- t = 0: Arrival (K1) -->
+  <line class="sem-success-stroke" x1="80" y1="54" x2="80" y2="154" stroke-width="1.6" stroke-dasharray="5,4"/>
+  <line class="sem-success-stroke" x1="80" y1="228" x2="80" y2="334" stroke-width="1.6" stroke-dasharray="5,4"/>
+  <circle class="sem-success" cx="80" cy="70" r="5" stroke-width="2"/>
+  <text class="sem-success-text mono" x="80" y="352" font-size="13.5" font-weight="700" text-anchor="middle">t=0</text>
+  <text class="sem-success-text" x="80" y="372" font-size="13" font-weight="700" text-anchor="middle">Arrival (K1)</text>
+
+  <!-- t = 2: Arrival (K2) -->
+  <line class="sem-warning-stroke" x1="210" y1="54" x2="210" y2="154" stroke-width="1.6" stroke-dasharray="5,4"/>
+  <line class="sem-warning-stroke" x1="210" y1="228" x2="210" y2="334" stroke-width="1.6" stroke-dasharray="5,4"/>
+  <circle class="sem-warning" cx="210" cy="250" r="5" stroke-width="2"/>
+  <text class="sem-warning-text mono" x="210" y="352" font-size="13.5" font-weight="700" text-anchor="middle">t=2</text>
+  <text class="sem-warning-text" x="210" y="372" font-size="13" font-weight="700" text-anchor="middle">Arrival (K2)</text>
+
+  <!-- t = 4: Departure (K1) -->
+  <line class="sem-info-stroke" x1="340" y1="54" x2="340" y2="154" stroke-width="1.6" stroke-dasharray="5,4"/>
+  <line class="sem-info-stroke" x1="340" y1="228" x2="340" y2="334" stroke-width="1.6" stroke-dasharray="5,4"/>
+  <circle class="sem-info" cx="340" cy="250" r="5" stroke-width="2"/>
+  <text class="sem-info-text mono" x="340" y="352" font-size="13.5" font-weight="700" text-anchor="middle">t=4</text>
+  <text class="sem-info-text" x="340" y="372" font-size="13" font-weight="700" text-anchor="middle">Departure (K1)</text>
+
+  <!-- t = 7: Departure (K2) -->
+  <line class="sem-neutral-stroke" x1="535" y1="54" x2="535" y2="154" stroke-width="1.6" stroke-dasharray="5,4"/>
+  <line class="sem-neutral-stroke" x1="535" y1="228" x2="535" y2="334" stroke-width="1.6" stroke-dasharray="5,4"/>
+  <circle class="sem-neutral" cx="535" cy="148" r="5" stroke-width="2"/>
+  <text class="sem-neutral-text mono" x="535" y="352" font-size="13.5" font-weight="700" text-anchor="middle">t=7</text>
+  <text class="sem-neutral-text" x="535" y="372" font-size="13" font-weight="700" text-anchor="middle">Departure (K2)</text>
+</svg>

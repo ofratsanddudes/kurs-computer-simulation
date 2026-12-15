@@ -227,7 +227,7 @@ Welche **zwei** Aussagen zur Funktionsweise des Z-Buffers und der OpenGL-Zustand
   * *Feedback:* Richtig! OpenGL verwaltet alle Rendering-Parameter als globale Zustandsmaschine über die Lebensdauer des Kontexts hinweg.
 * [x] **(50%)** Bei aktivem GL_DEPTH_TEST überschreibt ein gezeichnetes Fragment Farbe und Tiefe eines Pixels nur dann, wenn z_neu < z_buf gilt.
   * *Feedback:* Richtig! Dadurch überdecken vordere Flächen weiter entfernte Bauteile unabhängig von der Reihenfolge der Knoten im Szenengraphen.
-* [ ] (-50%) Fehlt GL_DEPTH_BUFFER_BIT in gl.Clear, korrigiert der Tiefentest zwar weiter jede Überdeckung, invertiert aber alle Flächennormalen.
+* [ ] (-50%) Fehlt GL_DEPTH_BUFFER_BIT in gl.Clear, überschreibt die neue Geometrie den alten Tiefenpuffer einfach mit den neuen Distanzwerten.
   * *Feedback:* Falsch. Ohne Löschen des Tiefenpuffers bleiben die kleinsten Tiefenwerte aus dem vorherigen Frame stehen, sodass neue Geometrie abgeschnitten wird.
 * [ ] (-50%) Der Tiefenvergleich im Z-Buffer findet bereits während gl.PushMatrix() statt und bricht verdeckte Knoten noch vor der Dreiecksberechnung ab.
   * *Feedback:* Falsch. gl.PushMatrix() sichert lediglich eine 4x4-Transformationsmatrix auf dem Stack; der Z-Buffer prüft erst gerasterte Pixel-Fragmente.

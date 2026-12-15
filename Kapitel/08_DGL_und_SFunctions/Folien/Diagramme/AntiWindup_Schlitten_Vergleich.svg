@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-45 0 570 380" width="570" height="380">
+  <desc>Anti-Windup Vergleich Linearschlitten x(t) w x_I u_max Sprungantwort</desc>
+  <defs>
+    <!-- @svg-palette-defs:start -->
+    <linearGradient id="grad-sem-success" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4" />
+      <stop offset="100%" stop-color="#dcfce7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#166534" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef2f2" />
+      <stop offset="100%" stop-color="#fee2e2" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dc2626" />
+      <stop offset="100%" stop-color="#b91c1c" />
+    </linearGradient>
+    <linearGradient id="grad-sem-card" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f1f5f9" />
+    </linearGradient>
+    <linearGradient id="grad-sem-muted" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+    <linearGradient id="grad-sem-muted-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <!-- @svg-palette-defs:end -->
+  </defs>
+  <style>
+    /* @svg-palette:start */
+      .sem-success { fill: url(#grad-sem-success); stroke: #15803d; }
+      .sem-success-bg { fill: url(#grad-sem-success); stroke: none; }
+      .sem-success-stroke { stroke: #15803d; }
+      .sem-success-fill { fill: url(#grad-sem-success-fill); }
+      .sem-success-text { fill: #166534; }
+      .sem-danger { fill: url(#grad-sem-danger); stroke: #dc2626; }
+      .sem-danger-bg { fill: url(#grad-sem-danger); stroke: none; }
+      .sem-danger-stroke { stroke: #dc2626; }
+      .sem-danger-fill { fill: url(#grad-sem-danger-fill); }
+      .sem-danger-text { fill: #991b1b; }
+      .sem-card { fill: url(#grad-sem-card); stroke: #cbd5e1; }
+      .sem-card-bg { fill: url(#grad-sem-card); stroke: none; }
+      .sem-card-stroke { stroke: #cbd5e1; }
+      .sem-card-fill { fill: #cbd5e1; }
+      .sem-card-text { fill: #1e293b; }
+      .sem-muted { fill: url(#grad-sem-muted); stroke: #94a3b8; }
+      .sem-muted-bg { fill: url(#grad-sem-muted); stroke: none; }
+      .sem-muted-stroke { stroke: #94a3b8; }
+      .sem-muted-fill { fill: url(#grad-sem-muted-fill); }
+      .sem-muted-text { fill: #334155; }
+      .sem-neutral { fill: url(#grad-sem-neutral); stroke: #334155; }
+      .sem-neutral-bg { fill: url(#grad-sem-neutral); stroke: none; }
+      .sem-neutral-stroke { stroke: #334155; }
+      .sem-neutral-fill { fill: url(#grad-sem-neutral-fill); }
+      .sem-neutral-text { fill: #0f172a; }
+      /* @svg-palette:end */
+    text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; }
+  </style>
+
+  <!-- Titel -->
+  <text class="sem-neutral-text" x="260" y="24" font-size="15.5" font-weight="700" text-anchor="middle">Linearschlitten-Sprungantwort (u_max = 3,0 N, w = 1,0 m)</text>
+
+  <!-- Gitterlinien horizontal -->
+  <line class="sem-muted-stroke" x1="30" y1="320" x2="490" y2="320" stroke-width="1" opacity="0.4" />
+  <line class="sem-muted-stroke" x1="30" y1="238.8" x2="490" y2="238.8" stroke-width="1" opacity="0.4" />
+  <line class="sem-muted-stroke" x1="30" y1="157.5" x2="490" y2="157.5" stroke-width="1.5" stroke-dasharray="5,4" />
+  <line class="sem-muted-stroke" x1="30" y1="76.3" x2="490" y2="76.3" stroke-width="1" opacity="0.4" />
+
+  <!-- Gitterlinien vertikal -->
+  <line class="sem-muted-stroke" x1="183.3" y1="60" x2="183.3" y2="320" stroke-width="1" opacity="0.35" />
+  <line class="sem-muted-stroke" x1="336.7" y1="60" x2="336.7" y2="320" stroke-width="1" opacity="0.35" />
+  <line class="sem-muted-stroke" x1="490" y1="60" x2="490" y2="320" stroke-width="1" opacity="0.35" />
+
+  <!-- Achsen -->
+  <line class="sem-neutral-stroke" x1="30" y1="60" x2="30" y2="320" stroke-width="2" />
+  <line class="sem-neutral-stroke" x1="30" y1="320" x2="490" y2="320" stroke-width="2" />
+
+  <!-- Y-Achsen-Labels -->
+  <text class="sem-neutral-text" x="22" y="324" font-size="12.5" text-anchor="end">0,0</text>
+  <text class="sem-neutral-text" x="22" y="243" font-size="12.5" text-anchor="end">0,5</text>
+  <text class="sem-neutral-text" x="22" y="162" font-size="12.5" font-weight="700" text-anchor="end">1,0</text>
+  <text class="sem-neutral-text" x="22" y="81" font-size="12.5" text-anchor="end">1,5</text>
+  <text class="sem-neutral-text" x="-26" y="190" font-size="13.5" font-weight="700" text-anchor="middle" transform="rotate(-90 -26 190)">Position x(t) [m]</text>
+
+  <!-- X-Achsen-Labels -->
+  <text class="sem-neutral-text" x="30" y="340" font-size="12.5" text-anchor="middle">0</text>
+  <text class="sem-neutral-text" x="183.3" y="340" font-size="12.5" text-anchor="middle">1,0</text>
+  <text class="sem-neutral-text" x="336.7" y="340" font-size="12.5" text-anchor="middle">2,0</text>
+  <text class="sem-neutral-text" x="490" y="340" font-size="12.5" text-anchor="middle">3,0</text>
+  <text class="sem-neutral-text" x="260" y="365" font-size="13.5" font-weight="700" text-anchor="middle">Zeit t [s]</text>
+
+  <!-- Sollwert-Label -->
+  <text class="sem-muted-text" x="485" y="175" font-size="12.5" font-weight="700" text-anchor="end">Sollwert w = 1,0 m</text>
+
+  <!-- Kurve 1: Ohne Anti-Windup (Danger) -->
+  <polyline class="sem-danger-stroke" fill="none" stroke-width="3" points="30.0,320.0 37.7,319.4 45.3,317.7 53.0,315.0 60.7,311.4 68.3,307.0 76.0,301.9 83.7,296.0 91.3,289.6 99.0,282.6 106.7,275.2 114.3,267.2 122.0,258.9 129.7,250.2 137.3,241.2 145.0,231.9 152.7,222.3 160.3,212.4 168.0,202.4 175.7,192.1 183.3,181.6 191.0,171.0 198.7,160.3 206.3,149.5 214.0,139.3 221.7,129.8 229.3,121.1 237.0,113.6 244.7,107.1 252.3,101.7 260.0,97.4 267.7,94.1 275.3,91.7 283.0,90.2 290.7,89.4 298.3,89.3 306.0,89.8 313.7,90.7 321.3,92.0 329.0,93.7 336.7,95.6 344.3,97.7 352.0,99.9 359.7,102.3 367.3,104.6 375.0,107.0 382.7,109.4 390.3,111.7 398.0,113.9 405.7,116.1 413.3,118.2 421.0,120.2 428.7,122.2 436.3,124.0 444.0,125.7 451.7,127.4 459.3,128.9 467.0,130.4 474.7,131.8 482.3,133.1 490.0,134.3" />
+
+  <!-- Kurve 2: Mit Anti-Windup Clamping (Success) -->
+  <polyline class="sem-success-stroke" fill="none" stroke-width="3" points="30.0,320.0 37.7,319.4 45.3,317.7 53.0,315.0 60.7,311.4 68.3,307.0 76.0,301.9 83.7,296.0 91.3,289.6 99.0,282.6 106.7,275.2 114.3,267.2 122.0,258.9 129.7,250.2 137.3,241.2 145.0,231.9 152.7,222.3 160.3,212.9 168.0,203.7 175.7,195.1 183.3,187.2 191.0,180.0 198.7,173.6 206.3,168.0 214.0,163.1 221.7,158.9 229.3,155.5 237.0,152.6 244.7,150.3 252.3,148.6 260.0,147.2 267.7,146.3 275.3,145.7 283.0,145.3 290.7,145.2 298.3,145.2 306.0,145.5 313.7,145.8 321.3,146.2 329.0,146.7 336.7,147.2 344.3,147.7 352.0,148.2 359.7,148.8 367.3,149.3 375.0,149.8 382.7,150.3 390.3,150.8 398.0,151.2 405.7,151.6 413.3,152.0 421.0,152.3 428.7,152.7 436.3,153.0 444.0,153.2 451.7,153.5 459.3,153.7 467.0,153.9 474.7,154.1 482.3,154.3 490.0,154.5" />
+
+  <!-- Legende oben rechts -->
+  <rect class="sem-card" x="235" y="42" width="250" height="44" rx="6" stroke-width="1.4" />
+  <line class="sem-danger-stroke" x1="246" y1="56" x2="268" y2="56" stroke-width="3" />
+  <text class="sem-danger-text" x="275" y="60" font-size="12.5" font-weight="700">Ohne Clamping (+42,0 %)</text>
+  <line class="sem-success-stroke" x1="246" y1="75" x2="268" y2="75" stroke-width="3" />
+  <text class="sem-success-text" x="275" y="79" font-size="12.5" font-weight="700">Mit Clamping (+7,6 %)</text>
+
+  <!-- Peak-Annotation -->
+  <text class="sem-danger-text" x="300" y="116" font-size="12.5" font-weight="700" text-anchor="middle">x_I = 0,68</text>
+</svg>

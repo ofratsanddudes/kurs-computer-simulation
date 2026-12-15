@@ -90,10 +90,11 @@ public static class EulerIntegrator
     // =========================================================================
 
     // =========================================================================
-    // TODO: [Stufe 2 Track B: Simulation Game - Artillery Duel mit Newton-Drag]
-    // - Erweitern Sie die Beschleunigungsfunktion um den quadratischen Luftwiderstand:
+    // TODO: [Stufe 2 Track B: Simulation Game - Retro Artillery Duel]
+    // - Nutzen Sie StepEuler und StepHeun sowie InterpolateGroundImpact (y = 0 m).
+    // - Implementieren Sie BallisticModel mit quadratischem Luftwiderstand:
     //     F_d = 0.5 * rho * Cw * A * |v_rel|^2
-    // - Berücksichtigen Sie den Relativwind v_rel = (vx - w_x, vy) sowie die Geländehöhe
-    //     h_k = y_k - y_terrain(x_k) ab Startpunkt (0 m, 20.0 m).
+    // - Berücksichtigen Sie den Relativwind v_rel = (vx - w_x, vy) ab (0 m, 0 m)
+    //   und vergleichen Sie dt in {0.01, 0.10, 0.50} s sowie w_x in {-15, 0, +15} m/s.
     // =========================================================================
 }

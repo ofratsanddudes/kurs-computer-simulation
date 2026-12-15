@@ -4,8 +4,13 @@ using HybridZeroCrossing.ZeroCrossing;
 
 namespace HybridZeroCrossing.Models
 {
+    // TODO [Stufe 2 - Track A]: Erstellen Sie hierauf aufbauend ein neues Modell (z. B. PneumaticCylinderModel : IHybridSystem)
+    // mit Kammerdrücken (p1, p2), 2 Endanschlägen (z_links, z_rechts), Endlagensensoren (S0, S1) und periodischer SPS-Taktkopplung (DiscreteSampleTime, Ts = 10 ms).
+    // TODO [Stufe 2 - Track B]: Erstellen Sie hierauf aufbauend ein neues Modell (z. B. PinballModel : IHybridSystem)
+    // mit 2D-Kugeldynamik (alpha = 6.5°), 2 aktiven Bumpern (e = 1.20), 4 Rechteckwänden (e = 0.75), periodischer ZOH-/Punkte-Abtastung (DiscreteSampleTime, Ts = 20 ms) und Auto-Abschuss.
+
     /// <summary>
-    /// Bouncing-Ball-Modell mit elastisch-plastischem Bodenkontakt und Zeno-Schutz.
+    /// Bouncing-Ball-Modell mit Zero-Crossing-Bisektion und periodischer Taktkopplung (DiscreteSampleTime / ZeroOrderHold).
     /// Zustandsvektor: x[0] = y (Höhe des Ballmittelpunkts in m), x[1] = v (Vertikalgeschwindigkeit in m/s).
     /// </summary>
     public class BouncingContactModel : IHybridSystem
@@ -14,14 +19,20 @@ namespace HybridZeroCrossing.Models
         public double Gravity { get; set; } = 9.81;              // [m/s^2]
         public double Radius { get; set; } = 0.1;                // [m]
         public double Restitution { get; set; } = 0.8;           // Stoßzahl e in [0, 1]
-        public double VStick { get; set; } = 0.05;               // Haft-/Sticking-Schwellwert [m/s] gegen Zeno-Kollaps
+        public double SamplePeriod { get; set; } = 0.05;         // Periodische Abtastzeit Ts [s] (DiscreteSampleTime)
 
         public int Dimension => 2;
         public ContactState State { get; set; } = ContactState.FreeFlight;
 
         public int BounceCount { get; private set; } = 0;
-        public double MaxPenetration { get; private set; } = 0.0;      // [m] für Stufe 1 - Aufgabe 1.1
+        public double MaxPenetration { get; private set; } = 0.0;      // [m]
         public double LastEnergyRatio { get; private set; } = 0.0;     // E_nach / E_vor beim letzten Stoß
+
+        // Diskrete Taktkopplung (ZeroOrderHold)
+        public double NextSampleTime { get; private set; } = 0.05;
+        public double[] DiscreteStates { get; } = new double[2];       // [y_ZOH, v_ZOH]
+        public int SampleCount { get; private set; } = 0;
+        public double MaxSampleTimeError { get; private set; } = 0.0;  // [s] Abweichung vom exakten Soll-Takt
 
         public void Reset(double initialHeight = 5.0, double initialVelocity = 0.0)
         {
@@ -29,18 +40,32 @@ namespace HybridZeroCrossing.Models
             BounceCount = 0;
             MaxPenetration = 0.0;
             LastEnergyRatio = 0.0;
+            NextSampleTime = SamplePeriod;
+            DiscreteStates[0] = initialHeight;
+            DiscreteStates[1] = initialVelocity;
+            SampleCount = 0;
+            MaxSampleTimeError = 0.0;
         }
 
         /// <summary>
-        /// Übt einen vertikalen Stoßimpuls (z. B. Flipperfinger / Pneumatik-Losbrechen) auf den Ball aus.
+        /// Übernimmt die kontinuierlichen Messwerte u in das diskrete Halteglied (Zero-Order Hold).
+        /// </summary>
+        public static void ZeroOrderHold(double[] dStates, double[] u)
+        {
+            dStates[0] = u[0];
+            if (dStates.Length > 1 && u.Length > 1)
+            {
+                dStates[1] = u[1];
+            }
+        }
+
+        /// <summary>
+        /// Übt einen vertikalen Stoßimpuls (z. B. Flipperfinger / manuelle Anregung) auf den Ball aus.
         /// </summary>
         public void ApplyVerticalImpulse(ref double[] x, double deltaV)
         {
-            // TODO [Stufe 1 - Aufgabe 1.2]:
-            // 1. Addieren Sie `deltaV` auf die Vertikalgeschwindigkeit `x[1]`.
-            // 2. Falls sich das System bereits im Zeno-Ruhezustand (`State == ContactState.RestingOnGround`)
-            //    befindet und `x[1] > VStick` gilt, schalten Sie den Automaten wieder in `ContactState.FreeFlight`!
             x[1] += deltaV;
+            State = ContactState.FreeFlight;
         }
 
         public double[] ComputeDerivatives(double t, double[] x)
@@ -72,7 +97,6 @@ namespace HybridZeroCrossing.Models
         /// <summary>
         /// Diskreter Reset am Schaltpunkt t*:
         /// v^+ = -e * v^-
-        /// Verhindert Zeno-Kollaps bei |v| &lt; v_stick.
         /// </summary>
         public bool ApplyDiscreteReset(ref double[] x)
         {
@@ -84,15 +108,6 @@ namespace HybridZeroCrossing.Models
             x[0] = Radius; // Exakt auf Kontaktfläche positionieren
 
             double vBefore = x[1];
-            if (Math.Abs(vBefore) < VStick)
-            {
-                // Zeno-Schutz: Umschalten auf Ruhezustand am Boden
-                x[1] = 0.0;
-                State = ContactState.RestingOnGround;
-                LastEnergyRatio = 0.0;
-                return true;
-            }
-
             // Elastischer Rückstoß: v^+ = -e * v^-
             x[1] = -Restitution * vBefore;
             double eAfter = ComputeTotalEnergy(x);
@@ -161,6 +176,56 @@ namespace HybridZeroCrossing.Models
         }
 
         /// <summary>
+        /// Führt einen hybriden Schritt mit Bisektion UND periodischer Takt-Klemmung (DiscreteSampleTime) durch.
+        /// </summary>
+        public double[] StepWithDiscreteSampleTime(double t, double[] x, double dt, out bool bounced, out bool sampled)
+        {
+            sampled = false;
+
+            // TODO [Stufe 1 - Aufgabe 1.2]:
+            // Implementieren Sie die periodische Takt-Klemmung (DiscreteSampleTime) mit ZeroOrderHold:
+            // 1. Klemmen Sie den Zeitschritt auf den nächsten Abtastzeitpunkt:
+            //    double timeStep = Math.Min(dt, NextSampleTime - t);
+            //    if (timeStep < 0.0) timeStep = 0.0;
+            //    double dtRemaining = dt - timeStep;
+            // 2. Integrieren Sie `timeStep` hybrid über `StepWithBisection(t, x, timeStep, out bounced)`.
+            // 3. Prüfen Sie, ob der Takt exakt getroffen wurde (`Math.Abs((t + timeStep) - NextSampleTime) < 1e-9`):
+            //    - Rufen Sie `ZeroOrderHold(DiscreteStates, xNext)` auf,
+            //    - setzen Sie `sampled = true; SampleCount++;`,
+            //    - aktualisieren Sie `MaxSampleTimeError` und erhöhen Sie `NextSampleTime += SamplePeriod;`.
+            // 4. Falls `dtRemaining > 1e-9`: Integrieren Sie den Restschritt `dtRemaining` ab `t + timeStep`
+            //    ebenfalls über `StepWithBisection(...)`, damit das globale Zeitraster `dt` erhalten bleibt!
+
+            // Platzhalter (ungeklemmt): überspringt exakte Takte bis Aufgabe 1.2 implementiert ist.
+            return StepUnclampedSampling(t, x, dt, out bounced, out sampled);
+        }
+
+        /// <summary>
+        /// Vergleichsverfahren ohne Takt-Klemmung: zeigt verpasste bzw. verjitterte Abtastzeitpunkte.
+        /// </summary>
+        public double[] StepUnclampedSampling(double t, double[] x, double dt, out bool bounced, out bool sampled)
+        {
+            sampled = false;
+            double[] xNext = StepWithBisection(t, x, dt, out bounced);
+            double tNext = t + dt;
+
+            if (tNext >= NextSampleTime - 1e-9)
+            {
+                double error = Math.Abs(tNext - NextSampleTime);
+                if (error > MaxSampleTimeError) MaxSampleTimeError = error;
+                ZeroOrderHold(DiscreteStates, xNext);
+                sampled = true;
+                SampleCount++;
+                while (NextSampleTime <= tNext + 1e-9)
+                {
+                    NextSampleTime += SamplePeriod;
+                }
+            }
+
+            return xNext;
+        }
+
+        /// <summary>
         /// Führt einen naiven Festschritt ohne Wurzelsuche durch (Vergleichsverfahren).
         /// </summary>
         public double[] StepNaive(double t, double[] x, double h, out double penetration, out bool bounced)
@@ -173,30 +238,19 @@ namespace HybridZeroCrossing.Models
                 return new double[] { Radius, 0.0 };
             }
 
+            double eBefore = ComputeTotalEnergy(x);
             double[] xNext = BisectionRootFinder.IntegrateSubstep(this, t, x, h);
 
             if (xNext[0] <= Radius)
             {
                 penetration = Radius - xNext[0];
                 bounced = true;
+                BounceCount++;
+                if (penetration > MaxPenetration) MaxPenetration = penetration;
 
-                // TODO [Stufe 1 - Aufgabe 1.1]:
-                // 1. Zählen Sie `BounceCount++` auch im naiven Modus hoch!
-                // 2. Speichern Sie die maximale Bodenpenetration: `if (penetration > MaxPenetration) MaxPenetration = penetration;`
-                // 3. Berechnen Sie vor dem Schritt `double eBefore = ComputeTotalEnergy(x);` und nach der Geschwindigkeitsumkehr
-                //    `double eAfter = ComputeTotalEnergy(xNext);` und aktualisieren Sie `LastEnergyRatio = eAfter / eBefore;`
-                //    (damit der unphysikalische Energiefehler durch die zusätzliche Falltiefe unter dem Boden sichtbar wird)!
-
-                if (Math.Abs(xNext[1]) < VStick)
-                {
-                    xNext[0] = Radius;
-                    xNext[1] = 0.0;
-                    State = ContactState.RestingOnGround;
-                }
-                else
-                {
-                    xNext[1] = -Restitution * xNext[1]; // Stoß auf penetriertem Niveau!
-                }
+                xNext[1] = -Restitution * xNext[1]; // Stoß auf penetriertem Niveau!
+                double eAfter = ComputeTotalEnergy(xNext);
+                LastEnergyRatio = eBefore > 1e-9 ? eAfter / eBefore : 0.0;
             }
 
             return xNext;

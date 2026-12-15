@@ -133,12 +133,12 @@ Was passiert geometrisch mit einer technischen 2D-Konstruktionszeichnung, wenn m
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Kreise entarten zu Ellipsen, rechte Winkel zwischen Stäben und Maßhilfslinien gehen verloren und schräge Stablängen werden richtungsabhängig verzerrt.
   * *Feedback:* Richtig! Nur eine uniforme Skalierung (s_x = s_y = min) ist winkeltreu (konform) und erhält das Verhältnis aller Längen unabhängig von der Orientierung.
-* [ ] (0%) Die Bauteilgeometrie bleibt vollkommen winkeltreu, aber alle negativen Koordinatenwerte werden automatisch an der X-Achse gespiegelt.
-  * *Feedback:* Falsch. Solange sx und sy positiv sind, findet durch unterschiedliche Beträge keine Spiegelung, wohl aber eine massive Winkelverzerrung statt.
-* [ ] (0%) Das WPF-Layoutsystem wirft zur Laufzeit eine InvalidOperationException, sobald eine Line unterschiedliche X- und Y-Maßstäbe verwendet.
-  * *Feedback:* Falsch. WPF kennt die Bedeutung Ihrer Modellkoordinaten nicht und zeichnet die verzerrten Pixelkoordinaten ohne Fehlermeldung.
-* [ ] (0%) Alle horizontalen Stäbe werden auf die Länge Null verkürzt, während vertikale Stäbe über den oberen Bildschirmrand hinaus verschoben werden.
-  * *Feedback:* Falsch. Horizontale Stäbe füllen bei sx = Weff/dX exakt die nutzbare Breite aus, werden also nicht auf Null verkürzt.
+* [ ] (0%) Die Bauteilgeometrie wird zwar proportional gestaucht, rechte Winkel zwischen Stäben bleiben bei einer affinen Skalierung aber stets erhalten.
+  * *Feedback:* Falsch. Nur eine uniforme Skalierung (sx == sy) ist winkeltreu; unterschiedliche Maßstäbe verzerren alle schrägen Winkel im Bauteil.
+* [ ] (0%) Die Koordinatenachsen werden korrekt skaliert, jedoch verschiebt sich der Bauteil-Ursprung automatisch aus dem sichtbaren Bereich des Canvas heraus.
+  * *Feedback:* Falsch. Der Ursprung bleibt durch die Offsets sichtbar, aber die geometrischen Proportionen und Winkel werden richtungsabhängig verzerrt.
+* [ ] (0%) Horizontale und vertikale Stäbe werden korrekt dargestellt, aber die Pfeilspitzen im Screen Space verlieren ihre konstante Pixelgröße.
+  * *Feedback:* Falsch. Da Pfeilspitzen erst nach der Transformation im Screen Space konstruiert werden, behalten sie ihre Pixelgröße, während die Stäbe selbst verzerrt werden.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -164,12 +164,12 @@ Was ist die Ursache für diesen Speicher- und Performance-Einbruch?
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Es fehlt SimCanvas.Children.Clear() vor der Schleife, sodass in jedem Frame neue Line-Objekte über die alten gestapelt werden und der Visual Tree endlos wächst.
   * *Feedback:* Exakt! Im Retained Mode von WPF bleiben alle hinzugefügten Kinder dauerhaft im Speicher und werden in jedem Frame mitgerendert, bis man sie entfernt oder wiederverwendet.
-* [ ] (0%) Die foreach-Schleife kopiert das gesamte Array _bars bei jedem Durchlauf auf die Festplatte, weshalb zwingend eine rückwärts laufende for-Schleife nötig ist.
-  * *Feedback:* Falsch. Eine foreach-Schleife über ein Array oder eine Liste erzeugt keinerlei Festplattenzugriffe.
-* [ ] (0%) Die Klasse Line besitzt in WPF einen internen Hardware-Timer, der pro Instanz einen eigenen Hintergrund-Thread im Betriebssystem startet.
-  * *Feedback:* Falsch. Line ist ein UIElement auf dem UI-Thread und startet keine eigenen Threads.
-* [ ] (0%) Die Koordinaten X1 bis Y2 müssen nach dem Hinzufügen zum Canvas auf NaN gesetzt werden, damit der Garbage Collector die Linie freigeben kann.
-  * *Feedback:* Falsch. Solange die Line-Referenz in SimCanvas.Children gehalten wird, darf der Garbage Collector sie ohnehin nicht freigeben.
+* [ ] (0%) Das Zuweisen des statischen Feldes _pen an tausende Line-Objekte verhindert die Freigabe durch den Garbage Collector und blockiert den UI-Thread.
+  * *Feedback:* Falsch. Ein geteiltes, eingefrorenes Brush/Pen-Objekt ist sogar Best Practice; das Problem ist, dass die Line-Objekte selbst nie aus Children entfernt werden.
+* [ ] (0%) Das Event CompositionTarget.Rendering wird rekursiv durch jedes Hinzufügen eines Kindes zu SimCanvas.Children erneut ausgelöst (Endlosschleife).
+  * *Feedback:* Falsch. CompositionTarget.Rendering feuert synchron zum Frame-Takt (z. B. 60 Hz); die Verlangsamung entsteht durch den unbegrenzt wachsenden Visual Tree.
+* [ ] (0%) Durch das direkte Ändern von SimCanvas.Children außerhalb eines Dispatcher.Invoke-Blocks entsteht ein Speicherleck in der WPF-Renderpipeline.
+  * *Feedback:* Falsch. CompositionTarget.Rendering läuft bereits auf dem UI-Thread; das Speicherleck entsteht allein dadurch, dass alte Linien nicht gelöscht werden.
 
 **Musterherleitung & Gesamt-Feedback:**
 

@@ -225,8 +225,10 @@ public class HeatGrid
     // =========================================================================
 
     // =========================================================================
-    // TODO: [Stufe 2 Track B: Simulation Game - Falling Sand / Doom Fire]
-    // - Erweitern Sie das 200x200 Gitter um den Materie-Layer (Luft, Sand, Lava,
-    //   Stein, Holz), Gravitations-Rutschregeln und Doom-Fire-Konvektion.
+    // TODO: [Stufe 2 Track B: Simulation Game - 2D-Lava- & Doom-Fire-Temperaturfeld]
+    // - Erweitern Sie das 200x200 FDM-Gitter (_alphaMap) um Magma-Adern, adiabate
+    //   Basalt-Felsen (alpha = 0), Bodenglut-Quellterm und linearen Abkühlterm
+    //   -gamma * Dt * (T - T_inf) (ohne separaten zellulären Sand-Automaten!).
+    // - Ergänzen Sie in BitmapHeatRenderer.cs eine umschaltbare Black-Body-LUT (uint[256]).
     // =========================================================================
 }

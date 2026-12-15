@@ -16,6 +16,7 @@ Verbindliche Regeln für die Erstellung, Validierung und den Moodle-XML-Export s
 ## 1. Strikte Rückwärts-Kausalität
 
 - Jedes Quiz findet in den ersten 15 Minuten **vor** dem Theorie-Impuls des Prüfungstermins statt und darf **ausschließlich den Stoff der vorangegangenen Termine** abfragen (niemals den Stoff des aktuellen Termins, an dem das Quiz geschrieben wird!).
+- **Nur Hauptfolien (`Folien.md`), keine Anhänge (`Folien_Anhang_*.md`):** Optionale Vertiefungsanhänge dienen ausschließlich dem freiwilligen Selbststudium bzw. als Nachschlagewerk für die Hausübung und dürfen im summativen Quiz **nicht** vorausgesetzt oder abgefragt werden.
 - Prüfe vor dem Entwurf jeder Frage die **Kapitel-Abhängigkeits- & Quiz-Matrix** in `Konzept/02_*.md` und `03_*.md` auf explizit ausgeschlossene spätere Konzepte.
 
 ---
@@ -61,3 +62,4 @@ Jeder der 10 Tests besteht aus **exakt 8 Fragen (Summe: 10,0 Punkte)** und wird 
    - Alle 4 Antwortoptionen A–D einer `multichoice`-Frage müssen gleich lang und gleich detailliert formuliert sein (wird von `moodle_xml_builder.js` automatisch geprüft).
 4. **Echte Fehlkonzepte statt Scherzantworten & keine Formeln im Fragetext:**
    - Jede Falschantwort repräsentiert einen realen Studierenden- oder LLM-Denkfehler. Der Fragetext nennt nur das Szenario und gegebene Rohgrößen; Grundformeln dürfen im Fragetext niemals verraten werden.
+   - **Nahe, plausible Distraktoren statt „Strohmann“-Optionen:** Falschantworten in `multichoice` sowie Überhang-Bausteine in `ddwtos`/`gapselect` dürfen keine technisch/physikalisch absurden Effekte behaupten (z. B. falsche Einheiten-Gleichsetzungen oder fachfremde Bibliotheksfehler) und keine offensichtlichen Negativ-Signalwörter (wie „ungedrosselt“, „vor Initialisierung“) enthalten. Jeder Distraktor muss ein nahes, plausibles Fehlkonzept abbilden (z. B. Vorzeichen-, Achsen-, Reihenfolge- oder Threading-Verwechslung).

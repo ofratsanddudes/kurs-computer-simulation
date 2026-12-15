@@ -179,10 +179,10 @@ Obwohl kein einzelnes Element von zwei Threads gleichzeitig geschrieben wird, we
   * *Feedback:* Richtig! Dieses Data Race zwischen altem und neuem Zeitschritt verletzt die zeitliche Synchronität und erfordert Double-Buffering.
 * [ ] (0%) Jeder Worker-Thread erhält für das struct-Array particles eine lokale Wertkopie und schreibt nur Teile davon wieder zurück.
   * *Feedback:* Falsch. Ein Array ist ein Referenztyp auf dem Heap; alle Threads lesen und beschreiben dasselbe Array-Objekt, jedoch zu asynchronen Fortschritten innerhalb von Schritt s.
-* [ ] (0%) Durch das parallele Lesen aller Nachbarn blockieren sich die Threads in Cache-Lines gegenseitig und brechen Zeitschritte ab.
-  * *Feedback:* Falsch. False Sharing senkt lediglich die Rechengeschwindigkeit durch Cache-Kohärenzverkehr, überspringt aber keine Zeitschritte und verändert keine deterministische Summe.
-* [ ] (0%) Die innere Zuweisung an vxNew führt ohne Interlocked.Exchange zu einem Überlauf des ThreadPool-Stacks innerhalb der Schleife.
-  * *Feedback:* Falsch. Die lokale Variable vxNew liegt auf dem privaten Thread-Stack und verursacht weder Race Conditions noch Stack-Überläufe.
+* [ ] (0%) Durch False Sharing beim parallelen Schreiben in benachbarte Array-Elemente gehen einzelne Positions-Updates verloren.
+  * *Feedback:* Falsch. False Sharing senkt lediglich die Rechengeschwindigkeit durch Cache-Kohärenzverkehr, verursacht aber keine falschen Ergebnisse.
+* [ ] (0%) Die lokale Variable vxNew wird vom Compiler im Heap geteilt, sodass benachbarte Threads sich gegenseitig die neue Geschwindigkeit überschreiben.
+  * *Feedback:* Falsch. Die lokale Variable vxNew liegt auf dem privaten Thread-Stack jedes Workers und wird nicht zwischen Threads geteilt.
 
 **Musterherleitung & Gesamt-Feedback:**
 

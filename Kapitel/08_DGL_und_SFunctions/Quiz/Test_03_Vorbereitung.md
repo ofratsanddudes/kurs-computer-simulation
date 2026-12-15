@@ -127,7 +127,7 @@ Ordnen Sie den vier Fehlerbildern einer mehrkernigen WPF-Partikelsimulation jewe
 * Ein abgebrochener Simulationslauf hinterlässt halbfertige Zustände, weil der Worker abrupt von außen beendet werden soll $\to$ **Kooperative Prüfung mittels CancellationTokenSource und OperationCanceledException**
 * Parallele Monte-Carlo-Läufe korrumpieren einen gemeinsam genutzten Zufallsgenerator lautlos zu dauerhaften Nullwerten $\to$ **Thread-isolierte Instanzen via ThreadLocal<Random> oder Random.Shared**
 * *(Überhang-Distraktor)* $\to$ Synchrones lock-Objekt auf das gesamte Partikel-Array in jedem Einzelschritt
-* *(Überhang-Distraktor)* $\to$ Ungedrosselte Fortschrittsmeldungen pro Partikel in einer Millionen-Schleife
+* *(Überhang-Distraktor)* $\to$ Fortschrittsmeldungen über IProgress<T> in jedem einzelnen Partikelschritt der Schleife
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -188,8 +188,8 @@ Welche exakte Zustandsursache führt zum Verschwinden der gesamten 3D-Szene?
   * *Feedback:* Falsch. Unmittelbar vor gl.Perspective wird gl.LoadIdentity() im Projektions-Stack aufgerufen; erst das fehlende Umschalten auf GL_MODELVIEW zerstört die Projektion.
 * [ ] (0%) Bei einem Querformatfenster wird das Seitenverhältnis aspect größer als eins, was bei 45 Grad Öffnungswinkel zu einer nahen Clipping-Abschneidung führt.
   * *Feedback:* Falsch. Für übliche Breitbildfenster gilt aspect > 1.0 völlig regulär und passt lediglich den horizontalen Bildausschnitt an das Fenster an.
-* [ ] (0%) Das Resize-Ereignis läuft in WPF auf einem separaten Render-Thread ab und leert beim Verlassen den gemeinsamen Depth Buffer des Hauptfensters.
-  * *Feedback:* Falsch. Alle SharpGL-Events laufen auf demselben UI-Thread; außerdem verstellt Resized hier keinen Tiefenpuffer, sondern lässt den MatrixMode im Projektionszustand.
+* [ ] (0%) Nach gl.Perspective in Resized bleibt der Tiefenpuffer auf die alte Fenstergröße skaliert und verwirft alle neu gerasterten Fragmente.
+  * *Feedback:* Falsch. SharpGL passt den Viewport beim Resize automatisch an; die Szene verschwindet, weil der aktive MatrixMode in GL_PROJECTION stehen bleibt.
 
 **Musterherleitung & Gesamt-Feedback:**
 

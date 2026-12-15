@@ -209,9 +209,12 @@ namespace MultithreadingBenchmark.Simulation
         // - Nutzen Sie thread-lokale Zähler und Interlocked.Add für die Ausschussquote und Histogramm-Bins.
         // - Melden Sie den Fortschritt via IProgress<T> an die WPF-ProgressBar und unterstützen Sie CancellationToken!
 
-        // TODO [Stufe 2 Track B - Simulation Game: Boids & Zombie-Horde in WPF]:
-        // - Simulieren Sie 50.000 - 100.000 autonome Agenten mit Nachbarschafts-Abstoßung und Zielverfolgung.
-        // - Verwenden Sie striktes Double-Buffering (StateCurrent[] -> StateNext[]), um Race Conditions zu verhindern.
-        // - Vergleichen Sie im reaktiven WPF-Dashboard live die Framerate (FPS) zwischen Single-Thread und Parallel.For!
+        // TODO [Stufe 2 Track B - Simulation Game: Paralleles Partikel-Schwarm-Minispiel mit Double-Buffering]:
+        // - Erweitern Sie ParticleField um ein zweites Array ParticlesNext (StateCurrent -> StateNext)
+        //   mit O(1)-Referenztausch am Ende jedes Zeitschritts.
+        // - Ergänzen Sie stochastisches Schwarm-Rauschen über Random.Shared oder ThreadLocal<Random>
+        //   (NIEMALS gemeinsames Random ohne Lock!), leichte Nachbar-Kopplung über StateCurrent[(i + 1) % Count]
+        //   und eine Geschwindigkeitsbegrenzung ||v_i|| <= v_max.
+        // - Messen Sie im bestehenden WPF-Dashboard (ScalingGrid) die Amdahl-Skalierungsreihe über p = 1..P_max Threads.
     }
 }

@@ -127,8 +127,8 @@ Ordnen Sie die folgenden technischen Simulationsaufgaben der jeweils treffendste
 * Freier Fall eines starren Körpers unter konstanter Schwerkraft mit gewöhnlicher Differentialgleichung. $\to$ **Dynamisches, zeitkontinuierliches System mit konzentrierten Parametern**
 * Simulation einer Fertigungsstraße mit zufälligen Bearbeitungsdauern und Maschinenausfällen. $\to$ **Stochastisches, ereignisdiskretes System**
 * Springender Ball mit kontinuierlicher Flugphase und schlagartiger Geschwindigkeitsumkehr am Boden. $\to$ **Hybrides System (kombiniert kontinuierlich und ereignisdiskret)**
-* *(Überhang-Distraktor)* $\to$ Rein qualitatives Verbalmodell ohne mathematische Zustandsgrößen
-* *(Überhang-Distraktor)* $\to$ Zeitloses System ohne Eingangs- oder Ausgangsgrößen
+* *(Überhang-Distraktor)* $\to$ Deterministisches, zeitdiskretes System mit verteilten Parametern
+* *(Überhang-Distraktor)* $\to$ Stochastisches, zeitkontinuierliches System mit verteilten Parametern
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -147,12 +147,12 @@ Warum wird für die Echtzeit-Darstellung eines $500 \times 500$-Temperaturfeldes
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Ein WriteableBitmap aktualisiert ein flaches Byte-Array ohne Layout- und Objekt-Overhead pro Zelle.
   * *Feedback:* Richtig! Statt 250.000 DependencyObjects im Retained-Mode-Szenengraphen zu verwalten, werden beim WriteableBitmap nur 1 MB Rohdaten im RAM geändert.
-* [ ] (0%) Ein WPF-Canvas unterstützt technisch maximal 256 Kind-Elemente und wirft darüber eine Exception.
-  * *Feedback:* Falsch. Es gibt kein hartes Limit von 256 Elementen im Canvas; das Problem bei 250.000 Objekten ist der massive Speicher- und Render-Thread-Overhead.
-* [ ] (0%) Die Klasse WriteableBitmap löst die partielle Wärmeleitungsgleichung automatisch im Grafiktreiber.
-  * *Feedback:* Falsch. WriteableBitmap stellt lediglich einen schnellen Pixelpuffer bereit; die numerische FDM-Berechnung erfolgt weiterhin im C#-Code.
-* [ ] (0%) Einzelne Rectangle-Elemente können in WPF grundsätzlich nur in Graustufen statt in Farbe dargestellt werden.
-  * *Feedback:* Falsch. Jedes Rectangle unterstützt beliebige SolidColorBrushes, ist aber als einzelnes UIElement für hunderttausende Pixel viel zu schwergewichtig.
+* [ ] (0%) Ein WPF-Canvas speichert Rectangle-Koordinaten nur als Ganzzahlen und verliert die Gitterpräzision.
+  * *Feedback:* Falsch. Canvas.SetLeft und Canvas.SetTop akzeptieren double-Werte; das Problem bei 250.000 Objekten ist der massive Visual-Tree- und Layout-Overhead.
+* [ ] (0%) Ein WriteableBitmap umgeht das WPF-Threading-Modell und erlaubt direkten UI-Zugriff aus beliebigen Threads.
+  * *Feedback:* Falsch. WriteableBitmap bleibt an den UI-Thread gebunden (Lock/Unlock); sein Vorteil ist das Vermeiden von 250.000 DependencyObjects im Szenengraphen.
+* [ ] (0%) Einzelne Rectangle-Elemente unterstützen kein Hardware-Rendering, sodass DirectX nur für Bitmaps aktiv wird.
+  * *Feedback:* Falsch. Auch Shapes im Canvas werden über DirectX gerendert, aber die Verwaltung von 250.000 einzelnen UIElement-Objekten überlastet CPU und GC.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -177,8 +177,8 @@ Warum implementiert dieser zweizeilige Code **nicht** das mathematische explizit
   * *Feedback:* Richtig! Da x in Zeile 1 in-place überschrieben wurde, berechnet Zeile 2 die Beschleunigung mit x_{n+1} statt x_n (das entspricht dem symplektischen Euler).
 * [ ] (0%) Die Zeitschrittweite dt muss beim expliziten Euler-Verfahren in beiden Zeilen quadriert werden.
   * *Feedback:* Falsch. Beim Euler-Verfahren 1. Ordnung geht die Schrittweite dt linear ein: y_{n+1} = y_n + dt * f(y_n).
-* [ ] (0%) In C# wird die zweite Zeile vor der ersten ausgeführt, weil Multiplikationen höhere Priorität haben.
-  * *Feedback:* Falsch. Anweisungen (Statements), die durch Semikolon getrennt sind, werden in C# strikt sequenziell von oben nach unten ausgeführt.
+* [ ] (0%) Die erste Zeile muss mit v / 2.0 rechnen, da sich die Geschwindigkeit während dt linear ändert.
+  * *Feedback:* Falsch. Beim expliziten Euler bleibt die Steigung über den Schritt konstant (v_n); die Mittelung gehört zum Heun-Verfahren (RK2).
 * [ ] (0%) Das Minuszeichen in der zweiten Zeile muss für eine rücktreibende Federkraft zwingend ein Plus sein.
   * *Feedback:* Falsch. Eine rücktreibende Federkraft wirkt immer entgegen der Auslenkung x (F = -c*x), das Minuszeichen ist physikalisch völlig korrekt.
 
@@ -197,7 +197,7 @@ In einer expliziten 2D-Wärmeleitungssimulation wird die räumliche Maschenweite
 **Antwortoptionen (Multiple-Select):**
 * [x] **(50%)** Die Anzahl der zu berechnenden Gitterzellen im zweidimensionalen Gebiet vervierfacht sich.
   * *Feedback:* Richtig! Da sowohl nx als auch ny verdoppelt werden, steigt die Knotenanzahl im 2D-Gebiet um den Faktor 2 * 2 = 4.
-* [x] **(50%)** Wegen der viermal kleineren maximalen Zeitschrittweite vervielfacht sich der Gesamtrechenaufwand um Faktor 16.
+* [x] **(50%)** Wegen der viermal kleineren Zeitschrittweite steigt der Gesamtrechenaufwand um den Faktor 16.
   * *Feedback:* Richtig! 4-mal so viele Gitterknoten kombiniert mit 4-mal so vielen Zeitschritten (dt_max ~ dx^2) ergibt den Faktor 4 * 4 = 16 an Rechenoperationen.
 * [ ] (-50%) Die maximal zulässige Zeitschrittweite dt_max darf bei feinerem Gitter doppelt so groß gewählt werden.
   * *Feedback:* Falsch! Aus dt_max = dx^2 / (4 * alpha) folgt, dass sich dt_max bei halbiertem dx auf ein Viertel reduziert.

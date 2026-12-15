@@ -86,11 +86,11 @@ LayoutHelpers.CalculateLayout(graph, [[3]], null);
 * `[[2]]` (Gruppe 2): `SugiyamaLayoutSettings`
 * `[[3]]` (Gruppe 3): `settings`
 * `[[4]]` (Gruppe 1): `graph`
-* `[[5]]` (Gruppe 1): `"Pumpe"`
-* `[[6]]` (Gruppe 2): `WriteableBitmap`
-* `[[7]]` (Gruppe 2): `WelfordStatistics`
+* `[[5]]` (Gruppe 1): `nodePumpe`
+* `[[6]]` (Gruppe 2): `MdsLayoutSettings`
+* `[[7]]` (Gruppe 2): `FastIncrementalLayoutSettings`
 * `[[8]]` (Gruppe 3): `nodePumpe`
-* `[[9]]` (Gruppe 3): `new Canvas()`
+* `[[9]]` (Gruppe 3): `new GeometryGraph()`
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -107,8 +107,8 @@ Ordnen Sie den vier mathematischen Ausdrücken aus Kapitel 03 jeweils ihre exakt
 * yScreen = canvasHeight - (offsetY + (yWorld - yMin) * s) $\to$ **Transformation der vertikalen Weltkoordinate inklusive Invertierung der WPF-Y-Achse**
 * nx = -uy; ny = ux; (mit Einheitsrichtungsvektor ux, uy) $\to$ **Um 90 Grad gedrehter Einheitsnormalenvektor für Maßlinien-Abstand und Pfeilflügelbreite**
 * distSq = (mouseX - nodeScreenX)^2 + (mouseY - nodeScreenY)^2 <= R^2 $\to$ **Wurzelfreier euklidischer Fangbereichstest (Hit-Testing) im Screen Space**
-* *(Überhang-Distraktor)* $\to$ Perspektivische Tiefendivision (x / z) für 3D-Kameraprojektionen
-* *(Überhang-Distraktor)* $\to$ Gleitender exponentieller Tiefpassfilter für verrauschte Sensordaten
+* *(Überhang-Distraktor)* $\to$ Anisotrope Skalierungsmatrix mit getrennten Faktoren für X- und Y-Achse
+* *(Überhang-Distraktor)* $\to$ Rekursive Berechnung des Schwerpunkts aller Knoten im Graphen
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -123,12 +123,12 @@ Bei der Darstellung von $100.000$ Druckmesswerten auf einem $1000\,\text{px}$ br
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Weil kurzes, gefährliches Druckspitzen-Überschwingen zwischen den Hunderterschritten beim naiven Auslassen unsichtbar verschluckt würde (Aliasing).
   * *Feedback:* Richtig! Durch die vertikale Verbindungslinie vom Spalten-Minimum zum Spalten-Maximum bleibt jeder einzelne Peak (z. B. Druckstoß bei Index 147) garantiert auf dem Bildschirm sichtbar.
-* [ ] (0%) Weil der Modulo-Operator i * 100 in C# nur für vorzeichenlose Byte-Arrays zulässig ist und bei double-Arrays eine Ausnahme auslöst.
-  * *Feedback:* Falsch. Array-Indizierung mit i * 100 ist für jeden Array-Typ in C# problemlos möglich, aber fachlich wegen des Informationsverlusts gefährlich.
-* [ ] (0%) Weil das Zeichnen von jedem hundertsten Punkt die Anzahl der Bildschirm-Pixel vergrößert und das Monitorfenster über den Desktop-Rand schiebt.
-  * *Feedback:* Falsch. Die Fenstergröße des Monitors wird durch die Downsampling-Strategie selbstverständlich nicht verändert.
-* [ ] (0%) Weil die Berechnung von Minimum und Maximum die Anzahl der Messwerte im Hauptspeicher dauerhaft auf zwei Zahlen komprimiert und das Array löscht.
-  * *Feedback:* Falsch. Das Original-Array bleibt im RAM vollständig erhalten, sodass man jederzeit verlustfrei in die Einzelwerte hineinzoomen kann.
+* [ ] (0%) Weil die Darstellung jedes hundertsten Punkts den lokalen Mittelwert systematisch nach oben verschiebt und dadurch die Achsenskalierung verfälscht.
+  * *Feedback:* Falsch. Ein einzelner Stichprobenwert verschiebt keinen Mittelwert systematisch nach oben; das Problem ist das Übersehen schmaler Extremwerte (Peaks).
+* [ ] (0%) Weil SkiaSharp bei einem Signal-Plot zwingend eine geschlossene Fläche zwischen oberer und unterer Hüllkurve benötigt, um die Kurve zu rastern.
+  * *Feedback:* Falsch. SkiaSharp kann beliebige offene Linienzüge zeichnen; Signal nutzt die Min/Max-Hüllkurve gezielt gegen Aliasing bei hoher Punktdichte.
+* [ ] (0%) Weil das Überspringen von Messwerten die Abtastperiode Period im Datenmodell verändert und die Zeitachse um den Faktor 100 stauchen würde.
+  * *Feedback:* Falsch. Wenn man den Index mit 100 * Period multipliziert, bleibt die Zeitachse unverändert, aber schmale Signalspitzen gehen verloren.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -143,12 +143,12 @@ Ein Programmierer berechnet den Neigungswinkel eines Fachwerkstabs von $P_1$ nac
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Math.Atan kann den zweiten und dritten Quadranten nicht vom ersten und vierten unterscheiden und liefert bei vertikalen Stäben (x2 == x1) Division durch Null.
   * *Feedback:* Exakt! Durch die Division dy/dx kürzen sich zwei Minuszeichen weg ((-dy)/(-dx) == dy/dx), sodass Atan nur (-pi/2, +pi/2) kennt; Math.Atan2 wertet beide Vorzeichen separat auf (-pi, +pi] aus.
-* [ ] (0%) Math.Atan gibt den Winkel in Neugrad (Gon) zurück, während WPF RotateTransform ausschließlich Winkel im Bogenmaß (Radiant) akzeptiert.
-  * *Feedback:* Falsch. Sowohl Math.Atan als auch Math.Atan2 liefern Radiant, und WPF RotateTransform.Angle erwartet Grad (weshalb man mit 180.0 / Math.PI umrechnet).
-* [ ] (0%) Math.Atan rundet das Ergebnis intern auf ganzzahlige Vielfache von 45 Grad, sodass beliebig geneigte Diagonalstäbe nicht dargestellt werden können.
-  * *Feedback:* Falsch. Math.Atan rechnet mit voller double-Gleitkommapräzision und rundet nicht auf 45°-Schritte.
-* [ ] (0%) Der Aufruf von Math.Atan sperrt den UI-Thread für 100 Millisekunden, weil die Funktion intern auf einen externen Mathematik-Webservice wartet.
-  * *Feedback:* Falsch. Math.Atan ist eine schnelle CPU-Instruktion im Nanosekundenbereich ohne Netzwerkzugriff.
+* [ ] (0%) Math.Atan gibt den Winkel im Bogenmaß (Radiant) zurück, während Math.Atan2 das Ergebnis bereits direkt in Grad für RotateTransform liefert.
+  * *Feedback:* Falsch. Beide Methoden geben das Ergebnis im Bogenmaß (Radiant) zurück; der Unterschied liegt in der Auswertung aller vier Quadranten bei Math.Atan2.
+* [ ] (0%) Math.Atan berücksichtigt die Y-Achsen-Inversion von WPF nicht, weshalb alle Winkel um 90 Grad gegen die Stabachse verdreht ausgegeben werden.
+  * *Feedback:* Falsch. Wenn dyScreen und dxScreen übergeben werden, ist die Y-Inversion bereits in den Differenzen enthalten; das Problem ist die Quadranten-Mehrdeutigkeit.
+* [ ] (0%) Math.Atan liefert bei negativen Differenzen dy < 0 stets NaN zurück, da der Arkustangens in C# nur für positive Steigungen implementiert ist.
+  * *Feedback:* Falsch. Math.Atan ist auf allen reellen Zahlen inklusive negativer Steigungen definiert, kann aber Vorzeichen von Zähler und Nenner nicht trennen.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -165,10 +165,10 @@ Welche **zwei** Entwurfsregeln gelten für ein ergonomisches und performantes **
   * *Feedback:* Richtig! Würde man den Fangradius in Metern im World Space festlegen, müsste man beim Herauszoomen millimetergenau zielen.
 * [x] **(50%)** Bei der Suche nach dem nächstgelegenen Knoten vergleicht man die quadratischen Abstände dx*dx + dy*dy mit R*R, um unnötige Wurzelberechnungen zu sparen.
   * *Feedback:* Richtig! Da die Quadratwurzel auf positiven Zahlen streng monoton wachsend ist, liefert der Vergleich der Abstandsquadrate exakt dasselbe Ergebnis ohne Math.Sqrt.
-* [ ] (-50%) Ein Knoten gilt nur dann als getroffen, wenn die Gleitkomma-Koordinaten der Maus bis auf die fünfzehnte Nachkommastelle exakt mit dem Knoten übereinstimmen.
-  * *Feedback:* Falsch. Ein exakter Gleichheitstest (==) auf double-Koordinaten wäre mit der Maus praktisch unmöglich zu treffen; man benötigt zwingend einen Toleranz-/Fangradius.
-* [ ] (-50%) Für jedes Hit-Testing muss das gesamte Canvas zunächst als JPEG-Datei auf die Festplatte gespeichert und anschließend die Pixelfarbe an der Mausposition gelesen werden.
-  * *Feedback:* Falsch. Ein Festplatten-Export bei Mausbewegung würde die Anwendung komplett lahmlegen; man rechnet direkt mit den Knoten-Koordinaten im Speicher.
+* [ ] (-50%) Der Fangradius wird in Metern im World Space festgelegt, damit ein herausgezoomter Knoten nicht versehentlich von benachbarten Stäben verdeckt wird.
+  * *Feedback:* Falsch. Ein fester World-Space-Radius würde beim Herauszoomen auf einen Bruchteil eines Pixels schrumpfen und das Anklicken unmöglich machen.
+* [ ] (-50%) Beim Hit-Testing wird die Distanz über die Manhattan-Metrik |dx| + |dy| <= R berechnet, da diese exakt dem kreisförmigen Fangbereich eines Knotens entspricht.
+  * *Feedback:* Falsch. Die Manhattan-Metrik erzeugt eine rautenförmige (um 45° gedrehte) Trefferzone, keinen kreisförmigen Fangbereich um den Knoten.
 
 **Musterherleitung & Gesamt-Feedback:**
 

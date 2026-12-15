@@ -18,6 +18,32 @@ namespace HybridZeroCrossing.ZeroCrossing
     public static class BisectionRootFinder
     {
         /// <summary>
+        /// Berechnet den normierten Nullstellen-Bruchteil alpha* in [0, 1] mittels Vorzeichenwechsel-Bisektion.
+        /// </summary>
+        /// <param name="evalZ">Wertet die Schaltfunktion z(alpha) für alpha in [0, 1] aus.</param>
+        /// <param name="zStart">Startwert z(0) am Intervallanfang.</param>
+        /// <param name="tol">Intervall-Abbruchtoleranz für (alphaRight - alphaLeft).</param>
+        /// <param name="maxIterations">Maximale Anzahl Bisektionsschritte.</param>
+        public static double FindRoot(
+            Func<double, double> evalZ,
+            double zStart,
+            double tol = 1e-10,
+            int maxIterations = 60)
+        {
+            // TODO [Stufe 1 - Aufgabe 1.1]:
+            // Implementieren Sie die Vorzeichenwechsel-Bisektion auf alpha in [0, 1]:
+            // 1. Setzen Sie alphaLeft = 0.0, alphaRight = 1.0, zLeft = zStart.
+            // 2. Iterieren Sie bis i < maxIterations && (alphaRight - alphaLeft) > tol:
+            //    - alphaMid = 0.5 * (alphaLeft + alphaRight)
+            //    - zMid = evalZ(alphaMid)
+            //    - Falls Math.Abs(zMid) < 1e-12: return alphaMid;
+            //    - Falls zLeft * zMid <= 0.0: alphaRight = alphaMid;
+            //      sonst: alphaLeft = alphaMid; zLeft = zMid;
+            // 3. Geben Sie 0.5 * (alphaLeft + alphaRight) zurück.
+            return 0.5;
+        }
+
+        /// <summary>
         /// Sucht den exakten Schaltzeitpunkt t* im Intervall [t_start, t_start + h].
         /// </summary>
         /// <param name="system">Das hybride System.</param>
@@ -32,49 +58,27 @@ namespace HybridZeroCrossing.ZeroCrossing
             double[] xStart, 
             double h, 
             double epsilonZ = 1e-6, 
-            int maxIterations = 35)
+            int maxIterations = 60)
         {
-            double tLeft = 0.0;
-            double tRight = h;
+            double zStart = system.ZeroCrossingIndicator(xStart);
+            int evalCount = 0;
 
-            double[] xMid = (double[])xStart.Clone();
-            double zMid = system.ZeroCrossingIndicator(xStart);
-            int iter = 0;
-
-            while (iter < maxIterations)
+            double alphaStar = FindRoot(alpha =>
             {
-                iter++;
-                double dtMid = 0.5 * (tLeft + tRight);
+                evalCount++;
+                double[] xProbe = IntegrateSubstep(system, tStart, xStart, alpha * h);
+                return system.ZeroCrossingIndicator(xProbe);
+            }, zStart, tol: Math.Min(1e-10, epsilonZ / Math.Max(h, 1.0)), maxIterations: maxIterations);
 
-                // Integriere von xStart mit Zeitschritt dtMid
-                xMid = IntegrateSubstep(system, tStart, xStart, dtMid);
-                zMid = system.ZeroCrossingIndicator(xMid);
-
-                if (Math.Abs(zMid) < epsilonZ)
-                {
-                    // Konvergenzkriterium erfüllt
-                    break;
-                }
-
-                // Vorzeichenprüfung (Bisektionsentscheidung)
-                if (zMid > 0.0)
-                {
-                    // Kontakt noch nicht erreicht -> Vorrücken nach rechts
-                    tLeft = dtMid;
-                }
-                else
-                {
-                    // Penetration -> Zurückweichen nach links
-                    tRight = dtMid;
-                }
-            }
-
-            double dtImpact = 0.5 * (tLeft + tRight);
+            double dtImpact = alphaStar * h;
             double exactImpactTime = tStart + dtImpact;
-            double remainingStep = h - dtImpact;
+            double remainingStep = (1.0 - alphaStar) * h;
 
-            double[] stateBefore = (double[])xMid.Clone();
-            double[] stateAfter = (double[])xMid.Clone();
+            double[] xImpact = IntegrateSubstep(system, tStart, xStart, dtImpact);
+            double zMid = system.ZeroCrossingIndicator(xImpact);
+
+            double[] stateBefore = (double[])xImpact.Clone();
+            double[] stateAfter = (double[])xImpact.Clone();
 
             // Diskreten Reset ausführen
             system.ApplyDiscreteReset(ref stateAfter);
@@ -84,7 +88,7 @@ namespace HybridZeroCrossing.ZeroCrossing
                 StateBeforeReset: stateBefore,
                 StateAfterReset: stateAfter,
                 RemainingStep: remainingStep,
-                Iterations: iter,
+                Iterations: evalCount,
                 IndicatorResidual: zMid
             );
         }

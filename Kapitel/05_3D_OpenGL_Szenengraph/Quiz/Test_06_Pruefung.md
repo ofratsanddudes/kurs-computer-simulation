@@ -98,8 +98,8 @@ streamer.[[3]]();
 * `[[5]]` (Gruppe 1): `Boxes`
 * `[[6]]` (Gruppe 2): `Capacity`
 * `[[7]]` (Gruppe 2): `Color`
-* `[[8]]` (Gruppe 3): `ClearAll`
-* `[[9]]` (Gruppe 3): `Dispose`
+* `[[8]]` (Gruppe 3): `ViewScrollLeft`
+* `[[9]]` (Gruppe 3): `Clear`
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -124,8 +124,8 @@ Bringen Sie die **vier Berechnungsphasen der 2D-Visualisierungspipeline (WorldTo
 * `[[2]]` (Gruppe 1): `Uniform-Scaling- & Letterboxing-Berechnung`
 * `[[3]]` (Gruppe 1): `Affine Koordinatentransformation & Y-Inversion`
 * `[[4]]` (Gruppe 1): `Screen-Space-Annotation & WPF-Rendering`
-* `[[5]]` (Gruppe 1): `Cholesky-Matrixinversion der Pixelwerte`
-* `[[6]]` (Gruppe 1): `3D-Z-Buffer-Tiefensortierung der Dreiecke`
+* `[[5]]` (Gruppe 1): `Iterative Kräfte-Relaxation nach Sugiyama`
+* `[[6]]` (Gruppe 1): `Min/Max-Downsampling der Knoten-Koordinaten`
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -162,10 +162,10 @@ Ein Studierender richtet den Bemaßungstext eines Fachwerkstabs mit dem Winkel `
   * *Feedback:* Exakt! Nach DIN 406 müssen Maßzahlen immer von unten oder von rechts lesbar sein; Winkel in der linken Halbebene (|angle| > 90°) werden daher um 180° gedreht.
 * [ ] (0%) Man muss den berechneten Winkel vor der Übergabe an RotateTransform immer mit Math.Abs() in einen positiven Betrag umwandeln.
   * *Feedback:* Falsch. Math.Abs(-150°) liefert +150° (weiterhin kopfüber!) und zerstört zudem die korrekte Neigungsrichtung bei Stäben mit -30°.
-* [ ] (0%) Man muss die Schriftgröße FontSize des TextBlocks negativ setzen, damit WPF die Buchstaben automatisch an der Grundlinie spiegelt.
-  * *Feedback:* Falsch. Eine negative FontSize ist in WPF unzulässig und wirft sofort eine ArgumentException.
-* [ ] (0%) Man darf in Math.Atan2 niemals Bildschirmkoordinaten übergeben, sondern muss die Textdrehung zwingend vor der Skalierung im 1D-Array berechnen.
-  * *Feedback:* Falsch. Auch im World Space hat ein Vektor von rechts nach links einen Winkel von 180°; die Lesbarkeitskorrektur um 180° ist in jedem Fall nötig.
+* [ ] (0%) Man muss die Argumente in Math.Atan2(dxScreen, dyScreen) vertauschen, damit alle Winkel auf den ersten Quadranten normiert werden.
+  * *Feedback:* Falsch. Math.Atan2 erwartet zwingend (dy, dx); ein Vertauschen spiegelt die Winkel an der 45°-Achse, statt Kopfüber-Texte um 180° zu drehen.
+* [ ] (0%) Man muss den Normalenvektor (-uy, ux) mit -1 multiplizieren, damit die Maßzahl automatisch auf der gegenüberliegenden Stabseite richtig herum erscheint.
+  * *Feedback:* Falsch. Das Umdrehen des Normalenvektors verschiebt die Maßlinie nur auf die andere Stabseite, ändert aber den Rotationswinkel des TextBlocks nicht.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -184,10 +184,10 @@ Welche **zwei** Eigenschaften machen den **Welford-Online-Algorithmus** zum Indu
   * *Feedback:* Richtig! Als Streaming-/Online-Algorithmus verarbeitet Welford jeden neuen Messwert in O(1) Zeit und O(1) Speicher.
 * [x] **(50%)** Durch die Multiplikation der zentrierten Differenzen zum alten und neuen Mittelwert ist er numerisch immun gegen katastrophale Auslöschung bei großen Offsets.
   * *Feedback:* Richtig! Da vor dem Quadrieren bereits der Mittelwert subtrahiert wird, bleiben die Differenzen klein und präzise darstellbar.
-* [ ] (-50%) Er sortiert nach jedem neuen Messwert das gesamte bisherige Datenarray neu, um gleichzeitig den exakten Median in O(n log n) zu aktualisieren.
-  * *Feedback:* Falsch. Welford speichert gar kein Array und berechnet weder Sortierungen noch Mediane.
-* [ ] (-50%) Er kommt komplett ohne Gleitkommadivisionen aus, weil der laufende Mittelwert ausschließlich durch Bit-Shifting von Ganzzahlen angenähert wird.
-  * *Feedback:* Falsch. Der Schritt Mean += delta1 / Count enthält eine reguläre Gleitkommadivision durch die Stichprobengröße.
+* [ ] (-50%) Er berechnet zusätzlich zur Varianz in jedem Schritt automatisch die Quartile Q1 und Q3 sowie den Interquartilsabstand in O(1) Speicherplatz.
+  * *Feedback:* Falsch. Exakte Quartile erfordern eine Sortierung bzw. Speicherung der Stichprobe; Welford liefert ausschließlich Count, Mean und M2 (Varianz).
+* [ ] (-50%) Er aktualisiert die Quadratsumme durch einfaches Aufsummieren von (x_k - mu_k)^2 ohne vorheriges delta1, was die Mittelwert-Korrektur einspart.
+  * *Feedback:* Falsch. Das Produkt delta1 * delta2 mit altem und neuem Mittelwert ist mathematisch zwingend nötig, damit der laufende Mittelwert-Shift korrekt berücksichtigt wird.
 
 **Musterherleitung & Gesamt-Feedback:**
 

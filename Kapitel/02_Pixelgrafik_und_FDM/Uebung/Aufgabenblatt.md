@@ -9,7 +9,7 @@
 | :--- | :--- | :--- |
 | **Stufe 1 (Basisaufgabe)** | ca. 60 Min. | Von-Neumann-Stresstest, `uint[256]`-LUT & `AlphaMap` auf `PixelHeatFDM.sln` (`1.1`–`1.4`) |
 | **Stufe 2 – Track A (Industrie)** | ca. 3–4 h *(Wahl)* | Gamer-PC & Server-Blade Kühlkörper-Optimizer |
-| **Stufe 2 – Track B (Simulation Game)** | ca. 3–4 h *(Wahl)* | Falling Sand & Doom Fire / Lava-Simulator |
+| **Stufe 2 – Track B (Simulation Game)** | ca. 3–4 h *(Wahl)* | 2D-Lava- & Doom-Fire-Temperaturfeld (Reines FDM) |
 
 > [!IMPORTANT]
 > **Technische Rahmenbedingungen**
@@ -106,7 +106,7 @@ Die Vorlage enthält bereits ein lauffähiges $128 \times 128$ Basis-Gitter (`fl
 ```mermaid
 flowchart TD
     Choice(["<b>Wählen Sie genau einen Track</b><br/><i>Stufe 2 · Wahlmodell</i>"]) -->|Industrie-Fokus| A["<b>Track A: Industrie</b><br/><i>Gamer-PC & Server-Blade Kühlkörper-Optimizer</i>"]
-    Choice -->|Game-Fokus| B["<b>Track B: Simulation Game</b><br/><i>Falling Sand & Doom Fire / Lava-Simulator</i>"]
+    Choice -->|Game-Fokus| B["<b>Track B: Simulation Game</b><br/><i>2D-Lava- & Doom-Fire-Temperaturfeld (Reines FDM)</i>"]
     style Choice fill:#f8fafc,stroke:#475569,stroke-width:2px,color:#0f172a
     style A fill:#eff6ff,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
     style B fill:#f0fdf4,stroke:#15803d,stroke-width:2px,color:#14532d
@@ -148,35 +148,31 @@ In Hochleistungs-Servern oder Gaming-PCs führt die Abwärme moderner Multi-Core
    - Verdoppeln Sie im Test $\Delta t$ schrittweise und dokumentieren Sie den exakten Punkt, an dem das Gitter numerisch explodiert.
 
 
-### Track B (Simulation Game): Falling Sand & Doom Fire / Lava-Simulator
+### Track B (Simulation Game): 2D-Lava- & Doom-Fire-Temperaturfeld (Reines FDM)
 
 #### Gaming-Szenario:
-Klassische zelluläre Physik-Spiele (*Powder Toy*, *Noita*, *Doom Fire*) faszinieren durch die Wechselwirkung elementarer Partikel und realistischer Hitzediffusion. Sie entwickeln einen interaktiven 2D-Partikel- und Wärmediffusions-Simulator auf einem $200 \times 200$ Pixel-Canvas mit direkter Mausinteraktion.
+Klassische Retro-Feuer- und Lava-Effekte (*Doom Fire*, *Magma-Kammern*) faszinieren durch lebendige Glutfelder und realistische Wärmediffusion. Sie entwickeln einen interaktiven **2D-Lava- & Doom-Fire-Simulator** auf einem $200 \times 200$ Pixel-Canvas ($\Delta x = 0{,}5\,\text{mm}$) — **rein auf Basis der vorhandenen 2D-FDM-Engine** (ohne separaten zellulären Sand-Automaten!), kombiniert mit Materialzonen, Abkühl- und Quellterm, Black-Body-Color-Mapping und direkter Mausinteraktion.
 
 #### Systemmechanik & Gitter-Physik:
-1. **Doppellagiges Gitter ($200 \times 200$):**
-   - *Layer 1 (Temperaturfeld $T_{i,j}$):* Kontinuierliche Wärmediffusion nach dem FDM-5-Punkt-Stern mit Kühlung an die Umgebung:
-     $$T_{i,j}^{k+1} = T_{i,j}^k + \Delta t \cdot a \Delta T_{i,j} - \gamma_{\text{abkühlung}} \cdot (T_{i,j}^k - T_{\text{Luft}})$$
-   - *Layer 2 (Materiezustand):* Jedes Pixel ist entweder `Luft`, `Sand`, `Lava/Glut`, `Stein` (unbrennbar) oder `Holz` (brennbar).
-2. **Doom Fire / Aufsteigende Glut-Dynamik:**
-   - Glut- und Feuerpartikel steigen mit stochastischem horizontalem Windversatz nach oben:
-     $$T_{i, j-1}^{k+1} = T_{i, j}^k - \text{Decay}(\text{Zufall}), \quad \text{wobei } i \to i \pm \Delta x_{\text{wind}}$$
-   - Brennendes Holz verbraucht sich nach 5 Sekunden und hinterlässt unbrennbare Asche.
-3. **Falling Sand / Lava-Physik (Zellulärer Automat):**
-   - Sand-/Lava-Pixel unterliegen der Schwerkraft:
-     - Fällt gerade nach unten, wenn Zelle $(i, j+1)$ leer (`Luft`) ist.
-     - Rutscht schräg nach unten links $(i-1, j+1)$ oder rechts $(i+1, j+1)$, wenn die Zelle darunter blockiert ist.
-   - Trifft heiße flüssige Lava ($T > 800\,^\circ\text{C}$) auf Wasser/Luft, kühlt sie ab und erstarrt zu solidem Stein.
-4. **Interaktive Werkzeuge per Mausklick:**
-   - Linke Maustaste: Sand oder Lava mit der Maus ins Gitter „schütten“.
-   - Rechte Maustaste: Hindernisse aus Stein (`Stein`) einzeichnen.
-   - Mittlere Maustaste / Tastenkürzel: Lokaler Hitzebrenner ($T = 1200\,^\circ\text{C}$).
+1. **Inhomogenes FDM-Temperaturfeld ($200 \times 200$) mit Abkühl- & Quellterm:**
+   - Sie nutzen direkt das vorhandene Doppelpuffer-Gitter (`_tCurrent`, `_tNext`) sowie die aus Stufe 1 bekannte Materialmatrix `_alphaMap`:
+     - *Magma-Adern / Luft-Glut:* $\alpha_{\text{Magma}} = 1{,}2 \times 10^{-4}\,\text{m}^2/\text{s}$.
+     - *Basalt-Felsen (Hindernisse):* $\alpha_{\text{Basalt}} = 0$ (adiabate Neumann-Spiegelung aus Stufe 1, leitet keine Wärme).
+   - Erweitern Sie den expliziten 5-Punkt-FDM-Schritt um einen linearen **Abkühlterm** (Wärmeabgabe an die Umgebung $T_\infty = 20\,^\circ\text{C}$ mit Abkühlrate $\gamma\,[\text{s}^{-1}]$) sowie lokale **Lava-Wärmequellen** $\dot{q}_{i,j}$ (z. B. dauerhafte Glut-Adern am unteren Rand):
+     $$T_{i,j}^{k+1} = T_{i,j}^k + s_{i,j} \left(T_{i+1,j}^k + T_{i-1,j}^k + T_{i,j+1}^k + T_{i,j-1}^k - 4 T_{i,j}^k\right) - \gamma \Delta t \left(T_{i,j}^k - T_\infty\right) + \Delta t \frac{\dot{q}_{i,j}^k}{\rho c_{\text{p}}}$$
+2. **Black-Body-Color-Mapping (`uint[256]`-LUT):**
+   - Atmosphärische Darstellung des Temperaturfelds ($20\,^\circ\text{C} \dots 1200\,^\circ\text{C}$) über eine zweite vorberechnete `uint[256]`-LUT in `BitmapHeatRenderer` (Schwarzkörperstrahlung: Schwarz $\to$ Dunkelrot $\to$ Orange $\to$ Gelb $\to$ Weiß) mit Umschalter zur Standard-Heatmap.
+3. **Interaktive Maus-Werkzeuge & Abkühl-Steuerung:**
+   - Aufbauend auf dem Pinsel aus Stufe 1 (`Aufgabe 1.3`):
+     - **Linke Maustaste:** Heiße Lava-Quellen ($T = 1200\,^\circ\text{C}$) ins laufende Gitter injizieren.
+     - **Rechte Maustaste:** Adiabate Basalt-Felsen ($\alpha = 0$) als unbrennbare Hindernisse einzeichnen.
+   - **GUI-Steuerung:** Slider für die Abkühlrate $\gamma \in [0{,}1; 5{,}0]\,\text{s}^{-1}$ sowie Live-Anzeige der Maximaltemperatur $T_{\max}(t)$.
 
 #### Aufgabenstellung Track B:
-1. **Arbeitspaket B.1 – FDM- & Zellulärer-Automat-Loop:** Implementieren Sie die FDM-Diffusionsschleife kombiniert mit dem zellulären Partikel-Update.
-2. **Arbeitspaket B.2 – Black-Body-Color-Mapping:** Bauen Sie ein atmosphärisches Color-Mapping (Black-Body-Radiation: Schwarz $\to$ Dunkelrot $\to$ Orange $\to$ Gelb $\to$ Weiß).
-3. **Arbeitspaket B.3 – Pointer-Performance & Maus-Werkzeuge:** Gewährleisten Sie eine butterweiche Bildrate ($\ge 45\,\text{FPS}$) bei voll interagierendem Gitter über direkten Pointer-Zugriff auf `WriteableBitmap.BackBuffer`.
-4. **Arbeitspaket B.4 – Stabilitätsanalyse:** Zeigen Sie, was geschieht, wenn der Diffusionskoeffizient der Hitze über das Stabilitätslimit getrieben wird (Artefakte, Streifenbildung).
+1. **Arbeitspaket B.1 – Inhomogenes FDM-Lavafeld mit Abkühl- & Quellterm:** Erweitern Sie `HeatGrid` auf $200 \times 200$ Pixel mit Materialzonen (`_alphaMap`: Magma vs. Basalt-Hindernisse), Bodenglut-Quellterm $\dot{q}_{i,j}$ und linearem Abkühlterm $-\gamma \Delta t (T_{i,j}^k - T_\infty)$ im bestehenden FDM-Loop (kein zweiter Partikel-Automat).
+2. **Arbeitspaket B.2 – Black-Body-Color-Mapping (`uint[256]`-LUT):** Implementieren Sie in `BitmapHeatRenderer` eine zweite vorberechnete `uint[256]`-Farbtabelle für Schwarzkörperstrahlung ($20\,^\circ\text{C} \dots 1200\,^\circ\text{C}$: Schwarz $\to$ Dunkelrot $\to$ Orange $\to$ Gelb $\to$ Weiß) mit 0 B GC-Allokation pro Frame über `WriteableBitmap.BackBuffer`.
+3. **Arbeitspaket B.3 – Interaktive Lava-Werkzeuge & Abkühl-Slider:** Erweitern Sie das Maus-Zeichnen aus Stufe 1 auf Lava-Hotspots ($T = 1200\,^\circ\text{C}$, Linksklick) und adiabate Basalt-Felsen ($\alpha = 0$, Rechtsklick) und ergänzen Sie einen GUI-Slider für die Abkühlrate $\gamma$ sowie die Live-Anzeige von $T_{\max}(t)$.
+4. **Arbeitspaket B.4 – Experimentelle Stabilitätsanalyse ($\alpha > \alpha_{\max}$):** Ermitteln Sie analytisch $\alpha_{\max} = \frac{\Delta x^2}{4 \Delta t}$ für Ihr Gitter. Treiben Sie $\alpha$ bzw. $\Delta t$ schrittweise über die Grenze $s = 0{,}25$ und dokumentieren Sie die entstehenden Schachbrett-Artefakte bis zum `NaN`-Überlauf.
 
 
 ## 5. Akzeptanzkriterien & Bewertungsrubrik (10 Punkte)
@@ -185,9 +181,9 @@ Klassische zelluläre Physik-Spiele (*Powder Toy*, *Noita*, *Doom Fire*) faszini
 | :--- | :---: | :--- |
 | **2D-FDM-Gleichung & Unit-Tests (`1.1`, `1.3`, `1.4`, `A.1`/`B.1`)** | 3 P. | Mathematisch einwandfreier 5-Punkt-Differenzenstern mit Double-Buffering, adiabater Neumann-Spiegelung und grünen Unit-Tests (`dotnet test`). |
 | **WriteableBitmap-Pipeline & LUT (`1.2`, `B.2`–`B.3`)** | 3 P. | Null Speicherallokationen im Render-Loop (0 B GC Alloc), vorberechnete $O(1)$-Farbtabelle (`uint[256]`) und schneller Puffer-Transfer (`Lock`, `BackBuffer`, `AddDirtyRect`). |
-| **Randbedingungen & Interaktivität (`1.3`, `A.2`–`A.3` / `B.1`–`B.3`)** | 2 P. | Interaktives Maus-Zeichnen in Stufe 1 sowie **Track A:** exakte Robin-Konvektion & Lüfterumschaltung bzw. **Track B:** flüssiges Partikelgießen & Phasenwechsel. |
+| **Randbedingungen & Interaktivität (`1.3`, `A.2`–`A.3` / `B.1`–`B.3`)** | 2 P. | Interaktives Maus-Zeichnen in Stufe 1 sowie **Track A:** exakte Robin-Konvektion & Lüfterumschaltung bzw. **Track B:** Abkühl-/Quellterm, interaktive Lava-/Basalt-Mauswerkzeuge & Abkühl-Slider. |
 | **Experimenteller Stabilitätsnachweis (`1.1`, `A.4` / `B.4`)** | 1 P. | Präzise Dokumentation des Übergangs in numerische Instabilität bei $\Delta t > \Delta t_{\text{krit}}$ ($s > 0{,}25$) mit Screenshot. |
-| **Dokumentation & Code-Qualität** | 1 P. | Saubere Struktur, übersichtliche `README.md` mit Erklärung der Materialkennwerte bzw. Automatenregeln. |
+| **Dokumentation & Code-Qualität** | 1 P. | Saubere Struktur, übersichtliche `README.md` mit Erklärung der Materialkennwerte bzw. Abkühl- und Black-Body-Parameter. |
 | **Gesamt** | **10 P.** | **100 % der Übungseinheit** |
 
 
@@ -200,7 +196,8 @@ Klassische zelluläre Physik-Spiele (*Powder Toy*, *Noita*, *Doom Fire*) faszini
 - **Gezielte englische Suchbegriffe:**
   - `WriteableBitmap Lock BackBuffer unsafe performance C#`
   - `2D heat equation finite difference Robin boundary condition`
-  - `cellular automata falling sand algorithm grid implementation`
+  - `2D heat equation finite difference source cooling term C#`
+  - `blackbody radiation color ramp LUT`
 
 
 ## 7. Vibe-Coding Prompting-Tipps
@@ -215,7 +212,7 @@ Klassische zelluläre Physik-Spiele (*Powder Toy*, *Noita*, *Doom Fire*) faszini
 Erweitere die bestehende WPF-C#-Vorlage PixelHeatFDM (HeatGrid.cs und BitmapHeatRenderer.cs) zur Lösung der 2D-Wärmeleitungsgleichung mit dem 5-Punkt-Differenzenstern.
 Behalte das Double-Buffering mit zwei separaten Arrays float[,] _tCurrent und float[,] _tNext sowie das direkte Schreiben in den WriteableBitmap.BackBuffer (PixelFormats.Bgra32, unsafe uint* Zeigerarithmetik + 256-Farben-LUT uint[256]) bei.
 Verwende KEIN SetPixel, KEIN Canvas und KEIN Multithreading (Single-Threaded DispatcherTimer).
-Implementiere ein ortsabhängiges Materialgitter float[,] _alphaMap sowie für Track A die konvektive Robin-Randbedingung mit Wärmeübergangskoeffizient h bzw. für Track B den zellulären Partikelautomaten.
+Implementiere ein ortsabhängiges Materialgitter float[,] _alphaMap sowie für Track A die konvektive Robin-Randbedingung mit Wärmeübergangskoeffizient h bzw. für Track B den FDM-Abkühl-/Quellterm sowie die Black-Body-LUT (ohne separaten Partikelautomaten).
 ```
 
 

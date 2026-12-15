@@ -44,7 +44,7 @@ Lies vor Beginn jedes Reviews einer Einheit $k$:
 - [ ] **Rückwärts-Kausalität & Vorgreif-Sperre:** Prüfen Showcase und Quiz zu Beginn von Termin $k$ ausschließlich die Vor-Termine $1 \dots k-1$, und werden nirgendwo Konzepte/Bibliotheken aus späteren Kapiteln ($> k$) vorweggenommen?
 - [ ] **Pflicht-Folie `### Rückblick & Brücke: ...`:** Steht in Kapiteln `01`–`10` direkt **vor** dem ersten Abschnitt (`## N.1:`) und **nach** den optionalen Quiz-/Showcase-Folien die Brückenfolie mit Rückblick, Engpass-Motivation und Semester-Einordnung?
 - [ ] **Nachbar- & Fern-Schnittstellen-Konsistenz:** Stimmen mathematische Symbole, Koordinatenkonventionen und Datenformate zu 100 % mit allen laut Matrix (`Konzept/02_*.md` & Termin-Steckbrief) gekoppelten Einheiten ($k \pm 1$ sowie $m \neq k \pm 1$) überein, inkl. expliziter Callbacks/Foreshadowings?
-- [ ] **Hauptdeck vs. optionale Anhänge (`Folien_Anhang_*.md`):** Funktioniert der Hauptfoliensatz (`Folien.md`) vollständig in sich geschlossen (ohne dass Vorlesung, Hausübungen oder Quizzes einen Anhang voraussetzen), bilden vorhandene Anhänge lohnende, eigenständige Vertiefungen für das Selbststudium, und ist diese Abgrenzung in `Kapitel/0k_*/Konzept.md` dokumentiert?
+- [ ] **Hauptdeck vs. optionale Anhänge (`Folien_Anhang_*.md`):** Funktioniert der Hauptfoliensatz (`Folien.md`) vollständig in sich geschlossen (ohne dass Vorlesung oder Quizzes einen Anhang voraussetzen), sind etwaige für eine Hausübung referenzierte Anhänge so vollständig ausgearbeitet, dass die Aufgabe in der vorgegebenen Zeit gut bewältigbar ist, und ist die Abgrenzung in `Kapitel/0k_*/Konzept.md` dokumentiert?
 
 ### Dimension 3: Fachdidaktik & Einfache Erklärbarkeit im Hörsaal (Mikro-Dramaturgie)
 *(Detailregeln siehe [`vorlesungsfolien`](../vorlesungsfolien/SKILL.md))*
@@ -52,7 +52,7 @@ Lies vor Beginn jedes Reviews einer Einheit $k$:
 - [ ] **Konkrete Zahlen statt nackter $\mathcal{O}(\dots)$-Notation:** Ist jede Komplexitäts-, Speicher- oder Genauigkeitsaussage mit einem konkreten Zahlenbeispiel belegt?
 - [ ] **Explizite Konventions-Brücken:** Wird jeder Vorzeichen-, Index-, Achsen- oder Reihenfolgewechsel zwischen Lehrbuch, Bibliothek und Hardware direkt auf der Folie mit einer anschaulichen 1-Satz-Eselsbrücke erklärt?
 - [ ] **„Was-passiert-wenn-nicht?“-Motivation:** Wird jede Schutzmaßnahme oder numerische Korrektur über den konkreten Fehlerfall beim Weglassen motiviert?
-- [ ] **Code-Lesbarkeit & Deep-Dive-Kennzeichnung:** Maximal 1 Befehl pro Zeile (keine `;`-Ketten); komplexe Vorlagen-Interna im Folientitel als `*(Deep Dive – fertig in der Vorlage)*` markiert?
+- [ ] **Code-Lesbarkeit, Studierenden-Brille & Deep-Dive-Kennzeichnung:** Maximal 1 Befehl pro Zeile (keine `;`-Ketten); alle C#-Methoden/Klassen/Signaturen sowie alle mathematischen Symbole vor bzw. bei erster Verwendung im Hauptdeck sauber eingeführt (keine Doppelbelegung von Symbolen, keine vorab unerklärten UI-/App-Screenshots oder Mermaid-Exports); komplexe Vorlagen-Interna im Folientitel als `*(Deep Dive – fertig in der Vorlage)*` markiert?
 
 ### Dimension 4: Visuelle Evidenz & Technische Linter (Folien & SVGs)
 *(Detailregeln siehe [`svg-diagramme`](../svg-diagramme/SKILL.md))*

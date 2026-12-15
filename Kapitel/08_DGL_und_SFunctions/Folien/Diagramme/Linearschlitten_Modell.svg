@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 450" width="1080" height="450">
+  <desc>1D-Positioniersystem Masse-Daempfer-Schlitten m d x v u u_max x_1 x_2</desc>
+  <defs>
+    <!-- @svg-palette-defs:start -->
+    <linearGradient id="grad-sem-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="grad-sem-primary-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f9ff" />
+      <stop offset="100%" stop-color="#bae6fd" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0369a1" />
+      <stop offset="100%" stop-color="#075985" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4" />
+      <stop offset="100%" stop-color="#dcfce7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#166534" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb" />
+      <stop offset="100%" stop-color="#fef3c7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#92400e" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef2f2" />
+      <stop offset="100%" stop-color="#fee2e2" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dc2626" />
+      <stop offset="100%" stop-color="#b91c1c" />
+    </linearGradient>
+    <linearGradient id="grad-sem-card" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f1f5f9" />
+    </linearGradient>
+    <linearGradient id="grad-sem-muted" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+    <linearGradient id="grad-sem-muted-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <!-- @svg-palette-defs:end -->
+    <marker id="arr-pri" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path class="sem-primary-fill" d="M 0 1.5 L 8 5 L 0 8.5 z" />
+    </marker>
+    <marker id="arr-dan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path class="sem-danger-fill" d="M 0 1.5 L 8 5 L 0 8.5 z" />
+    </marker>
+    <marker id="arr-inf" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path class="sem-info-fill" d="M 0 1.5 L 8 5 L 0 8.5 z" />
+    </marker>
+    <marker id="arr-neu" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="sem-neutral-fill" d="M 0 1.5 L 8 5 L 0 8.5 z" />
+    </marker>
+  </defs>
+  <style>
+    /* @svg-palette:start */
+      .sem-primary { fill: url(#grad-sem-primary); stroke: #2563eb; }
+      .sem-primary-bg { fill: url(#grad-sem-primary); stroke: none; }
+      .sem-primary-stroke { stroke: #2563eb; }
+      .sem-primary-fill { fill: url(#grad-sem-primary-fill); }
+      .sem-primary-text { fill: #1e40af; }
+      .sem-info { fill: url(#grad-sem-info); stroke: #0369a1; }
+      .sem-info-bg { fill: url(#grad-sem-info); stroke: none; }
+      .sem-info-stroke { stroke: #0369a1; }
+      .sem-info-fill { fill: url(#grad-sem-info-fill); }
+      .sem-info-text { fill: #075985; }
+      .sem-success { fill: url(#grad-sem-success); stroke: #15803d; }
+      .sem-success-bg { fill: url(#grad-sem-success); stroke: none; }
+      .sem-success-stroke { stroke: #15803d; }
+      .sem-success-fill { fill: url(#grad-sem-success-fill); }
+      .sem-success-text { fill: #166534; }
+      .sem-warning { fill: url(#grad-sem-warning); stroke: #b45309; }
+      .sem-warning-bg { fill: url(#grad-sem-warning); stroke: none; }
+      .sem-warning-stroke { stroke: #b45309; }
+      .sem-warning-fill { fill: url(#grad-sem-warning-fill); }
+      .sem-warning-text { fill: #92400e; }
+      .sem-danger { fill: url(#grad-sem-danger); stroke: #dc2626; }
+      .sem-danger-bg { fill: url(#grad-sem-danger); stroke: none; }
+      .sem-danger-stroke { stroke: #dc2626; }
+      .sem-danger-fill { fill: url(#grad-sem-danger-fill); }
+      .sem-danger-text { fill: #991b1b; }
+      .sem-card { fill: url(#grad-sem-card); stroke: #cbd5e1; }
+      .sem-card-bg { fill: url(#grad-sem-card); stroke: none; }
+      .sem-card-stroke { stroke: #cbd5e1; }
+      .sem-card-fill { fill: #cbd5e1; }
+      .sem-card-text { fill: #1e293b; }
+      .sem-muted { fill: url(#grad-sem-muted); stroke: #94a3b8; }
+      .sem-muted-bg { fill: url(#grad-sem-muted); stroke: none; }
+      .sem-muted-stroke { stroke: #94a3b8; }
+      .sem-muted-fill { fill: url(#grad-sem-muted-fill); }
+      .sem-muted-text { fill: #334155; }
+      .sem-neutral { fill: url(#grad-sem-neutral); stroke: #334155; }
+      .sem-neutral-bg { fill: url(#grad-sem-neutral); stroke: none; }
+      .sem-neutral-stroke { stroke: #334155; }
+      .sem-neutral-fill { fill: url(#grad-sem-neutral-fill); }
+      .sem-neutral-text { fill: #0f172a; }
+      /* @svg-palette:end */
+    text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; }
+    .mono { font-family: 'Consolas', monospace; }
+  </style>
+
+  <!-- Linke Karte: Mechanisches Modell -->
+  <rect class="sem-card" x="20" y="20" width="600" height="410" rx="12" stroke-width="1.8" />
+  <text class="sem-neutral-text" x="48" y="54" font-size="18" font-weight="700">Physikalisches Modell: 1D-Linearschlitten</text>
+  <text class="sem-muted-text" x="48" y="78" font-size="15" >Masse m, geschwindigkeitsproportionale Dämpfung d, Stellkraft u(t)</text>
+
+  <!-- Führungsschiene / Boden -->
+  <line class="sem-neutral-stroke" x1="56" y1="318" x2="588" y2="318" stroke-width="3" />
+  <line class="sem-muted-stroke" x1="72" y1="330" x2="86" y2="318" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="112" y1="330" x2="126" y2="318" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="152" y1="330" x2="166" y2="318" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="192" y1="330" x2="206" y2="318" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="232" y1="330" x2="246" y2="318" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="272" y1="330" x2="286" y2="318" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="312" y1="330" x2="326" y2="318" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="352" y1="330" x2="366" y2="318" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="392" y1="330" x2="406" y2="318" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="432" y1="330" x2="446" y2="318" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="472" y1="330" x2="486" y2="318" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="512" y1="330" x2="526" y2="318" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="552" y1="330" x2="566" y2="318" stroke-width="1.8" />
+
+  <!-- Feste Wand links -->
+  <line class="sem-neutral-stroke" x1="76" y1="145" x2="76" y2="318" stroke-width="4" />
+  <line class="sem-muted-stroke" x1="60" y1="165" x2="76" y2="152" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="60" y1="195" x2="76" y2="182" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="60" y1="225" x2="76" y2="212" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="60" y1="255" x2="76" y2="242" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="60" y1="285" x2="76" y2="272" stroke-width="1.8" />
+  <line class="sem-muted-stroke" x1="60" y1="315" x2="76" y2="302" stroke-width="1.8" />
+
+  <!-- Dämpfer d -->
+  <line class="sem-warning-stroke" x1="76" y1="230" x2="150" y2="230" stroke-width="3" />
+  <polyline class="sem-warning-stroke" points="184,208 150,208 150,252 184,252" fill="none" stroke-width="3" />
+  <line class="sem-warning-stroke" x1="168" y1="214" x2="168" y2="246" stroke-width="4" />
+  <line class="sem-warning-stroke" x1="168" y1="230" x2="270" y2="230" stroke-width="3" />
+  <text class="sem-warning-text" x="168" y="192" font-size="15.5" font-weight="700" text-anchor="middle">Dämpfer d</text>
+  <text class="sem-warning-text" x="168" y="276" font-size="15" text-anchor="middle">−d·v(t)</text>
+
+  <!-- Schlitten / Masse m -->
+  <rect class="sem-primary" x="270" y="170" width="146" height="118" rx="10" stroke-width="2.4" />
+  <text class="sem-primary-text" x="343" y="218" font-size="18" font-weight="700" text-anchor="middle">Schlitten</text>
+  <text class="sem-primary-text" x="343" y="246" font-size="15.5" font-weight="700" text-anchor="middle">m = 1,0 kg</text>
+  <text class="sem-primary-text" x="343" y="270" font-size="15" text-anchor="middle">d = 2,0 N·s/m</text>
+
+  <!-- Räder / Gleitlager -->
+  <circle class="sem-neutral" cx="300" cy="303" r="13" stroke-width="2.4" />
+  <circle class="sem-neutral" cx="386" cy="303" r="13" stroke-width="2.4" />
+
+  <!-- Stellkraft u(t) rechts -->
+  <line class="sem-danger-stroke" x1="422" y1="228" x2="508" y2="228" stroke-width="3.4" marker-end="url(#arr-dan)" />
+  <text class="sem-danger-text" x="466" y="206" font-size="15.5" font-weight="700" text-anchor="middle">Stellkraft u(t)</text>
+  <text class="sem-danger-text" x="466" y="256" font-size="15" font-weight="600" text-anchor="middle">|u| ≤ u_max</text>
+
+  <!-- Koordinatenachse x(t) und v(t) oben -->
+  <line class="sem-info-stroke" x1="270" y1="120" x2="430" y2="120" stroke-width="2.6" marker-end="url(#arr-inf)" />
+  <line class="sem-neutral-stroke" x1="270" y1="108" x2="270" y2="164" stroke-width="1.6" stroke-dasharray="4,3" />
+  <text class="sem-info-text" x="350" y="108" font-size="15.5" font-weight="700" text-anchor="middle">Position x(t), Tempo v(t) = dx/dt</text>
+
+  <!-- Sollwert-Zielmarke -->
+  <line class="sem-success-stroke" x1="556" y1="138" x2="556" y2="318" stroke-width="2.2" stroke-dasharray="6,4" />
+  <text class="sem-success-text" x="556" y="130" font-size="15" font-weight="700" text-anchor="middle">Soll w(t)</text>
+
+  <!-- Referenz-Hinweis unten -->
+  <text class="sem-muted-text" x="320" y="374" font-size="15" text-anchor="middle">Kräftegleichgewicht (Newton): m · d²x/dt² = u(t) − d · dx/dt</text>
+  <text class="sem-muted-text" x="320" y="398" font-size="15" text-anchor="middle">3 Zustände: Position x, Tempo v, Regler-Integrator x_I</text>
+
+  <!-- Rechte Karte: Zustandsraumdarstellung -->
+  <rect class="sem-card" x="642" y="20" width="418" height="410" rx="12" stroke-width="1.8" />
+  <text class="sem-neutral-text" x="668" y="54" font-size="18" font-weight="700">Zustandsraum-Zerlegung</text>
+  <text class="sem-muted-text" x="668" y="78" font-size="15">Ohne Elektrotechnik-Vorwissen direkt nutzbar</text>
+
+  <!-- Schritt 1: Zustände -->
+  <rect class="sem-info" x="668" y="100" width="366" height="84" rx="8" stroke-width="1.8" />
+  <text class="sem-info-text" x="684" y="126" font-size="15.5" font-weight="700">1. Zustandsvektor der Strecke</text>
+  <text class="sem-neutral-text mono" x="684" y="152" font-size="15" font-weight="700">x₁ = x(t)   [Position, m]</text>
+  <text class="sem-neutral-text mono" x="684" y="172" font-size="15" font-weight="700">x₂ = v(t)   [Tempo, m/s]</text>
+
+  <!-- Schritt 2: DGLs 1. Ordnung -->
+  <rect class="sem-primary" x="668" y="202" width="366" height="98" rx="8" stroke-width="1.8" />
+  <text class="sem-primary-text" x="684" y="228" font-size="15.5" font-weight="700">2. Zwei gekoppelte DGLs 1. Ordnung</text>
+  <text class="sem-neutral-text mono" x="684" y="256" font-size="15" font-weight="700">dx₁/dt = x₂</text>
+  <text class="sem-neutral-text mono" x="684" y="282" font-size="15" font-weight="700">dx₂/dt = (u − d · x₂) / m</text>
+
+  <!-- Schritt 3: Aktorbegrenzung -->
+  <rect class="sem-danger" x="668" y="318" width="366" height="92" rx="8" stroke-width="1.8" />
+  <text class="sem-danger-text" x="684" y="344" font-size="15.5" font-weight="700">3. Physikalische Aktorsättigung</text>
+  <text class="sem-neutral-text mono" x="684" y="370" font-size="15" font-weight="700">u = clamp(u_raw, −u_max, u_max)</text>
+  <text class="sem-danger-text" x="684" y="394" font-size="15">Stellkraft u_max = 3,0 N begrenzt u(t)</text>
+</svg>

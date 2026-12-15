@@ -203,8 +203,8 @@ namespace MultithreadingBenchmark
         }
 
         // TODO [Stufe 2 - Track A / Track B]:
-        // Track A (Thread-lokale Reduktion & False-Sharing-Elimination) oder
-        // Track B (Parallel.ForEach mit Range-Partitioner & Thread-lokalem Random)
+        // Track A (Monte-Carlo-Toleranzanalyse mit Parallel.For, ThreadLocal<Random>/Random.Shared & Interlocked) oder
+        // Track B (Partikel-Schwarm-Minispiel mit Double-Buffering StateCurrent/StateNext, Random.Shared & Skalierungsreihe)
         // gemäß Aufgabenblatt 06 in der Architektur ergänzen und benchmarken.
     }
 }

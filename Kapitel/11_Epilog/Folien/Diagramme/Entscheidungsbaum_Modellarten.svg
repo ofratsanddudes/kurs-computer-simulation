@@ -1,1 +1,165 @@
-<svg id="my-svg" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="flowchart" style="max-width: 1206px; background-color: white;" viewBox="0 0 1206 566" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#my-svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:20px;fill:#333;}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#my-svg .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#my-svg .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#my-svg .error-icon{fill:#552222;}#my-svg .error-text{fill:#552222;stroke:#552222;}#my-svg .edge-thickness-normal{stroke-width:1px;}#my-svg .edge-thickness-thick{stroke-width:3.5px;}#my-svg .edge-pattern-solid{stroke-dasharray:0;}#my-svg .edge-thickness-invisible{stroke-width:0;fill:none;}#my-svg .edge-pattern-dashed{stroke-dasharray:3;}#my-svg .edge-pattern-dotted{stroke-dasharray:2;}#my-svg .marker{fill:#333333;stroke:#333333;}#my-svg .marker.cross{stroke:#333333;}#my-svg svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:20px;}#my-svg p{margin:0;}#my-svg .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#my-svg .cluster-label text{fill:#333;}#my-svg .cluster-label span{color:#333;}#my-svg .cluster-label span p{background-color:transparent;}#my-svg .label text,#my-svg span{fill:#333;color:#333;}#my-svg .node rect,#my-svg .node circle,#my-svg .node ellipse,#my-svg .node polygon,#my-svg .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#my-svg .rough-node .label text,#my-svg .node .label text,#my-svg .image-shape .label,#my-svg .icon-shape .label{text-anchor:middle;}#my-svg .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#my-svg .rough-node .label,#my-svg .node .label,#my-svg .image-shape .label,#my-svg .icon-shape .label{text-align:center;}#my-svg .node.clickable{cursor:pointer;}#my-svg .root .anchor path{fill:#333333!important;stroke-width:0;stroke:#333333;}#my-svg .arrowheadPath{fill:#333333;}#my-svg .edgePath .path{stroke:#333333;stroke-width:2.0px;}#my-svg .flowchart-link{stroke:#333333;fill:none;}#my-svg .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#my-svg .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#my-svg .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#my-svg .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#my-svg .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#my-svg .cluster text{fill:#333;}#my-svg .cluster span{color:#333;}#my-svg div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:20px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#my-svg .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#my-svg rect.text{fill:none;stroke-width:0;}#my-svg .icon-shape,#my-svg .image-shape{background-color:rgba(232,232,232, 0.8);text-align:center;}#my-svg .icon-shape p,#my-svg .image-shape p{background-color:rgba(232,232,232, 0.8);padding:2px;}#my-svg .icon-shape rect,#my-svg .image-shape rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#my-svg .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#my-svg .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#my-svg :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><marker id="my-svg_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><marker id="my-svg_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"/></marker><g class="root"><g class="clusters"/><g class="edgePaths"><path d="M501.609,196.609L441.008,222.674C380.406,248.739,259.203,300.87,198.602,337.935C138,375,138,397,138,408L138,419" id="L_Q_M1_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Q_M1_0" data-points="W3sieCI6NTAxLjYwOTAyMjU1NjM5MSwieSI6MTk2LjYwOTAyMjU1NjM5MDk4fSx7IngiOjEzOCwieSI6MzUzfSx7IngiOjEzOCwieSI6NDIzfV0=" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/><path d="M539.69,234.69L524.408,254.408C509.127,274.127,478.563,313.563,463.282,344.282C448,375,448,397,448,408L448,419" id="L_Q_M2_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Q_M2_0" data-points="W3sieCI6NTM5LjY5MDE0MDg0NTA3MDUsInkiOjIzNC42OTAxNDA4NDUwNzA0M30seyJ4Ijo0NDgsInkiOjM1M30seyJ4Ijo0NDgsInkiOjQyM31d" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/><path d="M666.31,234.69L681.592,254.408C696.873,274.127,727.437,313.563,742.718,341.782C758,370,758,387,758,395.5L758,404" id="L_Q_M3_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Q_M3_0" data-points="W3sieCI6NjY2LjMwOTg1OTE1NDkyOTUsInkiOjIzNC42OTAxNDA4NDUwNzA0M30seyJ4Ijo3NTgsInkiOjM1M30seyJ4Ijo3NTgsInkiOjQwOH1d" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/><path d="M704.391,196.609L764.992,222.674C825.594,248.739,946.797,300.87,1007.398,335.435C1068,370,1068,387,1068,395.5L1068,404" id="L_Q_M4_0" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="L_Q_M4_0" data-points="W3sieCI6NzA0LjM5MDk3NzQ0MzYwOSwieSI6MTk2LjYwOTAyMjU1NjM5MDk4fSx7IngiOjEwNjgsInkiOjM1M30seyJ4IjoxMDY4LCJ5Ijo0MDh9XQ==" marker-end="url(#my-svg_flowchart-v2-pointEnd)"/></g><g class="edgeLabels"><g class="edgeLabel" transform="translate(138, 353)"><g class="label" data-id="L_Q_M1_0" transform="translate(-100, -30)"><foreignObject width="200" height="60"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel"><p>Zeitunabhängig / Gleichgewicht?</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(448, 353)"><g class="label" data-id="L_Q_M2_0" transform="translate(-100, -30)"><foreignObject width="200" height="60"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel"><p>Kontinuierliche Physik / ODE?</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(758, 353)"><g class="label" data-id="L_Q_M3_0" transform="translate(-100, -30)"><foreignObject width="200" height="60"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel"><p>Diskrete Ereignisse / Takt?</p></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(1068, 353)"><g class="label" data-id="L_Q_M4_0" transform="translate(-100, -30)"><foreignObject width="200" height="60"><div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="edgeLabel"><p>Gekoppelte Dynamik / Stöße?</p></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default" id="flowchart-Q-0" transform="translate(603, 153)"><polygon points="145,0 290,-145 145,-290 0,-145" class="label-container" transform="translate(-144.5, 145)" style="fill:#e8f4fd !important;stroke:#004B96 !important;stroke-width:2px !important"/><g class="label" style="" transform="translate(-100, -30)"><rect/><foreignObject width="200" height="60"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p>Fragestellung im Projekt</p></span></div></foreignObject></g></g><g class="node default" id="flowchart-M1-2" transform="translate(138, 483)"><rect class="basic label-container" style="fill:#f9f9f9 !important;stroke:#004B96 !important;stroke-width:1.5px !important" x="-130" y="-60" width="260" height="120"/><g class="label" style="" transform="translate(-100, -45)"><rect/><foreignObject width="200" height="90"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p><b>Statische Modelle (Kap. 7)</b><br />LGS, Fachwerk, FEM</p></span></div></foreignObject></g></g><g class="node default" id="flowchart-M2-4" transform="translate(448, 483)"><rect class="basic label-container" style="fill:#f9f9f9 !important;stroke:#00897b !important;stroke-width:1.5px !important" x="-130" y="-60" width="260" height="120"/><g class="label" style="" transform="translate(-100, -45)"><rect/><foreignObject width="200" height="90"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p><b>Kontinuierliche Modelle (Kap. 8)</b><br />Euler, Heun, RK4</p></span></div></foreignObject></g></g><g class="node default" id="flowchart-M3-6" transform="translate(758, 483)"><rect class="basic label-container" style="fill:#f9f9f9 !important;stroke:#f57f17 !important;stroke-width:1.5px !important" x="-130" y="-75" width="260" height="150"/><g class="label" style="" transform="translate(-100, -60)"><rect/><foreignObject width="200" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p><b>Diskrete Modelle (Kap. 9)</b><br />DES, PriorityQueue, MC</p></span></div></foreignObject></g></g><g class="node default" id="flowchart-M4-8" transform="translate(1068, 483)"><rect class="basic label-container" style="fill:#f9f9f9 !important;stroke:#8e24aa !important;stroke-width:1.5px !important" x="-130" y="-75" width="260" height="150"/><g class="label" style="" transform="translate(-100, -60)"><rect/><foreignObject width="200" height="120"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;"><span class="nodeLabel"><p><b>Hybride Modelle (Kap. 10)</b><br />S-Functions, Zero-Crossing</p></span></div></foreignObject></g></g></g></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 380" width="570" height="380">
+  <defs>
+    <!-- @svg-palette-defs:start -->
+    <linearGradient id="grad-sem-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="grad-sem-primary-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f9ff" />
+      <stop offset="100%" stop-color="#bae6fd" />
+    </linearGradient>
+    <linearGradient id="grad-sem-info-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0369a1" />
+      <stop offset="100%" stop-color="#075985" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4" />
+      <stop offset="100%" stop-color="#dcfce7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-success-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#166534" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb" />
+      <stop offset="100%" stop-color="#fef3c7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#92400e" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef2f2" />
+      <stop offset="100%" stop-color="#fee2e2" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dc2626" />
+      <stop offset="100%" stop-color="#b91c1c" />
+    </linearGradient>
+    <linearGradient id="grad-sem-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5f3ff" />
+      <stop offset="100%" stop-color="#ede9fe" />
+    </linearGradient>
+    <linearGradient id="grad-sem-accent-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#6d28d9" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <!-- @svg-palette-defs:end -->
+    <marker id="arr-neutral" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="sem-neutral-fill" d="M 0 1.5 L 8 5 L 0 8.5 z" />
+    </marker>
+    <marker id="arr-success" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="sem-success-fill" d="M 0 1.5 L 8 5 L 0 8.5 z" />
+    </marker>
+  </defs>
+  <style>
+    
+/* @svg-palette:start */
+      .sem-primary { fill: url(#grad-sem-primary); stroke: #2563eb; }
+      .sem-primary-bg { fill: url(#grad-sem-primary); stroke: none; }
+      .sem-primary-stroke { stroke: #2563eb; }
+      .sem-primary-fill { fill: url(#grad-sem-primary-fill); }
+      .sem-primary-text { fill: #1e40af; }
+      .sem-info { fill: url(#grad-sem-info); stroke: #0369a1; }
+      .sem-info-bg { fill: url(#grad-sem-info); stroke: none; }
+      .sem-info-stroke { stroke: #0369a1; }
+      .sem-info-fill { fill: url(#grad-sem-info-fill); }
+      .sem-info-text { fill: #075985; }
+      .sem-success { fill: url(#grad-sem-success); stroke: #15803d; }
+      .sem-success-bg { fill: url(#grad-sem-success); stroke: none; }
+      .sem-success-stroke { stroke: #15803d; }
+      .sem-success-fill { fill: url(#grad-sem-success-fill); }
+      .sem-success-text { fill: #166534; }
+      .sem-warning { fill: url(#grad-sem-warning); stroke: #b45309; }
+      .sem-warning-bg { fill: url(#grad-sem-warning); stroke: none; }
+      .sem-warning-stroke { stroke: #b45309; }
+      .sem-warning-fill { fill: url(#grad-sem-warning-fill); }
+      .sem-warning-text { fill: #92400e; }
+      .sem-danger { fill: url(#grad-sem-danger); stroke: #dc2626; }
+      .sem-danger-bg { fill: url(#grad-sem-danger); stroke: none; }
+      .sem-danger-stroke { stroke: #dc2626; }
+      .sem-danger-fill { fill: url(#grad-sem-danger-fill); }
+      .sem-danger-text { fill: #991b1b; }
+      .sem-accent { fill: url(#grad-sem-accent); stroke: #7c3aed; }
+      .sem-accent-bg { fill: url(#grad-sem-accent); stroke: none; }
+      .sem-accent-stroke { stroke: #7c3aed; }
+      .sem-accent-fill { fill: url(#grad-sem-accent-fill); }
+      .sem-accent-text { fill: #6d28d9; }
+      .sem-neutral { fill: url(#grad-sem-neutral); stroke: #334155; }
+      .sem-neutral-bg { fill: url(#grad-sem-neutral); stroke: none; }
+      .sem-neutral-stroke { stroke: #334155; }
+      .sem-neutral-fill { fill: url(#grad-sem-neutral-fill); }
+      .sem-neutral-text { fill: #0f172a; }
+      /* @svg-palette:end */
+text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .hdr { font-size: 15px; font-weight: 700; }
+    .lbl { font-size: 13.5px; font-weight: 600; }
+    .val { font-size: 13.5px; font-weight: 700; font-family: Consolas, "Courier New", monospace; }
+    .sub { font-size: 12.5px; font-weight: 500; }
+  </style>
+
+  <!-- Frage 1 -->
+  <rect class="sem-neutral" x="125" y="12" width="320" height="48" rx="8" stroke-width="2" />
+  <text class="hdr sem-neutral-text" x="285" y="41" text-anchor="middle">1. &#196;ndert sich das System &#252;ber Zeit t?</text>
+
+  <!-- Pfeil Nein -> Statisch -->
+  <path class="sem-neutral-stroke" d="M 185 60 L 105 110" fill="none" stroke-width="2.2" marker-end="url(#arr-neutral)" />
+  <text class="lbl sem-danger-text" x="125" y="84" text-anchor="end">Nein</text>
+
+  <rect class="sem-info" x="15" y="114" width="180" height="64" rx="8" stroke-width="2.2" />
+  <text class="hdr sem-info-text" x="105" y="140" text-anchor="middle">Statisch (Kap. 7)</text>
+  <text class="val sem-neutral-text" x="105" y="164" text-anchor="middle">A &#183; x = b</text>
+
+  <!-- Pfeil Ja -> Frage 2 -->
+  <path class="sem-neutral-stroke" d="M 355 60 L 415 110" fill="none" stroke-width="2.2" marker-end="url(#arr-neutral)" />
+  <text class="lbl sem-success-text" x="400" y="84" text-anchor="start">Ja</text>
+
+  <rect class="sem-neutral" x="260" y="114" width="295" height="48" rx="8" stroke-width="2" />
+  <text class="hdr sem-neutral-text" x="407" y="143" text-anchor="middle">2. Nur diskrete Ereignisse?</text>
+
+  <!-- Pfeil Ja -> Diskret -->
+  <path class="sem-neutral-stroke" d="M 465 162 L 465 212" fill="none" stroke-width="2.2" marker-end="url(#arr-neutral)" />
+  <text class="lbl sem-success-text" x="478" y="192" text-anchor="start">Ja</text>
+
+  <rect class="sem-warning" x="375" y="216" width="180" height="64" rx="8" stroke-width="2.2" />
+  <text class="hdr sem-warning-text" x="465" y="242" text-anchor="middle">Diskret (Kap. 9)</text>
+  <text class="val sem-neutral-text" x="465" y="266" text-anchor="middle">Event-Queue</text>
+
+  <!-- Pfeil Nein -> Frage 3 -->
+  <path class="sem-neutral-stroke" d="M 335 162 L 220 212" fill="none" stroke-width="2.2" marker-end="url(#arr-neutral)" />
+  <text class="lbl sem-danger-text" x="262" y="185" text-anchor="end">Nein</text>
+
+  <rect class="sem-neutral" x="30" y="216" width="315" height="48" rx="8" stroke-width="2" />
+  <text class="hdr sem-neutral-text" x="187" y="245" text-anchor="middle">3. St&#246;&#223;e / Schaltbedingungen?</text>
+
+  <!-- Pfeil Nein -> Kontinuierlich -->
+  <path class="sem-neutral-stroke" d="M 120 264 L 105 304" fill="none" stroke-width="2.2" marker-end="url(#arr-neutral)" />
+  <text class="lbl sem-danger-text" x="98" y="288" text-anchor="end">Nein</text>
+
+  <rect class="sem-primary" x="15" y="308" width="195" height="60" rx="8" stroke-width="2.2" />
+  <text class="hdr sem-primary-text" x="112" y="333" text-anchor="middle">Kontinuierlich (Kap. 8)</text>
+  <text class="val sem-neutral-text" x="112" y="356" text-anchor="middle">DGL / RK4</text>
+
+  <!-- Pfeil Ja -> Hybrid -->
+  <path class="sem-neutral-stroke" d="M 260 264 L 320 304" fill="none" stroke-width="2.2" marker-end="url(#arr-neutral)" />
+  <text class="lbl sem-success-text" x="302" y="285" text-anchor="start">Ja</text>
+
+  <rect class="sem-accent" x="235" y="308" width="215" height="60" rx="8" stroke-width="2.2" />
+  <text class="hdr sem-accent-text" x="342" y="333" text-anchor="middle">Hybrid (Kap. 10)</text>
+  <text class="val sem-neutral-text" x="342" y="356" text-anchor="middle">Zero-Crossing</text>
+</svg>

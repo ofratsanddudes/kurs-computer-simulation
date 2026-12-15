@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-45 0 570 380" width="570" height="380">
+  <desc>Zeitverlauf Federpendel y(t) für Analytisch, Expliziter Euler (aufgehend) und Impliziter Euler (gedämpft) bei y_0 v_0 E h</desc>
+  <defs>
+    <!-- @svg-palette-defs:start -->
+    <linearGradient id="grad-sem-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="grad-sem-primary-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb" />
+      <stop offset="100%" stop-color="#fef3c7" />
+    </linearGradient>
+    <linearGradient id="grad-sem-warning-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#92400e" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef2f2" />
+      <stop offset="100%" stop-color="#fee2e2" />
+    </linearGradient>
+    <linearGradient id="grad-sem-danger-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dc2626" />
+      <stop offset="100%" stop-color="#b91c1c" />
+    </linearGradient>
+    <linearGradient id="grad-sem-muted" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+    <linearGradient id="grad-sem-muted-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f8fafc" />
+    </linearGradient>
+    <linearGradient id="grad-sem-neutral-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <!-- @svg-palette-defs:end -->
+    <marker id="arr-axis" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="sem-neutral-fill" d="M 0 1.5 L 8 5 L 0 8.5 z" />
+    </marker>
+  </defs>
+  <style>
+    /* @svg-palette:start */
+      .sem-primary { fill: url(#grad-sem-primary); stroke: #2563eb; }
+      .sem-primary-bg { fill: url(#grad-sem-primary); stroke: none; }
+      .sem-primary-stroke { stroke: #2563eb; }
+      .sem-primary-fill { fill: url(#grad-sem-primary-fill); }
+      .sem-primary-text { fill: #1e40af; }
+      .sem-warning { fill: url(#grad-sem-warning); stroke: #b45309; }
+      .sem-warning-bg { fill: url(#grad-sem-warning); stroke: none; }
+      .sem-warning-stroke { stroke: #b45309; }
+      .sem-warning-fill { fill: url(#grad-sem-warning-fill); }
+      .sem-warning-text { fill: #92400e; }
+      .sem-danger { fill: url(#grad-sem-danger); stroke: #dc2626; }
+      .sem-danger-bg { fill: url(#grad-sem-danger); stroke: none; }
+      .sem-danger-stroke { stroke: #dc2626; }
+      .sem-danger-fill { fill: url(#grad-sem-danger-fill); }
+      .sem-danger-text { fill: #991b1b; }
+      .sem-muted { fill: url(#grad-sem-muted); stroke: #94a3b8; }
+      .sem-muted-bg { fill: url(#grad-sem-muted); stroke: none; }
+      .sem-muted-stroke { stroke: #94a3b8; }
+      .sem-muted-fill { fill: url(#grad-sem-muted-fill); }
+      .sem-muted-text { fill: #334155; }
+      .sem-neutral { fill: url(#grad-sem-neutral); stroke: #334155; }
+      .sem-neutral-bg { fill: url(#grad-sem-neutral); stroke: none; }
+      .sem-neutral-stroke { stroke: #334155; }
+      .sem-neutral-fill { fill: url(#grad-sem-neutral-fill); }
+      .sem-neutral-text { fill: #0f172a; }
+      /* @svg-palette:end */
+    text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; }
+  </style>
+
+  <!-- Titel -->
+  <text class="sem-neutral-text" x="260" y="24" font-size="16" font-weight="700" text-anchor="middle">Federpendel-Zeitverlauf (y₀ = 1 m, h = 0,02 s)</text>
+
+  <!-- Legende oben -->
+  <line class="sem-primary-stroke" x1="28" y1="46" x2="54" y2="46" stroke-width="3" />
+  <text class="sem-primary-text" x="60" y="51" font-size="13.5" font-weight="700">Analytisch</text>
+
+  <line class="sem-danger-stroke" x1="168" y1="46" x2="194" y2="46" stroke-width="3" />
+  <text class="sem-danger-text" x="200" y="51" font-size="13.5" font-weight="700">Explizit (aufgehend)</text>
+
+  <line class="sem-warning-stroke" x1="354" y1="46" x2="380" y2="46" stroke-width="3" stroke-dasharray="6,3" />
+  <text class="sem-warning-text" x="386" y="51" font-size="13.5" font-weight="700">Implizit (gedämpft)</text>
+
+  <!-- Gitterlinien horizontal (+4, +2, 0, -2, -4 m) -->
+  <line class="sem-muted-stroke" x1="15" y1="77.5" x2="505" y2="77.5" stroke-width="1" stroke-dasharray="3,3" />
+  <line class="sem-muted-stroke" x1="15" y1="133.8" x2="505" y2="133.8" stroke-width="1" stroke-dasharray="3,3" />
+  <line class="sem-muted-stroke" x1="15" y1="246.3" x2="505" y2="246.3" stroke-width="1" stroke-dasharray="3,3" />
+  <line class="sem-muted-stroke" x1="15" y1="302.5" x2="505" y2="302.5" stroke-width="1" stroke-dasharray="3,3" />
+
+  <!-- Gitterlinien vertikal (0.5, 1.0, 1.5 s) -->
+  <line class="sem-muted-stroke" x1="151.1" y1="62" x2="151.1" y2="332" stroke-width="1" stroke-dasharray="3,3" />
+  <line class="sem-muted-stroke" x1="287.2" y1="62" x2="287.2" y2="332" stroke-width="1" stroke-dasharray="3,3" />
+  <line class="sem-muted-stroke" x1="423.3" y1="62" x2="423.3" y2="332" stroke-width="1" stroke-dasharray="3,3" />
+
+  <!-- Achsen -->
+  <line class="sem-neutral-stroke" x1="15" y1="190" x2="512" y2="190" stroke-width="1.8" marker-end="url(#arr-axis)" />
+  <line class="sem-neutral-stroke" x1="15" y1="334" x2="15" y2="58" stroke-width="1.8" marker-end="url(#arr-axis)" />
+
+  <!-- Achsenbeschriftungen y -->
+  <text class="sem-neutral-text" x="8" y="82" font-size="13" text-anchor="end">+4 m</text>
+  <text class="sem-neutral-text" x="8" y="138" font-size="13" text-anchor="end">+2 m</text>
+  <text class="sem-neutral-text" x="8" y="194" font-size="13" text-anchor="end">0</text>
+  <text class="sem-neutral-text" x="8" y="251" font-size="13" text-anchor="end">−2 m</text>
+  <text class="sem-neutral-text" x="8" y="307" font-size="13" text-anchor="end">−4 m</text>
+  <text class="sem-neutral-text" x="26" y="72" font-size="14" font-weight="700" text-anchor="start">y(t)</text>
+
+  <!-- Achsenbeschriftungen t -->
+  <text class="sem-neutral-text" x="151.1" y="352" font-size="13" text-anchor="middle">0,5 s</text>
+  <text class="sem-neutral-text" x="287.2" y="352" font-size="13" text-anchor="middle">1,0 s</text>
+  <text class="sem-neutral-text" x="423.3" y="352" font-size="13" text-anchor="middle">1,5 s</text>
+  <text class="sem-neutral-text" x="506" y="209" font-size="14" font-weight="700" text-anchor="end">t</text>
+
+  <!-- Kurve 1: Expliziter Euler (aufgehend, rot) -->
+  <polyline class="sem-danger-stroke" fill="none" stroke-width="2.6"
+    points="15.0,161.9 20.4,161.9 25.9,163.0 31.3,165.3 36.8,168.6 42.2,172.9 47.7,178.1 53.1,183.9 58.6,190.3 64.0,196.9 69.4,203.4 74.9,209.7 80.3,215.5 85.8,220.4 91.2,224.4 96.7,227.1 102.1,228.5 107.6,228.4 113.0,226.7 118.4,223.5 123.9,218.8 129.3,212.8 134.8,205.6 140.2,197.6 145.7,188.9 151.1,179.9 156.6,170.9 162.0,162.4 167.4,154.6 172.9,147.9 178.3,142.6 183.8,139.0 189.2,137.4 194.7,137.7 200.1,140.2 205.6,144.7 211.0,151.3 216.4,159.6 221.9,169.5 227.3,180.6 232.8,192.6 238.2,204.9 243.7,217.1 249.1,228.7 254.6,239.3 260.0,248.2 265.4,255.2 270.9,259.9 276.3,262.0 281.8,261.3 287.2,257.7 292.7,251.2 298.1,242.1 303.6,230.4 309.0,216.8 314.4,201.4 319.9,185.1 325.3,168.2 330.8,151.6 336.2,135.8 341.7,121.6 347.1,109.5 352.6,100.2 358.0,94.1 363.4,91.6 368.9,92.9 374.3,98.1 379.8,107.3 385.2,120.1 390.7,136.2 396.1,155.1 401.6,176.2 407.0,198.7 412.4,221.7 417.9,244.4 423.3,265.8 428.8,285.0 434.2,301.2 439.7,313.6 445.1,321.6 450.6,324.6 456.0,322.3 461.4,314.7 466.9,301.7 472.3,283.8 477.8,261.4 483.2,235.3 488.7,206.3 494.1,175.5 499.6,144.0 505.0,113.1" />
+
+  <!-- Kurve 2: Analytisch (blau) -->
+  <polyline class="sem-primary-stroke" fill="none" stroke-width="2.6"
+    points="15.0,161.9 20.4,162.4 25.9,164.1 31.3,166.8 36.8,170.4 42.2,174.8 47.7,179.8 53.1,185.2 58.6,190.8 64.0,196.4 69.4,201.7 74.9,206.6 80.3,210.7 85.8,214.1 91.2,216.5 96.7,217.8 102.1,218.1 107.6,217.2 113.0,215.2 118.4,212.2 123.9,208.4 129.3,203.8 134.8,198.6 140.2,193.2 145.7,187.5 151.1,182.0 156.6,176.8 162.0,172.1 167.4,168.2 172.9,165.1 178.3,163.0 183.8,162.0 189.2,162.1 194.7,163.3 200.1,165.5 205.6,168.8 211.0,172.9 216.4,177.7 221.9,182.9 227.3,188.5 232.8,194.1 238.2,199.5 243.7,204.6 249.1,209.1 254.6,212.8 260.0,215.6 265.4,217.4 270.9,218.1 276.3,217.7 281.8,216.2 287.2,213.6 292.7,210.1 298.1,205.8 303.6,200.8 309.0,195.5 314.4,189.9 319.9,184.3 325.3,178.9 330.8,174.0 336.2,169.7 341.7,166.3 347.1,163.7 352.6,162.3 358.0,161.9 363.4,162.6 368.9,164.5 374.3,167.3 379.8,171.1 385.2,175.6 390.7,180.7 396.1,186.2 401.6,191.8 407.0,197.3 412.4,202.6 417.9,207.3 423.3,211.4 428.8,214.6 434.2,216.8 439.7,218.0 445.1,218.0 450.6,216.9 456.0,214.8 461.4,211.7 466.9,207.7 472.3,203.0 477.8,197.7 483.2,192.2 488.7,186.6 494.1,181.1 499.6,176.0 505.0,171.4" />
+
+  <!-- Kurve 3: Impliziter Euler (gedämpft, bernstein) -->
+  <polyline class="sem-warning-stroke" fill="none" stroke-width="2.6" stroke-dasharray="6,3"
+    points="15.0,161.9 20.4,163.0 25.9,165.0 31.3,168.0 36.8,171.7 42.2,175.9 47.7,180.6 53.1,185.4 58.6,190.2 64.0,194.8 69.4,199.1 74.9,202.8 80.3,205.9 85.8,208.3 91.2,209.9 96.7,210.6 102.1,210.5 107.6,209.7 113.0,208.1 118.4,205.9 123.9,203.2 129.3,200.0 134.8,196.6 140.2,193.1 145.7,189.6 151.1,186.2 156.6,183.1 162.0,180.4 167.4,178.2 172.9,176.5 178.3,175.4 183.8,174.9 189.2,175.0 194.7,175.7 200.1,176.9 205.6,178.5 211.0,180.6 216.4,182.9 221.9,185.4 227.3,188.0 232.8,190.5 238.2,193.0 243.7,195.2 249.1,197.2 254.6,198.8 260.0,200.0 265.4,200.7 270.9,201.1 276.3,201.0 281.8,200.4 287.2,199.5 292.7,198.3 298.1,196.8 303.6,195.1 309.0,193.2 314.4,191.3 319.9,189.5 325.3,187.7 330.8,186.1 336.2,184.6 341.7,183.5 347.1,182.6 352.6,182.1 358.0,181.9 363.4,182.0 368.9,182.4 374.3,183.1 379.8,184.0 385.2,185.1 390.7,186.4 396.1,187.8 401.6,189.1 407.0,190.5 412.4,191.8 417.9,193.0 423.3,194.0 428.8,194.8 434.2,195.4 439.7,195.8 445.1,195.9 450.6,195.8 456.0,195.5 461.4,195.0 466.9,194.3 472.3,193.5 477.8,192.5 483.2,191.6 488.7,190.5 494.1,189.5 499.6,188.6 505.0,187.7" />
+
+  <!-- Hinweis-Callout -->
+  <text class="sem-danger-text" x="218" y="92" font-size="13" font-weight="700" text-anchor="middle">Amplitude &gt; ±4 m</text>
+  <text class="sem-warning-text" x="345" y="296" font-size="13" font-weight="700" text-anchor="middle">Implizit stirbt ab</text>
+</svg>

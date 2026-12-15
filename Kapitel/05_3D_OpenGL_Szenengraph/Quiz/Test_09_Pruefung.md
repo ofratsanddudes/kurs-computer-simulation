@@ -87,8 +87,8 @@ MainPlot.[[3]]();
 * `[[5]]` (Gruppe 1): `Pie`
 * `[[6]]` (Gruppe 2): `DataStreamer`
 * `[[7]]` (Gruppe 2): `Scatter`
-* `[[8]]` (Gruppe 3): `Freeze`
-* `[[9]]` (Gruppe 3): `Dispose`
+* `[[8]]` (Gruppe 3): `InvalidateVisual`
+* `[[9]]` (Gruppe 3): `UpdateLayout`
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -121,12 +121,12 @@ Nachdem `LayoutHelpers.CalculateLayout(graph, settings, null)` die Knoten- und K
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Weil MSAGL ein eigenes Koordinatensystem mit beliebiger BoundingBox und nach oben zeigender Y-Achse nutzt, das erst in das Canvas eingepasst werden muss.
   * *Feedback:* Richtig! Genau wie bei einem CAD-Bauteil liest man graph.BoundingBox (Left, Right, Bottom, Top) aus und bildet sie per Uniform Scaling und Y-Inversion auf das Canvas ab.
-* [ ] (0%) Weil MSAGL sämtliche Koordinaten ausschließlich als verschlüsselte Hexadezimal-Strings speichert, die erst über einen Dienst entschlüsselt werden müssen.
-  * *Feedback:* Falsch. node.Center.X und Y sind normale, direkt lesbare double-Gleitkommazahlen.
-* [ ] (0%) Weil MSAGL die Knotenpositionen grundsätzlich in geographischen Kugelkoordinaten (Längengrad, Breitengrad und Erdradius) für Weltkarten berechnet.
-  * *Feedback:* Falsch. MSAGL arbeitet in einem ebenen kartesischen 2D-Koordinatensystem.
-* [ ] (0%) Weil das WPF-Canvas keine Ellipsen oder Rechtecke darstellen kann, solange deren Mittelpunkte nicht ganzzahlig durch 100 ohne Rest teilbar sind.
-  * *Feedback:* Falsch. WPF zeichnet Shapes an beliebigen Gleitkomma-Positionen.
+* [ ] (0%) Weil MSAGL alle Knotenpositionen auf den Einheitsbereich [0, 1] normiert und daher stets mit der halben Canvas-Breite multipliziert werden muss.
+  * *Feedback:* Falsch. MSAGL wählt die Ausdehnung seiner BoundingBox frei anhand der Knoten- und Textgrößen, nicht normiert auf [0, 1].
+* [ ] (0%) Weil MSAGL nur die relativen Abstände zwischen verbundenen Nachbarknoten liefert, die erst über einen Force-Directed-Löser absolut platziert werden.
+  * *Feedback:* Falsch. CalculateLayout berechnet bereits endgültige absolute X/Y-Koordinaten im MSAGL-Koordinatensystem, die nur noch skaliert werden müssen.
+* [ ] (0%) Weil MSAGL die Knotenkoordinaten vom Rand des ersten Knotens statt von dessen Mittelpunkt aus misst, wodurch alle Kanten verschoben wären.
+  * *Feedback:* Falsch. MSAGL gibt explizit node.Center sowie graph.BoundingBox an; die Anpassung ans Canvas erfordert Uniform Scaling und Y-Inversion.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -141,12 +141,12 @@ In einer `WelfordStatistics`-Klasse ist die Eigenschaft für die Stichprobenvari
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Für Count == 1 sind sowohl M2 == 0.0 als auch (Count - 1) == 0, sodass die Gleitkommadivision 0.0 / 0.0 nach IEEE 754 den Wert double.NaN liefert.
   * *Feedback:* Exakt! Nach nur einem Messwert ist M2 exakt 0.0 und der Nenner (1 - 1) ebenfalls 0; in IEEE-754 ergibt 0.0 / 0.0 den Wert NaN, der alle Folgeplots infiziert.
-* [ ] (0%) In C# löst jede Division eines double-Werts durch Null sofort einen blauen Bildschirmabsturz (Blue Screen of Death) des Windows-Kernels aus.
-  * *Feedback:* Falsch. Gleitkommadivision durch 0.0 wirft in C# nicht einmal eine Exception, sondern liefert +Infinity, -Infinity oder (bei 0.0/0.0) NaN.
-* [ ] (0%) Die Variable Count startet bei einem neuen C#-Objekt standardmäßig beim Wert -2147483648, sofern man keinen Konstruktor mit Parameter aufruft.
-  * *Feedback:* Falsch. Felder vom Typ int werden in C# automatisch mit 0 initialisiert.
-* [ ] (0%) Der Ausdruck (Count - 1) dekrementiert das Feld Count dauerhaft im Speicher, sodass der Zähler niemals über den Wert 0 hinauswachsen kann.
-  * *Feedback:* Falsch. Count - 1 berechnet nur eine temporäre Differenz ohne Seiteneffekt (im Gegensatz zu --Count).
+* [ ] (0%) In C# wirft die Division durch Null bei double-Werten eine DivideByZeroException, die ScottPlot intern abfängt und durch NaN ersetzt.
+  * *Feedback:* Falsch. Nur die Ganzzahldivision (int) wirft eine DivideByZeroException; bei Gleitkommazahlen (double) definiert IEEE 754 direkt Infinity oder NaN.
+* [ ] (0%) Nach dem ersten Messwert ist M2 bereits negativ, sodass das anschließende Ziehen der Quadratwurzel für die Standardabweichung NaN liefert.
+  * *Feedback:* Falsch. M2 ist als Summe von Abweichungsquadraten niemals negativ und beträgt nach dem ersten Messwert exakt 0.0.
+* [ ] (0%) Durch die Bessel-Korrektur (Count - 1) wird beim ersten Wert durch -1 geteilt, was in Verbindung mit dem fehlenden Mittelwert zu NaN führt.
+  * *Feedback:* Falsch. Beim ersten Messwert ist Count == 1, also (Count - 1) == 0 (und nicht -1), sodass die Division 0.0 / 0.0 den Wert NaN ergibt.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -165,8 +165,8 @@ Welche **zwei** Architektur-Entscheidungen wählen für das jeweilige Simulation
   * *Feedback:* Richtig! ScottPlot 5 liefert fertige wissenschaftliche Achsen, Legenden, Downsampling und Ringpuffer-Streaming out-of-the-box.
 * [ ] (-50%) Für ein kontinuierliches 2D-Temperaturfeld mit 500 x 500 = 250.000 Gitterzellen erzeugt man 250.000 einzelne Rectangle-UIElemente im WPF Canvas.
   * *Feedback:* Falsch! 250.000 UIElemente im Canvas legen WPF komplett lahm; für dichte 2D-Skalarfelder nutzt man ein WriteableBitmap (Kap. 02) oder eine Heatmap.
-* [ ] (-50%) Für einen gerichteten System-Signalflussgraphen mit 30 Knoten berechnet man das Layout über einen 2D-Wärmeleitungs-Löser auf einem Pixel-Array.
-  * *Feedback:* Falsch! Für gerichtete Graphen nutzt man MSAGL (Sugiyama-Layout) in Kombination mit Vektorgrafik.
+* [ ] (-50%) Für einen gerichteten System-Signalflussgraphen mit 30 Knoten nutzt man einen ScottPlot-5-Scatter-Plot anstelle eines hierarchischen Graphenlayouts.
+  * *Feedback:* Falsch! Scatter-Plots zeichnen numerische X/Y-Kurven; für gerichtete Graphen nutzt man MSAGL (Sugiyama-Layout) in Kombination mit Vektorgrafik.
 
 **Musterherleitung & Gesamt-Feedback:**
 

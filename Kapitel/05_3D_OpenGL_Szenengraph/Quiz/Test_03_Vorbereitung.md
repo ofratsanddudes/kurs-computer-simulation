@@ -113,7 +113,7 @@ Ordnen Sie den vier technischen Anforderungen aus Kapitel 03 und 04 jeweils die 
 * Leichtgewichtige WPF-Zeichenschicht für zehntausende Primitiven ohne einzelnen UIElement-Layout-Overhead $\to$ **DrawingVisual mit DrawingContext.DrawLine()**
 * Verzerrungsfreie Einpassung eines Bauteils in das Canvas unter Beibehaltung des Seitenverhältnisses $\to$ **Math.Min(scaleX, scaleY) mit Letterboxing-Zentrierung**
 * *(Überhang-Distraktor)* $\to$ Math.Max(scaleX, scaleY) mit anisotroper Streckung
-* *(Überhang-Distraktor)* $\to$ WriteableBitmap.AddDirtyRect() mit 3D-Tiefenpuffer
+* *(Überhang-Distraktor)* $\to$ WriteableBitmap.AddDirtyRect() für dichte Pixelrasterfelder
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -128,10 +128,10 @@ Warum kann ein `Signal`-Plot in **ScottPlot 5** eine Zeitreihe mit $10\,\text{Mi
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Weil Signal ein festes Abtastintervall voraussetzt und dadurch sichtbare Indexbereiche in O(1) berechnet sowie pro Pixelspalte nur Min/Max-Extrema zeichnet.
   * *Feedback:* Richtig! Durch die Äquidistanz entfällt das X-Array komplett; der sichtbare Array-Ausschnitt steht sofort fest und wird spaltenweise auf Min/Max-Linien reduziert.
-* [ ] (0%) Weil Signal alle Gleitkommawerte beim Laden automatisch auf 8-Bit-Ganzzahlen rundet und damit 87,5 Prozent des Arbeitsspeichers verwirft.
-  * *Feedback:* Falsch. Signal arbeitet unverändert mit der vollen double- oder float-Präzision des übergebenen Arrays.
-* [ ] (0%) Weil Scatter-Plots in ScottPlot 5 grundsätzlich keine Hardwarebeschleunigung unterstützen und jeden Punkt einzeln über die Windows-Registry protokollieren.
-  * *Feedback:* Falsch. Beide Plottables nutzen SkiaSharp zum Rendern; der Unterschied liegt im Speicherlayout und im Index-Zugriff.
+* [ ] (0%) Weil Signal die Daten intern in ein statisches Rasterbild vorrendert und beim Zoomen lediglich dieses gecachte Bitmap skaliert, statt neu zu zeichnen.
+  * *Feedback:* Falsch. Beim Zoomen berechnet Signal den sichtbaren Indexbereich neu und aggregiert die Min/Max-Werte der jeweiligen Pixelspalten exakt neu.
+* [ ] (0%) Weil Scatter-Plots für jeden Punkt ein eigenes WPF-UIElement im Visual Tree anlegen, während Signal direkt in einen pixelbasierten Schreibpuffer zeichnet.
+  * *Feedback:* Falsch. Beide Plottables rendern über SkiaSharp; der Geschwindigkeitsvorteil von Signal entsteht durch O(1)-Indexberechnung ohne separates X-Array.
 * [ ] (0%) Weil Signal-Plots intern nur jeden tausendsten Messwert im Speicher behalten und alle hochfrequenten Spitzenwerte beim Import dauerhaft löschen.
   * *Feedback:* Falsch. Durch das Min/Max-Spalten-Downsampling bleiben gerade alle Spitzen (Peaks/Ausreißer) visuell exakt erhalten, und beim Hineinzoomen erscheinen alle Einzelpunkte.
 
@@ -159,12 +159,12 @@ Worin liegt der gravierende Architekturfehler in dieser Methode?
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** MainPlot.Refresh() wird innerhalb der Kanal-Schleife 50-mal pro Paket aufgerufen und erzwingt damit 5000 komplette SkiaSharp-Renderdurchläufe pro Sekunde.
   * *Feedback:* Exakt! Datenaufnahme (.Add) und Bildschirmdarstellung (.Refresh) müssen entkoppelt werden: Refresh() gehört aus der Schleife heraus in einen 30/60-Hz-UI-Timer.
-* [ ] (0%) Die Methode DataStreamer.Add() kopiert bei jedem Aufruf die gesamte Festplatte auf die Grafikkarte, weshalb maximal ein Kanal pro Anwendung erlaubt ist.
-  * *Feedback:* Falsch. DataStreamer.Add() schreibt nur einen einzelnen double-Wert in einen extrem schnellen RAM-Ringpuffer (wenige Nanosekunden).
-* [ ] (0%) In C# dürfen Arrays vom Typ double[] nicht als Methodenparameter übergeben werden, ohne zuvor mit dem Schlüsselwort fixed im Speicher gepinnt zu werden.
-  * *Feedback:* Falsch. Normale verwaltete Array-Referenzen werden in C# ohne fixed-Block völlig problemlos als Referenz übergeben.
-* [ ] (0%) Die Laufvariable ch der for-Schleife muss als double deklariert werden, da ganzzahlige Indizes in ScottPlot 5 eine teure Typkonvertierung auslösen.
-  * *Feedback:* Falsch. Array- und Listenindizes in C# sind nativ vom Typ int.
+* [ ] (0%) Die Methode DataStreamer.Add() vergrößert bei jedem Aufruf das interne Puffer-Array per Reallokation, was in der Schleife zu massiven Speicherpausen führt.
+  * *Feedback:* Falsch. DataStreamer.Add() arbeitet auf einem vorallokierten Ringpuffer fester Größe völlig allokationsfrei; das Problem ist der 50-fache Refresh()-Aufruf.
+* [ ] (0%) Das Event OnSensorPacketReceived läuft standardmäßig nicht auf dem UI-Thread, sodass _streamers[ch].Add() beim Zugriff auf das Array eine UI-Blockade auslöst.
+  * *Feedback:* Falsch. Das bloße Schreiben in den Ringpuffer ist extrem schnell; erst das wiederholte synchrone Neuzeichnen über MainPlot.Refresh() überlastet die CPU.
+* [ ] (0%) Die Methode MainPlot.Refresh() blockiert den aufrufenden Thread jeweils bis zum nächsten VSync-Signal (16,7 ms), was sich bei 50 Kanälen auf eine Sekunde summiert.
+  * *Feedback:* Falsch. Refresh() wartet nicht auf VSync, sondern startet jedes Mal einen kompletten SkiaSharp-Renderpass über alle 50 Kanäle (5000-mal pro Sekunde).
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -183,8 +183,8 @@ Welche **zwei** geometrischen Aussagen treffen auf die programmgesteuerte Konstr
   * *Feedback:* Richtig! Nach DIN 406 dürfen Maßzahlen niemals auf dem Kopf stehen; liegt der Winkel zwischen +90° und +180° bzw. -90° und -180°, wird die Textorientierung gedreht.
 * [ ] (-50%) Maßlinien dürfen in technischen Zeichnungen grundsätzlich nur streng horizontal oder streng vertikal am Bildschirmrand ausgerichtet werden, niemals parallel zu schrägen Stäben.
   * *Feedback:* Falsch. Gerade für die wahre Stablänge schräger Bauteile wird die Maßlinie parallel zur Bauteilkante orientiert.
-* [ ] (-50%) Der senkrechte 2D-Normalenvektor zu einem Einheitsrichtungsvektor (ux, uy) ergibt sich durch Quadrieren beider Komponenten zu (ux * ux, uy * uy).
-  * *Feedback:* Falsch. Ein 90°-gedrehter Normalenvektor entsteht durch Vertauschen und Vorzeichenwechsel einer Komponente: (-uy, ux) oder (uy, -ux).
+* [ ] (-50%) Der senkrechte 2D-Normalenvektor wird im World Space skaliert, damit die Maßlinie beim Herauszoomen stets denselben Pixelabstand zum Stab behält.
+  * *Feedback:* Falsch. Würde man den Abstand im World Space festlegen, schrumpfte der Pixelabstand beim Herauszoomen; er muss daher im Screen Space definiert werden.
 
 **Musterherleitung & Gesamt-Feedback:**
 

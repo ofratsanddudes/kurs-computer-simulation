@@ -143,8 +143,8 @@ Ein Roboterarm soll zum Gelenkpunkt `(1.0, 0, 0)` verschoben und dort um `45°` 
   * *Feedback:* Exakt! Der zuletzt aufgerufene Befehl steht ganz rechts und wirkt zuerst auf lokale Punkte; erst Translate(1,0,0), dann Rotate(45) dreht am Gelenk.
 * [ ] (0%) Da gl.Rotate die aktuelle Basis im Speicher transponiert, verschiebt jedes nachfolgende gl.Translate das Bauteil entlang der negativen Z-Achse.
   * *Feedback:* Falsch. gl.Rotate multipliziert eine reguläre Drehmatrix rechts auf den Stack; der Effekt entsteht allein durch die Nichtkommutativität der Matrizen.
-* [ ] (0%) Da OpenGL Winkel intern im Bogenmaß verwaltet, skaliert ein vorangestelltes gl.Rotate die anschließenden Gelenkabstände mit dem Faktor Pi.
-  * *Feedback:* Falsch. gl.Rotate verarbeitet Winkelangaben direkt in Grad und verändert die Längenmaßstäbe nachfolgender Translationsmatrizen nicht.
+* [ ] (0%) Da gl.Rotate die Achsenrichtung im Weltkoordinatensystem belässt, verschiebt ein nachfolgendes gl.Translate weiterhin entlang der ursprünglichen X-Achse.
+  * *Feedback:* Falsch. gl.Rotate dreht das lokale Koordinatensystem mit; gerade weil Translate vor dem Zeichnen nach Rotate folgt, wirkt die Verschiebung im gedrehten System.
 * [ ] (0%) Da eine Drehung die Homogen-Koordinate w der Modellmatrix ändert, verschiebt ein nachfolgendes gl.Translate mit der perspektivischen Tiefenkomponente.
   * *Feedback:* Falsch. Sowohl Translation als auch Rotation lassen die vierte Zeile `(0, 0, 0, 1)` der ModelView-Matrix unverändert erhalten.
 
@@ -176,12 +176,12 @@ Welche exakte Ursache führt in diesem Code zum massiven Leistungseinbruch?
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Dispatcher.Invoke blockiert jeden Worker-Thread synchron bis der einzige UI-Thread das Update gezeichnet hat und serialisiert alle Kerne.
   * *Feedback:* Richtig! Statt parallel zu rechnen, warten alle acht Worker permanent an der zentralen Message-Queue des STA-UI-Threads auf Abarbeitung.
-* [ ] (0%) Die String-Formatierung innerhalb des Lambda-Ausdrucks verhindert jede Registeroptimierung durch den C#-JIT und verlagert alle Daten auf die Festplatte.
-  * *Feedback:* Falsch. String-Allokationen erzeugen zwar Garbage-Collection-Last, aber den extremen Stillstand verursacht das hunderttausendfache synchrone Blockieren am Dispatcher.
+* [ ] (0%) Die String-Formatierung innerhalb des Lambda-Ausdrucks erzwingt bei jeder Iteration eine globale Garbage Collection über alle ThreadPool-Kerne.
+  * *Feedback:* Falsch. String-Allokationen erzeugen zwar Speicherlast, aber den extremen Stillstand verursacht das hunderttausendfache synchrone Blockieren am Dispatcher.
 * [ ] (0%) ParallelOptions mit acht Threads aktiviert implizit für jede UI-Bindung einen gegenseitigen Lock über alle acht Kerne des ThreadPools hinweg.
   * *Feedback:* Falsch. ParallelOptions steuert nur den Parallelitätsgrad; die Serialisierung entsteht direkt durch die hunderttausend synchronen Dispatcher.Invoke-Aufrufe.
-* [ ] (0%) Bei jedem Schreibzugriff auf SimProgressBar.Value verwirft WPF den gesamten OpenGL-Kontext und erzwingt ein erneutes Laden aller Matrizen im Frame.
-  * *Feedback:* Falsch. WPF-Property-Änderungen setzen keinen OpenGL-Kontext zurück; der Engpass ist die synchrone Synchronisation über die UI-Warteschlange.
+* [ ] (0%) Bei jedem Schreibzugriff auf SimProgressBar.Value löst WPF einen kompletten Layout-Pass auf dem Worker-Thread aus und blockiert so den Cache.
+  * *Feedback:* Falsch. WPF-Layout-Passes laufen nicht auf dem Worker-Thread, sondern genau wegen Dispatcher.Invoke synchron und seriell auf dem einen UI-Thread.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -200,8 +200,8 @@ Welche **zwei** Aussagen zu Vorzeichenkonventionen, statischer Bestimmtheit und 
   * *Feedback:* Richtig! Die elastische Verträglichkeit verknüpft Kräfte mit Knotenverschiebungen, sodass auch mehrfach überkreuzte Tragwerke eindeutig lösbar sind.
 * [ ] (-50%) Eine negative Stabnormalkraft N < 0 belegt unmittelbar eine Überschreitung der Euler-Knicklast und macht das Gleichungssystem K_ff singulär.
   * *Feedback:* Falsch. N < 0 kennzeichnet zunächst lediglich Druckbeanspruchung; erst |N| >= N_knick beschreibt Knickversagen im Post-Processing.
-* [ ] (-50%) In einer gültigen FEM-Lösung gleicht die euklidische Norm aller Knotenverschiebungen u betragsmäßig der Summe der eingeleiteten Knotenlasten f.
-  * *Feedback:* Falsch. Verschiebungen (m) und Kräfte (N) besitzen unterschiedliche Einheiten; das Gleichgewicht verknüpft nur äußere Kräfte mit Auflagerreaktionen.
+* [ ] (-50%) In einem statisch überbestimmten Fachwerk bleibt die Summe aller inneren Stabnormalkräfte N unabhängig von den Querschnittsflächen A konstant.
+  * *Feedback:* Falsch. Bei statisch überbestimmten Tragwerken beeinflusst die Dehnsteifigkeit E*A/L unmittelbar die Kraftverteilung zwischen steiferen und weicheren Stäben.
 
 **Musterherleitung & Gesamt-Feedback:**
 

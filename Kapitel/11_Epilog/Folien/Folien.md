@@ -7,359 +7,225 @@ paginate: true
 math: mathjax
 ---
 
+<!-- _class: title -->
 <!-- _paginate: false -->
 <!-- _header: "" -->
 <!-- _footer: "" -->
 
-![bg right](./Titelbild.jpg)
+![bg](./Titelbild.jpg)
 
 # Kapitel 11: Epilog
 
-Dieses abschließende Kapitel umfasst die folgenden Abschnitte:
+Dieses Kapitel umfasst die folgenden Abschnitte:
 
 - 11.1: Die große Synthese: Modell- & Visualisierungstaxonomie
 - 11.2: Leitfaden zur Modellauswahl in Industrieprojekten
-- 11.3: Softwarearchitektur & Best Practices für Simulationscode
+- 11.3: Softwarearchitektur & Best Practices
 - 11.4: Der Digitale Zwilling in der industriellen Praxis
 - 11.5: Semesterrückblick, Portfolio-Synthese & Feedback
 
 ---
 
-## 11.1: Die große Synthese
+![bg](./Illustrationen/Abschnitt_1.jpg)
+
+## 11.1: Die große Synthese: Modell- & Visualisierungstaxonomie
 
 Dieser Abschnitt umfasst die folgenden Inhalte:
 
-- Rückblick auf die 4 Simulationsmodellarten (Statisch, Kontinuierlich, Diskret, Hybrid)
+- Die 4 Simulationsmodellarten (Statisch, Kontinuierlich, Diskret, Hybrid)
 - Die Modellierungsmatrix: Zeitverhalten vs. Zustandsraum
-- Rückblick auf die 4 Visualisierungsarten (Pixel, Vektor, Charts/Graphen, 3D)
-- Die optimale Paarung von Modell und Visualisierung
+- Die 4 Visualisierungsarten und ihre optimale Paarung
 
 ---
 
-### Die 4 Simulationsmodellarten im Überblick (1/2)
+### Die 4 Simulationsmodellarten im Überblick
 
-Im Verlauf des Semesters haben wir vier grundlegende Paradigmen der mathematischen Modellierung kennengelernt:
+Im Semesterverlauf haben wir vier grundlegende Paradigmen der mathematischen Modellierung erarbeitet:
 
 <div class="columns top">
-<div>
+<div class="two">
 
 **1. Statische Modelle (Kap. 7)**
-- Zeitinvariantes Verhalten
-- Zustand im statischen Gleichgewicht
-- Lineares Gleichungssystem ($\mathbf{A} \mathbf{x} = \mathbf{b}$)
-- Direkte Lösungsverfahren (Gauß, Cholesky, LU)
-- Bsp.: Statisches Fachwerk, Widerstandsnetzwerk
-
-</div>
-<div>
+- Zeitinvariantes Gleichgewicht: $\mathbf{A} \mathbf{x} = \mathbf{b}$
+- Direkte Löser (Gauß, Cholesky, LU)
+- Bsp.: Statisches Fachwerk, Widerstandsnetz
 
 **2. Kontinuierliche Modelle (Kap. 8)**
-- Zeit stetig: $t \in \mathbb{R}$
-- Zustand stetig: $\mathbf{x}(t) \in \mathbb{R}^n$
-- Gewöhnliche DGL-Systeme ($\dot{\mathbf{x}} = \mathbf{f}(t, \mathbf{x}, \mathbf{u})$)
-- Numerische Integratoren (Euler, Heun, RK4)
-- Bsp.: Vertikaler Wurf, Federpendel
+- Stetige Zeit $t \in \mathbb{R}$, Zustand $\mathbf{x}(t) \in \mathbb{R}^n$
+- Gewöhnliche DGL: $\dot{\mathbf{x}} = \mathbf{f}(t, \mathbf{x}, \mathbf{u})$ (Euler, RK4)
+- Bsp.: Federpendel, vertikaler Wurf
 
 </div>
-</div>
-
----
-
-### Die 4 Simulationsmodellarten im Überblick (2/2)
-
-<div class="columns top">
-<div>
+<div class="two">
 
 **3. Diskrete Modelle (Kap. 9)**
-- Zeit getaktet ($t_k$) oder ereignisbasiert ($t_e$)
-- Zustand zählbar/diskret: $\mathbf{s} \in \mathcal{S}$
-- Zustandsübergangsfunktionen ($\mathbf{s}_{k+1} = \boldsymbol{\delta}(\mathbf{s}_k, e)$)
-- Ereignisorientierte Simulation (DES, Queues)
-- Bsp.: Warteschlangen, Fördertechnik, Logistik
-
-</div>
-<div>
+- Getaktet ($t_k$) oder ereignisbasiert ($t_e$), $\mathbf{s} \in \mathcal{S}$
+- Zustandsübergang: $\mathbf{s}_{k+1} = \boldsymbol{\delta}(\mathbf{s}_k, e)$
+- Bsp.: Warteschlangen, Fördertechnik (DES)
 
 **4. Hybride Modelle (Kap. 10)**
-- Kontinuierliche Dynamik mit diskreten Sprüngen
-- Phasen stetiger Bewegung + Events ($z(\mathbf{x}_c) = 0$)
-- Schaltbedingungen und Strukturwechsel
-- S-Funktions-Architektur für hybride Solver
-- Bsp.: Bouncing Ball (Stoß), Thermostat mit Hysterese
+- Stetige Dynamik + diskrete Sprünge ($z(\mathbf{x}_c) = 0$)
+- S-Function-Solver mit Zero-Crossing-Bisektion
+- Bsp.: Bouncing Ball (Stoß), Thermostat
 
 </div>
 </div>
+
+> **Merksatz:** Jedes physikalische oder logistische Problem fällt in eines dieser vier Grundparadigmen – oder deren hybride Kombination.
 
 ---
 
-### Die Modellierungsmatrix
+### Die Modellierungsmatrix: Zeitverhalten vs. Zustandsraum
 
-Das Zusammenspiel von **Zeitachse** (statisch, kontinuierlich, diskret) und **Zustandsraum** (kontinuierlich, diskret, hybrid) spannt das Spektrum aller Modellierungsarten auf:
+Zeitachse und Zustandsraum spannen den vollständigen Raum aller Simulationsparadigmen auf ($\mathbf{A} \mathbf{x} = \mathbf{b}$, $d\mathbf{x}/dt = \mathbf{f}(t, \mathbf{x}, \mathbf{u})$, $\mathbf{s}_{k+1} = \boldsymbol{\delta}(\mathbf{s}_k, e)$, $z(\mathbf{x}_c) = 0 \implies \mathbf{x}_c^+$):
 
 ![](./Diagramme/Modellierungsmatrix.svg)
 
 ---
 
-### Vergleichende Taxonomie der Modellarten (1/2)
-
-Mathematische Grundlagen und Modellierungscharakteristik der vier Paradigmen:
+### Vergleichende Taxonomie der Modellarten
 
 | Kriterium | Statisch (Kap. 7) | Kontinuierlich (Kap. 8) | Diskret (Kap. 9) | Hybrid (Kap. 10) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Zeitverhalten** | Zeitinvariant / Stationär | Kontinuierlich ($t \in \mathbb{R}$) | Diskrete Schritte / Ereignisse | Stetige Phasen + diskrete Events |
-| **Zustandsraum** | Kontinuierlich ($\mathbf{x} \in \mathbb{R}^n$) | Kontinuierlich ($\mathbf{x}(t) \in \mathbb{R}^n$) | Abzählbar ($\mathbf{s} \in \mathcal{S}$) | Gemischt ($\mathbf{x}_c \in \mathbb{R}^{n_c}, m \in \mathcal{M}$) |
-| **Mathematik** | $\mathbf{f}(\mathbf{x}, \mathbf{u}) = \mathbf{0}$ bzw. $\mathbf{A} \mathbf{x} = \mathbf{b}$ | $\dot{\mathbf{x}}(t) = \mathbf{f}(t, \mathbf{x}, \mathbf{u})$ | $\mathbf{s}_{k+1} = \boldsymbol{\delta}(\mathbf{s}_k, e_k)$ | $\dot{\mathbf{x}}_c = \mathbf{f}_m(\mathbf{x}_c, \mathbf{u}), z(\mathbf{x}_c) = 0 \implies \mathbf{x}_c^+ = \mathbf{h}(\mathbf{x}_c^-)$ |
+| **Zeitverhalten** | Zeitinvariant | Kontinuierlich ($t \in \mathbb{R}$) | Diskrete Events | Stetig + Events |
+| **Zustandsraum** | Stetig ($\mathbf{x} \in \mathbb{R}^n$) | Stetig ($\mathbf{x}(t) \in \mathbb{R}^n$) | Abzählbar ($\mathbf{s} \in \mathcal{S}$) | Gemischt ($\mathbf{x}_c, m$) |
+| **Lösungsverfahren** | Gauß, Cholesky, LU | Euler, Heun, RK4 | Next-Event-Advance | Integrator + Bisect |
+| **C#-Werkzeug** | `Math.NET Numerics` | Eigene Integratoren | `PriorityQueue` | S-Function Solver |
+| **Anwendung** | Tragwerke, Wärmefeld | Regelung, Mechanik | Fertigung, Logistik | Kontakt, Elektronik |
 
 ---
 
-### Vergleichende Taxonomie der Modellarten (2/2)
+### Die 4 Visualisierungsarten im Überblick
 
-Numerische Lösungsverfahren, Software-Tools und typische Anwendungsgebiete:
-
-| Kriterium | Statisch (Kap. 7) | Kontinuierlich (Kap. 8) | Diskret (Kap. 9) | Hybrid (Kap. 10) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Lösungsverfahren** | Gauß, LU-Zerlegung, CG | Euler, Heun, Runge-Kutta 4 | Next-Event-Time-Advance | Integrator mit Zero-Crossing |
-| **C#-Bibliotheken** | `Math.NET Numerics` | Eigene Integratoren, Simulink-Arch. | Eigene Event-Queue / PriorityQueue | S-Function Hybrid Solver |
-| **Typische Anwendung** | Tragwerke, Strömungsfeld | Regelungstechnik, Mechanik | Fertigungslinien, Logistik | Roboter mit Kontakt, Leistungselektronik |
-
----
-
-### Die 4 Visualisierungsarten im Überblick (1/2)
-
-Simulation ohne verständliche Visualisierung bleibt eine Black Box. Zwei grundlegende 2D-Grafikparadigmen:
+Simulation ohne verständliche Darstellung bleibt eine Black Box. Vier Grafikparadigmen decken alle Domänen ab:
 
 <div class="columns top">
-<div>
+<div class="two">
 
-**1. Pixelgrafik (Kap. 2)**
-- Technologie: `WriteableBitmap` (WPF)
-- Direkter Speicherzugriff via Pointer (`Lock()`)
-- Höchste Performance für flächige Daten
-- Darstellung von 2D-Skalar- und Vektorfeldern
-- Bsp.: Temperaturverteilung, Druckfelder
+1. **Pixelgrafik (Kap. 2):** `WriteableBitmap` für 2D-Felder (Temperatur, Finite-Differenzen-Methode).
+2. **Vektorgrafik (Kap. 3):** `WPF Canvas` mit Matrixtransformationen für Mechanismen.
+3. **Charts & Graphen (Kap. 4):** `ScottPlot` für Zeitreihen $y(t)$ und `MSAGL` für Topologien.
+4. **3D-Szene (Kap. 5):** `SharpGL` / OpenGL für Roboterkinematik und Mehrkörpersysteme (MKS).
 
 </div>
-<div>
+<div class="two">
 
-**2. Vektorgrafik (Kap. 3)**
-- Technologie: `Canvas`, `Shape`, `Path` (WPF)
-- Auflösungsunabhängig, Matrixtransformationen
-- Interaktive 2D-Objekte, Zooming & Panning
-- Schnelle Realisierung mechatronischer Schemata
-- Bsp.: Kinematische Mechanismen, Fachwerke
+![](./Diagramme/Visualisierungs_Paarung.svg)
 
 </div>
 </div>
 
 ---
 
-### Die 4 Visualisierungsarten im Überblick (2/2)
+### Die optimale Paarung von Modell und Visualisierung
 
-Ergänzende Paradigmen für Systemanalyse und räumliche Darstellung:
-
-<div class="columns top">
-<div>
-
-**3. Diagramme & Graphen (Kap. 4)**
-- Technologie: `ScottPlot` (1D/2D Charts) & `MSAGL`
-- Schnelle Zeitreihen, Phasenporträts, Histogramme
-- Topologische Graphen, Signalflüsse, Zustandsnetze
-- Direkte visuelle Validierung von DGL-Lösungen
-- Bsp.: Trajektorien $y(t)$, Petri-Netze, Signalbäume
-
-</div>
-<div>
-
-**4. 3D-Visualisierung (Kap. 5)**
-- Technologie: `SharpGL` / OpenGL
-- Szenengraph, Vertices, Normalen, Beleuchtung
-- Räumliche Immersion und Kameraprojektion
-- Realistische Validierung komplexer Geometrien
-- Bsp.: 3D-Roboterarm, räumliche Mehrkörpersysteme
-
-</div>
-</div>
-
----
-
-### Die optimale Paarung von Modell und Visualisierung (1/2)
-
-Nicht jede Visualisierung passt zu jedem Modell. Eine fundierte Architektur wählt gezielt die informative Darstellung:
-
-<div class="columns top">
-<div>
-
-- **Feldgrößen & Stationäre Verteilungen:**
-  - Modell: Statisch (Kap. 7) oder Diffusions-DGLs
-  - Vis: **Pixelgrafik** (Farbgradienten / Isolinien)
-- **Kinematik & Mechanismen:**
-  - Modell: Kontinuierlich (Kap. 8) oder Hybrid (Kap. 10)
-  - Vis: **Vektorgrafik** oder **3D-Szenengraph**
-
-</div>
-<div>
-
-- **Systemdynamik & Regleranalyse:**
-  - Modell: Kontinuierlich (Kap. 8)
-  - Vis: **ScottPlot** (Signalverläufe, Bode-Diagramme)
-- **Materialfluss & Automatisierungsnetze:**
-  - Modell: Diskret (Kap. 9)
-  - Vis: **MSAGL** (Netzwerktopologien) & Canvas
-
-</div>
-</div>
-
----
-
-### Die optimale Paarung von Modell und Visualisierung (2/2)
+Die Wahl der Visualisierung richtet sich konsequent nach der Struktur des mathematischen Modells:
 
 | Anwendungsfall | Modellart | Geeignete Visualisierung |
 | :--- | :--- | :--- |
-| Kontinuierliche Schwingung | Kontinuierlich (Kap. 8) | **ScottPlot** (Zeitreihe, Phasendiagramm) |
-| Räumliches Fachwerk | Statisch (Kap. 7) | **Canvas** (2D) / **SharpGL 3D** |
-| Fertigungs-Materialfluss | Diskret (Kap. 9) | **MSAGL** / **Canvas** (Topologie) |
+| 2D-Wärmeleitung / Skalarfeld | Statisch (Kap. 7) / Diffusions-DGL | **WriteableBitmap** (Pixel-Farbkarte) |
+| Räumliches Fachwerk | Statisch (Kap. 7) | **WPF Canvas** (2D) / **SharpGL** (3D) |
+| Kontinuierliche Schwingung | Kontinuierlich (Kap. 8) | **ScottPlot** (Zeitreihe, Phasenporträt) |
+| Fertigungs-Materialfluss | Diskret (Kap. 9) | **MSAGL** / **WPF Canvas** (Topologie) |
 | Kontaktmechanik (Bouncing Ball) | Hybrid (Kap. 10) | **ScottPlot** + **Canvas-Animation** |
-| 2D-Wärmeleitung / Strömung | Statisch / DGL | **WriteableBitmap** (Pixel-Farbkarte) |
 
-> **Leitsatz:** Die Visualisierung muss den Erkenntnisgewinn maximieren – Ästhetik dient der didaktischen Klarheit, nicht dem Selbstzweck!
+- **Kombination:** Komplexe Systeme verknüpfen Live-Animation (Mechanik) mit Zeitreihen-Plots (Regelgrößen).
+
+> **Leitsatz:** Visualisierung maximiert den physikalischen Erkenntnisgewinn – sie ist kein bloßer Dekorationszweck!
 
 ---
+
+![bg](./Illustrationen/Abschnitt_2.jpg)
 
 ## 11.2: Leitfaden zur Modellauswahl
 
 Dieser Abschnitt umfasst die folgenden Inhalte:
 
 - Die Kunst der ingenieurmäßigen Abstraktion
-- Das "Magische Viereck" der Modellierung (Trade-Offs)
+- Das Magische Viereck der Simulationsmodellierung
 - Entscheidungsbaum für reale Industrieprojekte
-- Multi-Fidelity-Modellierung und Skalierbarkeit
+- Multi-Fidelity-Modellierung im Produktlebenszyklus
 
 ---
 
-### Die Kunst der Abstraktion
+### Die Kunst der Abstraktion & das Magische Viereck
 
 <div class="columns top">
 <div class="two">
 
-> *"All models are wrong, but some are useful."*  
-> — George E. P. Box
+> *"All models are wrong, but some are useful."* — George E. P. Box
 
-> *"Everything should be made as simple as possible, but not simpler."*  
-> — Albert Einstein
-
-**Zentrale Erkenntnis für Ingenieure:**
-- Ein Modell ist niemals ein 1:1-Abbild der Realität.
-- Wer versucht, jedes Detail abzubilden, scheitert an Rechenzeit, Parametrieraufwand und Fehleranfälligkeit.
-- Das Ziel ist stets ein **Zweckmodell**: minimaler Modellierungsaufwand bei ausreichender Genauigkeit zur Beantwortung der Fragestellung!
+**Zweckmodell statt 1:1-Kopie:**
+- Zu viele Details sprengen Rechenzeit und Parametrierung.
+- **Minimalprinzip:** Nur Effekte modellieren, die die Zielgröße spürbar beeinflussen.
+- **Abstraktionsstufen:** Punktmasse $\to$ Starrer Körper $\to$ Elastisches Mehrkörpersystem $\to$ Finite-Elemente-Methode (FEM).
 
 </div>
-<div>
+<div class="two">
 
-**Typische Abstraktionsstufen:**
-
-1. **Punktmasse:** Reicht für Bahnkurven aus.
-2. **Starrer Körper (Rigid Body):** Reicht für Trägheit & Momente.
-3. **Elastischer Mehrkörper:** Erforderlich bei Durchbiegung & Schwingung.
-4. **Finite Elemente (FEM):** Notwendig für lokale Spannungsspitzen.
+**Vierdimensionale Abwägung in der Industrie:**
+1. **Detailgrad:** Physikalische Wiedergabetreue vs. Modellgröße.
+2. **Aufwand:** Herleitung und Parameteridentifikation.
+3. **Rechenzeit:** Offline-Studie vs. Echtzeitschranke ($< 1\,\text{ms}$).
+4. **Datenverfügbarkeit:** Ohne verlässliche Stoffwerte droht Scheingenauigkeit (*Garbage in, Garbage out*).
 
 </div>
 </div>
+
+**Merksatz:** Das beste Simulationsmodell ist so einfach wie möglich und nur so detailliert wie für die Fragestellung nötig.
 
 ---
 
-### Das Magische Viereck der Simulationsmodellierung
+### Entscheidungsbaum: Welches Paradigma wählen?
 
-Jede Modellierungsentscheidung in der Industrie bewegt sich in einem Zielkonflikt aus vier Dimensionen:
+Die Struktur von Zeitachse und Zustandsübergängen bestimmt das passende Simulationsparadigma:
 
 <div class="columns top">
-<div>
+<div class="two">
 
-1. **Detailgrad & Granularität**
-   - Höhere physikalische Wiedergabetreue
-   - Erfordert mehr Parameter und feinere Diskretisierung
-2. **Modellierungs- & Kalibrieraufwand**
-   - Entwicklungszeit für mathematische Herleitung
-   - Aufwand für Sensorik, Messungen und Parameteridentifikation
+Vier Leitfragen führen zum passenden Paradigma über $t$:
 
-</div>
-<div>
+1. Ändert sich das System über $t$? (*Nein* $\implies$ **Statisch**, $\mathbf{A}\mathbf{x}=\mathbf{b}$)
+2. Nur diskrete Ereignisse? (*Ja* $\implies$ **Diskret**, Event-Queue)
+3. Stöße oder Schaltbedingungen? (*Nein* $\implies$ **Kontinuierlich**, RK4; *Ja* $\implies$ **Hybrid**, Zero-Crossing)
 
-3. **Rechenzeit & Echtzeitfähigkeit**
-   - Simulation schneller als Realzeit (Offline-Optimierung)?
-   - Strikte Zeitschranken für Hardware-in-the-Loop ($< 1\,\text{ms}$)?
-4. **Datenverfügbarkeit**
-   - Sind Stoffwerte, Reibwerte, Dämpfungsparameter bekannt?
-   - Ein hochkomplexes Modell mit geschätzten Parametern liefert Scheingenauigkeit ("Garbage in, Garbage out")!
+> **Tipp:** Erst einfach starten, bei Lücken verfeinern.
 
 </div>
-</div>
-
----
-
-### Entscheidungsbaum: Welches Paradigma wählen? (1/2)
-
-Leitfragen für Ihr Industrieprojekt zur Identifikation des passenden Modellierungsparadigmas:
-
-<div class="columns top">
-<div>
-
-1. **Ändert sich das System über die Zeit?**
-   - *Nein:* $\implies$ **Statisches Modell** (Kap. 7)
-   - Algebraische Gleichungssysteme, Gleichgewichtszustand
-2. **Dominieren kontinuierliche physikalische Größen?**
-   - *Ja:* $\implies$ **Kontinuierliches Modell** (Kap. 8)
-   - DGL-Systeme, Schrittweitenwahl (Euler vs. RK4)
-
-</div>
-<div>
-
-3. **Wird das System durch diskrete Ereignisse getrieben?**
-   - *Ja:* $\implies$ **Diskretes Modell** (Kap. 9)
-   - Warteschlangen, diskrete Event-Queue
-4. **Treten signifikante Anschläge oder Hysteresen auf?**
-   - *Ja:* $\implies$ **Hybrides Modell** (Kap. 10)
-   - Zustandswechsel mit Zero-Crossing
-
-</div>
-</div>
-
----
-
-### Entscheidungsbaum: Welches Paradigma wählen? (2/2)
+<div class="two">
 
 ![](./Diagramme/Entscheidungsbaum_Modellarten.svg)
 
-> **Praxis-Tipp:** Beginnen Sie immer mit dem einfachsten Modell (z.B. kontinuierliche Punktmasse). Erweitern Sie erst dann auf diskrete Zustände oder hybride Kontakte, wenn die Validierung Lücken zeigt.
+</div>
+</div>
 
 ---
 
 ### Multi-Fidelity-Modellierung im Lebenszyklus (1/2)
 
-In modernen Industrieunternehmen existiert selten nur ein einziges Modell für ein Produkt:
+In realen Industrieprojekten wächst und wandelt sich das Modell entlang der Entwicklungsphasen:
 
 <div class="columns top">
-<div>
+<div class="two">
 
-**1. Konzeptphase (Low-Fidelity):**
-- 1D-Systemsimulation (konzentrierte Massen, ideale Quellen)
-- Grobe Abschätzung der Hauptabmessungen, Motordimensionierung
-- Rechenzeit im Millisekundenbereich $\implies$ Schnelle Optimierungsschleifen
+**1. Konzeptphase (Low-Fidelity)**
+- 1D-Systemsimulation mit konzentrierten Massen.
+- Grobe Antriebs- und Maßauslegung.
+- Laufzeit in ms für Variantenstudien.
 
-**2. Detailentwurf & Absicherung (High-Fidelity):**
-- 3D-FEM (Strukturmechanik) und CFD (Strömungssimulation)
-- Hohe Genauigkeit, Rechenzeit Stunden bis Tage
-- Validierung kritischer Bauteilbelastungen
+**2. Detailentwurf (High-Fidelity)**
+- 3D-FEM und Numerische Strömungsmechanik (CFD).
+- Stunden bis Tage zur Bauteilabsicherung.
 
 </div>
-<div>
+<div class="two">
 
-**3. Virtuelle Inbetriebnahme & Betrieb (Real-Time):**
-- Zurückführung auf echtzeitfähige Zustandsraummodelle
-- Surrogatmodelle (ROM) oder Co-Simulation (FMI/FMU)
-- Synchronisation mit SPS-Taktzeiten ($1\,\text{ms}$)
-- Modellprädiktive Regelung und Fehlerdiagnose am Digitalen Zwilling
+**3. Betrieb & Inbetriebnahme (Real-Time)**
+- Reduktion auf echtzeitfähige Zustandsraum- oder Surrogatmodelle (Reduced Order Models, ROM).
+- Kopplung via Functional Mock-up Interface (FMI) im $1\,\text{ms}$-SPS-Takt.
+- Einsatz für modellprädiktive Regelung und Diagnose.
 
-> **Kernprinzip:** Das Modell wächst im Projektlebenszyklus mit den Anforderungen und der verfügbaren Rechnerleistung!
+> **Kernprinzip:** Das Modell passt sich stets an Fragestellung und Echtzeitanforderung an!
 
 </div>
 </div>
@@ -368,579 +234,364 @@ In modernen Industrieunternehmen existiert selten nur ein einziges Modell für e
 
 ### Multi-Fidelity-Modellierung im Lebenszyklus (2/2)
 
-Die Modellkette im Projektfortschritt von der Konzeption bis zum digitalen Zwilling:
+Der typische Verlauf von physikalischem Detailgrad und Ausführungsgeschwindigkeit über die drei Projektphasen:
 
 ![](./Diagramme/Detailgrad_Projektfortschritt.svg)
 
-- **Konzeptphase:** Geringe Ordnung, maximale Iterationsgeschwindigkeit
-- **Detailphase:** Höchste physikalische Wiedergabetreue für Zulassung und Absicherung
-- **Betriebsphase:** Reduktion auf deterministische Echtzeitfähigkeit für Steuerung und Überwachung
-
 ---
+
+![bg](./Illustrationen/Abschnitt_3.jpg)
 
 ## 11.3: Softwarearchitektur & Best Practices
 
 Dieser Abschnitt umfasst die folgenden Inhalte:
 
-- Das Architekturmuster: Modell vs. Solver vs. UI
-- Numerische Fallstricke & IEEE-754 Floating-Point-Präzision
-- Multithreading: Physik-Update vs. Render-Schleife
-- Performance-Profiling & sauberes Ressourcenmanagement
+- Trennung von Modell, Solver und Benutzeroberfläche (UI)
+- Numerische Fallstricke bei Gleitkommaarithmetik
+- Steifigkeit (Stiffness) & Stabilitätsgrenzen
+- Multithreading & allokationsfreie Simulationsschleifen
 
 ---
 
 ### Die goldene Regel: Trennung von Modell, Solver und UI
 
-Einer der häufigsten Fehler bei Simulationssoftware ist die Vermischung von Gleichungen, Lösungsverfahren und Benutzeroberfläche:
+Saubere Schnittstellen garantieren austauschbare Lösungsverfahren und deterministische Unit-Tests:
 
 <div class="columns top">
 <div class="two">
 
-**1. Das Modell (`Model`)**
-- Beinhaltet rein deklarativ Systemparameter, Zustandsvektoren $\mathbf{x}$ und Ableitungsfunktionen $\mathbf{f}(\mathbf{x}, \mathbf{u}, t)$.
-- Hat **keine** Abhängigkeit zu WPF, Windows Forms oder Grafikelementen!
-- Kennt seinen Solver nicht.
-
-**2. Der Solver (`Solver`)**
-- Kapselt den mathematischen Lösungsalgorithmus (z.B. `EulerSolver`, `RungeKutta4Solver`, `LUDecomposition`).
-- Ruft das Modell über Schnittstellen (`ISimulationModel`) auf.
-- Beliebig austauschbar für Genauigkeits- und Stabilitätsvergleiche!
+- **Modell (`ISFunction`):** Definiert rein deklarativ `StateDimension` und `ComputeDerivatives(t, x, u)` – ohne jede WPF- oder Grafikabhängigkeit.
+- **Solver (`RungeKutta4Solver`):** Kapselt das Lösungsverfahren über `Step(system, t, x, u, h)` (austauschbar mit Euler oder Heun).
+- **UI / Renderer:** Liest Zustände nur passiv aus und darf die Physikschleife niemals blockieren.
 
 </div>
-<div>
-
-**3. Die Benutzeroberfläche (`UI / Renderer`)**
-- Liest Zustände nur lesend aus (Polling oder Push via Events/DataBinding).
-- Darf die zeitkritische Integrationsschleife niemals blockieren!
-- Kann bei Bedarf Frames auslassen (Frame Skipping), während der Solver mit festem Zeitschritt weiterrechnet.
-
-</div>
-</div>
-
----
-
-### Softwarearchitektur: Interfaces & Entkopplung
+<div class="two">
 
 ```csharp
-// 1. Reines Modell: Frei von UI- und Solver-Logik
-public interface IContinuousModel {
+public interface ISFunction {
     int StateDimension { get; }
-    void ComputeDerivatives(double t, double[] x, double[] u, double[] dxdt);
+    double[] ComputeDerivatives(
+        double t, double[] x, double[] u);
 }
 
-// 2. Unabhängiger Solver: Austauschbares Lösungsverfahren
-public interface IContinuousSolver {
-    void Step(IContinuousModel model, double t, double[] x, double dt);
-}
-
-// 3. Konkreter Solver: z.B. Runge-Kutta 4. Ordnung
-public class RungeKutta4Solver : IContinuousSolver {
-    public void Step(IContinuousModel m, double t, double[] x, double dt) =>
-        /* RK4-Berechnung (k1..k4) unabhängig vom Physikmodell */;
+public static class RungeKutta4Solver {
+    public static double[] Step(
+        ISFunction system, double t,
+        double[] x, double[] u, double h)
+        => /* k1..k4 unabhängig vom Modell */;
 }
 ```
 
-*Vorteil:* Sie können dasselbe Pendelmodell einmal mit explizitem Euler, einmal mit RK4 und einmal mit adaptivem Schrittweitenverfahren simulieren – ohne eine einzige Zeile Modellcode zu ändern!
+</div>
+</div>
+
+> **Merksatz:** Das Modell kennt weder Zeitschritt noch Fenster – so bleibt der Rechenkern 100 % testbar und portabel.
 
 ---
 
-### Numerische Fallstricke: Floating-Point-Präzision (1/2)
+### Numerische Fallstricke: IEEE-754 Gleitkomma-Präzision
 
-Numerische Simulationen basieren auf IEEE 754 Gleitkommaarithmetik. Typische Fehlerquellen in der Praxis:
+Numerische Simulationen basieren auf Gleitkommaarithmetik nach Institute of Electrical and Electronics Engineers (IEEE) 754:
 
 <div class="columns top">
-<div>
+<div class="two">
 
-**`float` vs. `double`:**
-- Für physikalische Simulationen in C# grundsätzlich `double` (64-Bit) verwenden!
-- `float` (32-Bit) hat nur ca. 7 Dezimalstellen Mantissenpräzision.
-- Rundungsfehler akkumulieren bei kleinen Zeitschritten ($\Delta t \le 10^{-4}\,\text{s}$) innerhalb von Sekunden zu signifikanten Fehlern.
+**1. `float` vs. `double` (64-Bit)**
+- `float` bietet nur ca. 7 Dezimalstellen Präzision $\implies$ stets `double` verwenden!
+- `double` (15–17 Stellen) verhindert schleichende Rundungsfehler.
+
+**2. Zeitdrift durch Akkumulation**
+- Statt $t = t + \Delta t$ einen ganzzahligen Zähler nutzen:
+$$ t_k = t_0 + k \cdot \Delta t \quad (k \in \mathbb{N}_0) $$
 
 </div>
-<div>
+<div class="two">
 
-**Akkumulationsfehler bei Zeitschritten:**
-- *Problem:* Wiederholtes Inkrementieren $t = t + \Delta t$ über Millionen Schritte führt zu Zeitdrift.
-- *Best Practice:* Ganzzahliger Schrittzähler:
-$$ t_k = t_0 + k \cdot \Delta t \quad (k \in \mathbb{N}_0 = \{0, 1, 2, \dots\}) $$
-- Verhindert das Auseinanderdriften von Simulationszeit und Solverzustand.
+**3. Auslöschung (Catastrophic Cancellation)**
+- Subtraktion fast gleicher Zahlen ($x - y$ mit $x \approx y$) vernichtet Mantissenstellen $\implies$ Formeln vorab umformen.
+
+**4. Division durch Null bei Kontakten**
+- Kräfte wie $F \propto 1/r^2$ mit $\epsilon \ll r_{\text{char}}$ regularisieren:
+$$ r_{\text{reg}} = \sqrt{r^2 + \epsilon^2} $$
 
 </div>
 </div>
 
 ---
 
-### Numerische Fallstricke: Floating-Point-Präzision (2/2)
+### Steifigkeit (Stiffness) & Stabilitätsgrenzen
 
 <div class="columns top">
-<div>
+<div class="two">
 
-**Auslöschung (Catastrophic Cancellation):**
-- Tritt auf, wenn zwei fast gleich große Zahlen voneinander subtrahiert werden:
-$$ x - y \quad \text{mit} \quad x \approx y $$
-- Führt zum fast vollständigen Verlust signifikanter Stellen in der Mantisse.
-- *Lösung:* Algebraische Umformung der Formeln vor der Implementierung!
+Ein DGL-System heißt **steif**, wenn extrem schnelle und langsame Zeitskalen koppeln:
 
-</div>
-<div>
-
-**Division durch Null bei Kontakten:**
-- Z.B. Gravitation oder Coulomb-Kräfte: $F \propto \frac{1}{r^2}$.
-- Wenn Abstand $r \to 0$, divergiert die Kraft ins Unendliche $\implies$ `NaN` / Solver-Absturz.
-- *Best Practice:* Regularisierung mit Längeneinheit $[\epsilon] = \mathrm{m}$:
-$$ r_{\text{reg}} = \sqrt{r^2 + \epsilon^2} \quad (\epsilon \ll r_{\text{char}}) $$
+- Explizite Solver (Euler, RK4) werden durch die schnellste Eigenkreisfrequenz $\omega_{\max}$ begrenzt ($\Delta t < 2 / \omega_{\max}$).
+- **Faustregel:** $\Delta t \le T_{\min} / 10$ bezogen auf die kleinste Zeitkonstante $T_{\min}$.
+- **Industrie-Lösung:** Implizite Verfahren wie die Backward Differentiation Formula (BDF).
 
 </div>
-</div>
-
----
-
-### Steifigkeit (Stiffness) & Stabilitätsgrenzen (1/2)
-
-Ein DGL-System heißt **steif**, wenn Prozesse auf extrem unterschiedlichen Zeitskalen gleichzeitig ablaufen (z.B. harte Kontaktfeder gekoppelt an langsame Pendelbewegung):
-
-<div class="columns top">
-<div>
-
-- Bei expliziten Verfahren (z.B. Euler, RK4) bestimmt die **schnellste** Eigenkreisfrequenz $\omega_{\max} = \max_i |\operatorname{Im}(\lambda_i)|$ die maximale Schrittweite:
-$$ \Delta t < \frac{2}{\omega_{\max}} $$
-- Wird $\Delta t$ minimal zu groß gewählt, explodiert die Simulation numerisch!
-
-</div>
-<div>
-
-- *Lösungsstrategien in der Industrie:*
-  - Implizite Integrationsverfahren (z.B. BDF, impliziter Euler, Trapezmethode)
-  - Algebraische Reduktion extrem steifer Teilsysteme (quasistatische Annahme)
-- **Faustregel:** Wählen Sie $\Delta t \le \frac{T_{\min}}{10}$ bezogen auf die kleinste Systemzeitkonstante!
-
-</div>
-</div>
-
----
-
-### Steifigkeit (Stiffness) & Stabilitätsgrenzen (2/2)
-
-Vergleich zwischen numerischer Divergenz und stabiler Lösung bei DGL-Integration:
+<div class="three">
 
 ![](./Diagramme/Numerische_Divergenz_vs_Stabil.svg)
 
-> **Merksatz:** Numerische Instabilität ist kein Fehler der Modellphysik, sondern eine Eigenschaft des diskreten Lösungsalgorithmus bei ungeeigneter Schrittweite!
-
----
-
-### Multithreading: Trennung von Physik & Rendering (1/2)
-
-In interaktiven Simulationsprogrammen müssen Berechnungslogik und Visualisierung strikt nebenläufig betrieben werden:
-
-<div class="columns top">
-<div>
-
-**Der Simulationsthread (Hintergrund):**
-- Läuft in einer eigenständigen Task oder Timer-Schleife mit festem $\Delta t$ (z.B. $1\,\text{ms} = 1000\,\text{Hz}$).
-- Garantiert physikalisch konstante Zeitschritte, völlig unabhängig von der GUI-Last.
-- Nutzt für rechenintensive Vektoroperationen die Task Parallel Library (`Parallel.For`).
-
-</div>
-<div>
-
-**Der UI-Thread (WPF Dispatcher):**
-- Rendert den aktuellen Zustand mit z.B. 60 FPS ($\approx 16.6\,\text{ms}$).
-- Synchronisation über thread-sichere Datenübergabe (Snapshot-Pattern oder Double-Buffer).
-- Darf niemals durch aufwändige Physikschleifen blockiert werden.
-
 </div>
 </div>
 
 ---
 
-### Multithreading: Trennung von Physik & Rendering (2/2)
-
-Architektur der thread-sicheren Entkopplung von Physikschleife und WPF-Rendering:
-
-![](./Diagramme/Thread_Architektur_Simulation.svg)
-
-> **Wichtig:** Niemals rechenintensive Integrationsschleifen direkt im WPF-UI-Thread ausführen! Das führt zum sofortigen Einfrieren der GUI und unkontrollierbaren Zeitschritten.
-
----
-
-### Profiling: Messen statt Raten
+### Multithreading: Trennung von Physik & Rendering
 
 <div class="columns top">
 <div class="two">
 
-Optimieren Sie Ihren Simulationscode niemals auf Basis von Bauchgefühl:
-
-- Nutzen Sie `System.Diagnostics.Stopwatch` für mikrofeine Laufzeitmessungen.
-- Verwenden Sie moderne Profiler (Visual Studio Diagnostic Tools, JetBrains dotTrace).
-- Achten Sie auf den **Garbage Collector (GC):**
-  - Allokieren Sie Arrays für Zustände und Zwischenergebnisse (`double[] k1, k2`) **vor** der Simulationsschleife!
-  - Werden in jedem Zeitschritt neue Objekte allokiert, triggert die .NET Runtime GC-Pausen (Stop-the-World), die Echtzeitfähigkeit zerstören.
-- Nutzen Sie `Span<double>` und `stackalloc` für kleine, temporäre Vektoren.
+- **Physik-Thread ($1000\,\text{Hz}$, $\Delta t = 1\,\text{ms}$):** Führt `Solver.Step()` mit festem Zeitschritt aus und nutzt `Parallel.For` für große Vektoren.
+- **Snapshot / Double-Buffer:** Übergibt den Zustand $\mathbf{x}_k$ thread-sicher ohne Sperren der Integrationsschleife.
+- **UI-Thread (WPF Dispatcher, $60\,\text{FPS}$):** Zeichnet auf `Canvas` / Plot mit Frame Skipping – die GUI friert nie ein.
+- **Entkopplung:** UI bleibt stets flüssig.
 
 </div>
-<div>
+<div class="two">
+
+![](./Diagramme/Thread_Architektur_Simulation.svg)
+
+</div>
+</div>
+
+> **Merksatz:** Physik- und UI-Thread kommunizieren ausschließlich über sperrfreie Zustandskopien.
+
+---
+
+### Profiling: Messen statt Raten & GC-Vermeidung
+
+<div class="columns top">
+<div class="two">
+
+- Laufzeiten exakt mit `Stopwatch` (`sw`) und Profiler messen statt raten.
+- **Garbage Collector (GC) entlasten:** Vektor-Arrays wie `k1` und `k2` der Größe `dim` **vor** der Schleife allokieren.
+- Jede `new double[dim]`-Allokation im Loop verursacht Stop-the-World-Pausen und zerstört die Echtzeitfähigkeit.
+- Für kleine temporäre Puffer `Span<double>` oder `stackalloc` nutzen.
+
+</div>
+<div class="two">
 
 ```csharp
-// Schlecht: Allokation in Schleife
+// Schlecht: GC-Stress in jeder Iteration
 while (simulating) {
-    var k1 = new double[dim]; // GC Stress!
-    model.Derivatives(t, x, k1);
-    ...
+    var k1 = new double[dim];
+    FillDerivatives(t, x, u, k1);
 }
 
-// Exzellent: Wiederverwendung
+// Exzellent: 0 Allokationen im Loop
+var sw = Stopwatch.StartNew();
 var k1 = new double[dim];
 var k2 = new double[dim];
 while (simulating) {
-    model.Derivatives(t, x, k1);
-    ...
+    FillDerivatives(t, x, u, k1);
+    // k1, k2 direkt wiederverwenden
 }
 ```
 
 </div>
 </div>
 
+> **Merksatz:** Im heißen Simulations-Loop sind Speicherallokationen tabu – alle Arbeitsvektoren vorab anlegen!
+
 ---
+
+![bg](./Illustrationen/Abschnitt_4.jpg)
 
 ## 11.4: Digitaler Zwilling in der Praxis *(Ausblick Master & Industrie)*
 
 Dieser Abschnitt umfasst die folgenden Inhalte:
 
-- Vom Simulationsmodell zum vollwertigen Digitalen Zwilling
-- Co-Simulation und der Industriestandard FMI / FMU
-- Virtuelle Inbetriebnahme (VIBN) und Hardware-in-the-Loop (HiL)
-- KI-Surrogatmodelle & Physics-Informed Neural Networks (PINNs)
+- Vom Digitalen Modell zum Digitalen Zwilling
+- Co-Simulation mit dem Standard FMI / FMU
+- Virtuelle Inbetriebnahme (VIBN) & Hardware-in-the-Loop (HiL)
+- Surrogatmodelle & Physics-Informed Neural Networks (PINNs)
 
 ---
 
 ### Der Weg zum Digitalen Zwilling
 
-Ein Simulationsmodell allein ist noch kein Digitaler Zwilling. Erst die Verknüpfung mit realen Betriebsdaten schafft die Zwillingsidentität:
-
 <div class="columns top">
-<div>
+<div class="two">
 
-**1. Digitales Modell (Digital Model)**
-- Reine Simulation ohne automatisierten Datenfluss zur Realität.
-- Dient dem Entwurf und der Auslegung in der Konstruktionsphase.
+Drei Reifegrade verbinden Simulation und reale Anlage:
 
-**2. Digitaler Schatten (Digital Shadow)**
-- Einweg-Datenfluss: Sensorik der physischen Anlage überträgt Daten an das Modell.
-- Dient dem Zustandsmonitoring, der Diagnose und der Protokollierung.
+1. **Digitales Modell:** Reine Offline-Simulation ohne automatisierten Datenfluss.
+2. **Digitaler Schatten:** Einweg-Datenfluss von realen Messgrößen $y_{\text{real}}(t)$ in das Modell (Monitoring).
+3. **Digitaler Zwilling:** Bidirektionaler Regelkreis (*Closed Loop*) – das kalibrierte Modell optimiert Sollwerte $u_{\text{opt}}(t)$ und steuert die Anlage aktiv nach.
 
 </div>
-<div>
-
-**3. Digitaler Zwilling (Digital Twin)**
-- **Bidirektionaler, geschlossener Regelkreis!**
-- Messdaten kalibrieren kontinuierlich das physikalische Modell.
-- Modell berechnet optimierte Sollwerte oder prädiziert Ausfälle und steuert aktiv nach.
+<div class="two">
 
 ![](./Diagramme/Kopplung_Realsystem_DigitalerZwilling.svg)
 
 </div>
 </div>
 
+> **Merksatz:** Erst die automatisierte Rückführung optimierter Stellgrößen macht aus dem Schatten einen echten Zwilling.
+
 ---
 
-### Co-Simulation mit FMI / FMU (1/2) *(Deep Dive / Ausblick)*
-
-In realen Industrieanlagen stammen Teilsysteme aus unterschiedlichen Domänen und Werkzeugen:
+### Co-Simulation mit FMI / FMU *(Deep Dive / Ausblick)*
 
 <div class="columns top">
-<div>
+<div class="two">
 
-- **Mechanik:** CAD / Multi-Body (z.B. Adams, Simpack)
-- **Hydraulik & Thermik:** Modelica / Dymola
-- **Regelungstechnik:** MATLAB / Simulink
-- **Leitebene & Visualisierung:** C# / .NET
-
-**Der Standard: Functional Mock-up Interface (FMI)**
-- Offener, werkzeugunabhängiger Schnittstellenstandard.
-- Kapselt Teilmodelle in eine **FMU (Functional Mock-up Unit)**: ZIP-Archiv mit C-Code/Binaries und XML-Beschreibung.
+- **FMI (Functional Mock-up Interface)** koppelt CAD, Modelica, Simulink und C# werkzeugunabhängig.
+- Eine **Functional Mock-up Unit (FMU)** bündelt C-Binaries und XML-Metadaten im Archiv (ZIP).
+- **Model Exchange (ME):** Master integriert zentral.
+- **Co-Simulation (CS):** Jede FMU nutzt ihren eigenen Solver (z. B. RK4 vs. BDF) und tauscht Ein-/Ausgänge ($u_1, y_1, u_2, y_2, u_3, y_3$) im Takt $H_{\text{comm}}$ über `doStep(t_k, H_comm)` aus.
 
 </div>
-<div>
-
-**Zwei standardisierte FMI-Betriebsmodi:**
-
-1. **Model Exchange (ME):**
-   - FMU enthält nur die Modellgleichungen.
-   - Der Master-Simulator steuert die numerische Integration zentral.
-
-2. **Co-Simulation (CS):**
-   - Jede FMU bringt ihren eigenen internen Solver mit.
-   - Der Master synchronisiert Ein- und Ausgänge an diskreten Kommunikationspunkten.
-
-</div>
-</div>
-
----
-
-### Co-Simulation mit FMI / FMU (2/2) *(Deep Dive / Ausblick)*
-
-Master-Slave-Architektur bei der Co-Simulation mechatronischer Gesamtsysteme:
+<div class="three">
 
 ![](./Diagramme/FMI_CoSimulation_Architektur.svg)
 
-- **Master-Aufgaben:** Zeitschritt-Koordination, Signalverteilung und Fehlerüberwachung
-- **Vorteil:** Jede Teildomäne rechnet mit dem optimal angepassten Solver (z.B. implizit für Hydraulik, RK4 für Mechanik)
+</div>
+</div>
 
 ---
 
-### Virtuelle Inbetriebnahme (VIBN) & HiL (1/2) *(Deep Dive / Ausblick)*
+### Virtuelle Inbetriebnahme (VIBN) & HiL *(Deep Dive / Ausblick)*
 
-Bevor eine Sondermaschine physisch gebaut wird, spart die virtuelle Inbetriebnahme enorme Kosten und Projektrisiken:
+Steuerungssoftware wird schrittweise gegen das virtuelle Anlagenmodell abgesichert:
 
 <div class="columns top">
-<div>
+<div class="two">
 
-**MiL (Model-in-the-Loop):**
-- Steuerungsalgorithmus und Anlagenmodell laufen gemeinsam in der Simulationsumgebung.
-- Schnelle Algorithmenentwicklung im Entwurfsstadium.
-
-**SiL (Software-in-the-Loop):**
-- Der kompilierte SPS-Code (z.B. B&R Automation Studio, Siemens TIA) wird auf einem Soft-SPS-Emulator ausgeführt.
-- Validierung der Steuerungslogik ohne Hardware.
+- **Model-in-the-Loop (MiL):** Regler und Anlage gemeinsam in der Simulation.
+- **Software-in-the-Loop (SiL):** Kompilierter SPS-Code auf einer Soft-SPS (z. B. Siemens Totally Integrated Automation (TIA) Portal).
+- **Hardware-in-the-Loop (HiL):** Reale SPS über Feldbus (EtherCAT / PROFINET) im $1\,\text{ms}$-Takt am Echtzeitrechner – gefahrlose Abnahme inkl. Not-Aus-Tests von $u(t)$ und $y(t)$.
 
 </div>
-<div>
-
-**HiL (Hardware-in-the-Loop):**
-- Die reale physische SPS wird über Feldbus (EtherCAT, PROFINET) an einen Echtzeitrechner angeschlossen.
-- Modell berechnet Sensorik und Kinematik in harter Echtzeit ($1\,\text{ms}$).
-
-> **Hauptnutzen:** Test von Not-Aus-Szenarien und Fehlsituationen ohne Beschädigungsgefahr für Mensch und Maschine!
-
-</div>
-</div>
-
----
-
-### Virtuelle Inbetriebnahme (VIBN) & HiL (2/2) *(Deep Dive / Ausblick)*
-
-Hardware-in-the-Loop Systemarchitektur für die industrielle Maschinenabnahme:
+<div class="two">
 
 ![](./Diagramme/VIBN_Systemarchitektur.svg)
 
-- **Reale SPS:** Unveränderter Serien-Steuerungscode auf Original-Zielhardware
-- **Echtzeit-Simulationsrechner:** Emuliert Motoren, Zylinder, Sensoren und Lastprofile
-- **3D-Visualisierung:** Kollisionsprüfung und interaktives Beobachten des Anlagenverhaltens
+</div>
+</div>
+
+> **Merksatz:** Fehler werden im Labor per Simulation entdeckt, bevor sie reale Hardware beschädigen oder Anlagen stilllegen.
 
 ---
 
-### KI-Surrogatmodelle & Physics-Informed Neural Networks *(Deep Dive / Ausblick)*
+### KI-Surrogatmodelle & PINNs *(Deep Dive / Ausblick)*
 
-Komplexe FEM- oder CFD-Simulationen benötigen oft Stunden – unmöglich für die Echtzeitüberwachung an der Maschine:
+Wenn 3D-FEM oder CFD Stunden dauern, schließen Methoden der Künstlichen Intelligenz (KI) die Echtzeitlücke:
 
 <div class="columns top">
-<div>
+<div class="two">
 
-**Surrogatmodelle (Reduced Order Models - ROM):**
-- Ein künstliches neuronales Netz (z.B. MLP, LSTM) wird mit den Ein- und Ausgangsdaten der hochpräzisen Offline-Simulation trainiert.
-- Zur Laufzeit berechnet das neuronale Netz die Systemantwort in **Mikrosekunden**!
-- Ermöglicht modellprädiktive Regelung (MPC) direkt auf Edge-Controllern.
-
-</div>
-<div>
-
-**Physics-Informed Neural Networks (PINNs):**
-- Klassische KI lernt rein datenbasiert ("Black Box") und kann bei Datenmangel physikalisch unsinnige Werte liefern.
-- PINNs betten die physikalischen Differentialgleichungen (z.B. Navier-Stokes, Biegung) direkt in die Verlustfunktion (Loss Function) des Netzes ein!
-- Das neuronale Netz respektiert damit physikalische Erhaltungssätze (Energie, Impuls, Masse).
+**Surrogatmodelle (ROM)**
+- Ein neuronales Netz – z. B. ein Multilayer Perceptron (MLP) oder Long Short-Term Memory (LSTM) – lernt aus Offline-Simulationen.
+- Berechnet Antworten in **Mikrosekunden** und ermöglicht Model Predictive Control (MPC) auf Edge-Controllern.
+- **Grenze:** Riskant außerhalb der Trainingsdaten.
 
 </div>
+<div class="two">
+
+**Physics-Informed Neural Networks (PINNs)**
+- Klassische KI-Modelle ignorieren als Black Box oft physikalische Grenzen.
+- PINNs betten Differentialgleichungen direkt in die Verlustfunktion ein und wahren so Energie-, Impuls- und Massenerhaltung.
+- **Dateneffizienz:** Weniger Trainingsdaten nötig, da bekannte Naturgesetze vorgegeben sind.
+
 </div>
+</div>
+
+> **Merksatz:** KI ersetzt die Physik nicht – sie beschleunigt teure Solver für den Echtzeiteinsatz.
 
 ---
+
+![bg](./Illustrationen/Abschnitt_5.jpg)
 
 ## 11.5: Semesterrückblick, Portfolio-Synthese & Feedback
 
 Dieser Abschnitt umfasst die folgenden Inhalte:
 
-- Kriterien für herausragenden Simulationscode
-- Validierungsstrategien und typische Fallstricke
-- Das 10-teilige C#-Simulations-Portfolio
-- Semesterabschluss & transparente Notenfeststellung
-- Feedback, Reflexion & industrieller Ausblick
+- Qualitätsmaßstäbe für Simulationsprojekte
+- Validierungsstufen & Vermeidung des Teufelskreises
+- Ihr 10-teiliges C#-Simulations-Portfolio
+- Transparente Leistungsbeurteilung & industrieller Ausblick
 
 ---
 
-### Kriterien für Ihr Code-Portfolio & zukünftige F&E-Projekte (1/2)
+### Qualitätsmaßstäbe für Ihr Code-Portfolio
 
-Für Ihr 10-teiliges C#-Simulations-Portfolio, zukünftige F&E-Projekte und Ihre Bachelorarbeit gelten folgende Qualitätsmaßstäbe:
-
-<div class="columns top">
-<div>
-
-**1. Saubere mathematische Herleitung**
-- Formulieren Sie das System zuerst auf Papier!
-- Klären Sie: Welche Zustandsvariablen bilden den Vektor $\mathbf{x}$?
-- Welche Vereinfachungen und Annahmen wurden getroffen?
-- Definition der Systemgrenzen und externen Eingänge $\mathbf{u}(t)$.
-
-</div>
-<div>
-
-**2. Software-Architektur**
-- Konsequente Entkopplung von `Model`, `Solver` und `View`.
-- Keine "God-Objects" oder gigantische Code-Behind-Blöcke.
-- Verständliche Variablenbenennung (Physikalische Größen und Einheiten in XML-Kommentaren dokumentieren).
-- Saubere Kapselung ohne globale statische Variablen.
-
-</div>
-</div>
-
----
-
-### Kriterien für eine erfolgreiche Projektarbeit (2/2)
-
-<div class="columns top">
-<div>
-
-**3. Numerische Robustheit**
-- Begründete Wahl des Solvers (z.B. RK4 statt reinem Euler bei Schwingungssystemen).
-- Nachweis der Schrittweitenkonvergenz (Vergleich mit kleinerem $\Delta t$).
-- Saubere Behandlung möglicher Divisionen durch Null.
-- Zero-Crossing-Detektion bei Schalt- und Stoßvorgängen.
-
-</div>
-<div>
-
-**4. Visuelle Aussagekraft**
-- Nicht nur isolierte Zahlenwerte in Textboxen!
-- Flüssige Animation der Mechanik (Canvas / 3D) kombiniert mit ScottPlot-Zeitverläufen für relevante Zustände.
-- Klare Skalen, Achsenbeschriftungen und physikalische Einheiten.
-- Benutzerfreundliche Parameter-Eingabe zur Laufzeit.
-
-</div>
-</div>
-
----
-
-### Wie validiert man eine Simulation?
-
-Ein Modell, dessen Ergebnisse nicht hinterfragt werden, ist wertlos. Wenden Sie folgende Validierungsstufen an:
+Für Ihr Semester-Portfolio, F&E-Projekte und Ihre Bachelorarbeit gelten vier zentrale Maßstäbe:
 
 <div class="columns top">
 <div class="two">
 
-**1. Erhaltungssatz-Prüfung (Sanity Check):**
-- Bei konservativen mechanischen Systemen: Bleibt die Gesamtenergie $E_{\text{ges}} = E_{\text{kin}} + E_{\text{pot}}$ über die Zeit konstant?
-- Bei elektrischen Netzwerken: Gilt die Kirchhoffsche Knotensatz-Bilanz $\sum I = 0$?
+**1. Mathematische Herleitung**
+- Systemgrenzen, Zustandsvektor $\mathbf{x}$ und Eingänge $\mathbf{u}(t)$ zuerst auf Papier klären.
+- Einheiten- und Dimensionskonsistenz aller Gleichungen vorab prüfen.
 
-**2. Grenzfallanalyse (Extreme Condition Testing):**
-- Was passiert bei Masse $m \to 0$ oder Steifigkeit $c \to \infty$?
-- Was passiert bei Reibung $\mu = 0$ (Dauerschwingung) vs. $\mu \to \infty$ (Stillstand)?
-- Verhält sich das Modell an den physikalischen Rändern plausibel?
+**2. Software-Architektur**
+- Strikte Trennung von `Model`, `Solver` und `UI` ohne globale Zustandsvariablen.
 
 </div>
-<div>
+<div class="two">
 
-**3. Analytischer Abgleich:**
-- Lösen Sie einen vereinfachten Spezialfall analytisch (z.B. ungedämpftes Federpendel ohne Reibung) und vergleichen Sie den numerischen Verlauf direkt mit der exakten Sinusfunktion.
+**3. Numerische Robustheit**
+- Konvergenzprüfung über kleineres $\Delta t$, Zero-Crossing bei Kontakten und Regularisierung.
+- Deterministische Ergebnisse durch feste Zeitschritte und Unit-Tests absichern.
 
-$$ \text{Fehler}(t) = \|x_{\text{num}}(t) - x_{\text{analytisch}}(t)\| $$
+**4. Visuelle Aussagekraft**
+- Kombination aus Animation (`Canvas` / `SharpGL`) und `ScottPlot`-Zeitverläufen mit Einheiten.
 
 </div>
 </div>
+
+> **Merksatz:** Saubere Architektur und physikalische Plausibilität sind wichtiger als reine Feature-Fülle.
 
 ---
 
-### Typische Fallstricke vermeiden (1/2)
-
-Häufige Fehlerquellen in Studierendenprojekten und wie Sie diese vermeiden:
+### Validierung & der Teufelskreis der Instabilität
 
 <div class="columns top">
-<div>
+<div class="two">
 
-**Zu ambitionierter Start:**
-- Beginn mit einem hochkomplexen 3D-Mehrkörpersystem mit Reibung und Kontakt $\implies$ Nach Wochen noch kein lauffähiger Code.
-- *Gegenmittel:* **Agile Modellierung!** Minimal funktionsfähiges 1D-System zum Laufen bringen, dann schrittweise verfeinern.
+**Drei Validierungsstufen:**
+1. **Erhaltungssätze:** Bleibt $E_{\text{ges}} = E_{\text{kin}} + E_{\text{pot}}$ konstant?
+2. **Grenzfallanalyse:** Plausibilität für $m \to 0$ oder $\mu = 0$.
+3. **Analytischer Abgleich:** $\|x_{\text{num}}(t) - x_{\text{analytisch}}(t)\|$ gegen exakte Lösung prüfen.
 
-</div>
-<div>
-
-**Zeitschritt- & Kontaktfehler:**
-- **Zeitschritt-Katastrophen:** $\Delta t$ wird im Code hart verdrahtet und unreflektiert vergrößert, wenn die Simulation ruckelt.
-- **Rundungsfehler bei Kollisionen:** Bei Hybrid-Systemen sinkt der Ball in den Boden ein, weil kein Zero-Crossing verwendet wird.
+**Ausweg:** $\Delta t \le T_{\min}/10$ halten, 0 Loop-Allokationen und Threads sauber trennen!
 
 </div>
-</div>
-
----
-
-### Typische Fallstricke vermeiden (2/2)
-
-<div class="columns top">
-<div>
+<div class="two">
 
 ![](./Diagramme/Teufelskreis_Numerische_Instabilitaet.svg)
 
 </div>
-<div>
-
-**Der Teufelskreis der Instabilität:**
-- Simulation läuft zu langsam $\implies$ Zeitschritt $\Delta t$ wird vergrößert $\implies$ Solver divergiert $\implies$ Verzweifelte Code-Bastelei.
-
-**Die drei goldenen Lösungsregeln:**
-1. Solver-Schrittweite $\Delta t$ stabil halten ($\le T_{\min}/10$).
-2. Berechnungs-Schleife optimieren (keine Allokationen im Loop).
-3. Physik-Update und Rendering in getrennten Threads betreiben!
-
-</div>
 </div>
 
----
-
-### Kompetenzprofil: Was haben Sie erreicht?
-
-Für die Moodle-Quizzes und Ihr praktisches C#-Simulations-Portfolio:
-
-<div class="columns top">
-<div>
-
-**Theorie & Mathematik:**
-- Systemzustand, Zustandsraum, Ordnung einer DGL.
-- Umwandlung einer DGL n-ter Ordnung in ein System 1. Ordnung.
-- Funktionsweise von explizitem Euler, Heun und Runge-Kutta 4. Ordnung.
-- Stabilitätsbedingungen und Fehlerordnung ($O(\Delta t^p)$).
-- Zero-Crossing-Detektion und Diskrete-Ereignis-Verarbeitung.
-
-</div>
-<div>
-
-**Software & Architektur:**
-- Strukturierung einer Simulationsengine nach dem S-Funktions-Paradigma.
-- Vor- und Nachteile der 4 Visualisierungsarten (`WriteableBitmap`, `Canvas`, `ScottPlot`, `SharpGL`).
-- Multithreading-Konzepte: Warum und wie werden Berechnung und Rendering getrennt?
-- Definition und Nutzen von FMI, Co-Simulation und HiL.
-
-</div>
-</div>
+> **Merksatz:** Numerische Instabilität ist kein Hardware-Problem – sie erfordert Konvergenzprüfung und Zeitschritt-Reserve.
 
 ---
 
 ### Ihr C#-Simulations-Portfolio: 10 Meilensteine
 
-Über das Semester hinweg haben Sie ein vollständiges Portfolio aus 10 mechatronischen Modulen aufgebaut:
+Über das Semester hinweg haben Sie eine vollständige mechatronische Simulations-Toolbox aufgebaut:
 
-<div class="columns">
+<div class="columns top">
 <div class="two">
 
 **Grundlagen & Visualisierung:**
 - **T01:** Kinematik, DGL & Expliziter Euler
-- **T02:** 2D-Pixel & FDM-Wärmeleitung (`WriteableBitmap`)
-- **T03:** 2D-Vektorgrafik & Bemaßung (`WPF Canvas`)
-- **T04:** High-Speed Telemetrie & Charts (`ScottPlot 5`)
-- **T05:** 3D-Computergrafik & Kinematik (`SharpGL`)
+- **T02:** 2D-Wärmeleitung (`WriteableBitmap`)
+- **T03:** 2D-Vektorgrafik (`WPF Canvas`)
+- **T04:** High-Speed Telemetrie (`ScottPlot 5`)
+- **T05:** 3D-Computergrafik (`SharpGL`)
 
 </div>
 <div class="two">
 
 **Numerik, Statik & Dynamik:**
-- **T06:** Multithreading & Speedup (`Parallel.For`, TPL)
+- **T06:** Multithreading & Speedup (`Parallel.For`)
 - **T07:** FEM-Fachwerke & Cholesky (`Math.NET`)
 - **T08:** S-Functions, RK4 & PID Anti-Windup
 - **T09:** Diskrete Simulation (DES) & Little's Gesetz
@@ -949,67 +600,58 @@ Für die Moodle-Quizzes und Ihr praktisches C#-Simulations-Portfolio:
 </div>
 </div>
 
-> [!NOTE]
-> **Vollwertiges Ingenieur-Portfolio:** Sie beherrschen die gesamte Kette vom mathematischen Modell über die numerische Lösung bis zur echtzeitfähigen Visualisierung!
+- **Durchgängige Architektur:** Alle 10 Projekte folgen demselben Prinzip aus Modell, Solver und Visualisierung.
+
+> **Portfolio-Fazit:** Sie beherrschen die gesamte Kette vom mathematischen Modell über die numerische Lösung bis zur echtzeitfähigen Visualisierung!
 
 ---
 
 ### Semesterabschluss & Leistungsbeurteilung
 
-Die Benotung erfolgt vollständig semesterbegleitend aus zwei transparenten Säulen:
-
-<div class="columns">
+<div class="columns top">
 <div class="two">
 
-**Säule 1: Moodle-Quizzes (40 %)**
-- 4 summative Quizzes (je 10 %)
-- Q1 (T03), Q2 (T05), Q3 (T08), Q4 (T10)
-- Manipulationssicheres Fundament: Theorie, Stabilitätskriterien (CFL), Fehlersuche
-
-**Bestehenskriterium:**
-- Gesamtnote $\ge 50\,\%$
-- Mind. $50\,\%$ in Säule 1 (Theorie)
-- Mind. $50\,\%$ in Säule 2 (Praxis)
+- **Säule 1 – Theorie (40 %):** 4 summative Moodle-Quizzes à 10 % (`Q1` in T03, `Q2` in T05, `Q3` in T08, `Q4` in T10).
+- **Säule 2 – Praxis (60 %):** 10 Hausübungen à 4 % (Stufe 1 + 2, MSTests) plus 20 % Live-Showcase & Code-Defense.
+- **Bestehenskriterium:** Gesamtnote $\ge 50\,\%$ sowie $\ge 50\,\%$ in Quiz, Hausübungen und Showcase!
+- **Notenschlüssel:** Ab $50{,}0\,\%$ Bestanden, ab $90{,}0\,\%$ Sehr Gut (1) – transparente Bewertung ab Tag 1.
 
 </div>
 <div class="two">
 
-**Säule 2: Übungen & Showcase (60 %)**
-- **40 % C#-Code-Portfolio:** 10 Hausübungen à 4 % (Stufe 1 + 2, MSTests)
-- **20 % Live-Showcase & Defense:** Live-Demo, Code-Erklärung & Stresstest
-- **Fokus auf Eigenleistung:** Code-Qualität und mündliche Auskunftsfähigkeit
+![](./Diagramme/Leistungsbeurteilung_Saeulen.svg)
 
 </div>
 </div>
 
-> [!IMPORTANT]
-> **Keine Abschlussklausur & kein Projektdruck:** Die kontinuierliche Arbeit im Semester sichert Ihren Lernerfolg direkt und nachhaltig ab!
+> **Merksatz:** Kontinuierliche wöchentliche Praxis ersetzt den klassischen Prüfungsstress am Semesterende.
 
 ---
 
 ### Feedback, Reflexion & Industrieller Ausblick
 
-<div class="columns">
+Mit dem Kursabschluss beginnt der Transfer Ihrer Simulationskompetenz in Forschung und Industrie:
+
+<div class="columns top">
 <div class="two">
 
-**Reflexion & Peer-Feedback:**
-- **Konstruktive Kritik:** Stärken & Ausbaupotenziale
-- **Fehlerkultur:** Aus Divergenz und Instabilitäten lernen
-- **Evaluation:** Semester-Feedback zur Lehrveranstaltung
+**Reflexion & Peer-Feedback**
+- **Konstruktive Kritik:** Stärken und Ausbaupotenziale der eigenen Architektur reflektieren.
+- **Fehlerkultur:** Aus numerischer Divergenz und Unit-Tests systematisch lernen.
+- **Evaluation:** Rückmeldung zur Weiterentwicklung der Lehrveranstaltung.
 
 </div>
 <div class="two">
 
-**Ausblick auf Praxis & Forschung:**
-- **Virtuelle Inbetriebnahme:** HiL & SPS-Kopplung
-- **Industrie 4.0:** Echtzeit-Zwillinge mit OPC UA
-- **Abschlussarbeiten:** Forschungsthemen am Campus Wels
+**Ausblick auf Praxis & Forschung**
+- **Virtuelle Inbetriebnahme:** HiL & SPS-Kopplung vor dem realen Anlagenbau.
+- **Industrie 4.0:** Echtzeit-Zwillinge über Open Platform Communications (OPC) Unified Architecture (UA).
+- **Abschlussarbeiten:** Angewandte F&E-Themen am Campus Wels.
 
 </div>
 </div>
 
-> [!TIP]
-> **Ihr Wettbewerbsvorteil:** Sie beherrschen die Brücke zwischen Mechatronik, Physik, numerischer Mathematik und modernem High-Performance C# (.NET 8).
+> **Ihr Wettbewerbsvorteil:** Sie verbinden Mechatronik, Physik, numerische Mathematik und performantes C# (.NET 8)!
 
 ---
 
@@ -1017,30 +659,11 @@ Die Benotung erfolgt vollständig semesterbegleitend aus zwei transparenten Säu
 
 ### Zusammenfassung: Ihr Werkzeugkasten als Ingenieur (1/2)
 
-Mit dem Abschluss dieses Kurses besitzen Sie ein fundamentales Methoden- und Softwarewissen:
+Der durchgängige, iterative Weg von der physikalischen Problemstellung bis zum validierten Digitalen Zwilling:
 
-<div class="columns top">
-<div>
+![](./Diagramme/Simulationsprozess_Synthese.svg)
 
-**1. Modelle verstehen & formulieren**
-- Übersetzung realer mechatronischer Problemstellungen in statische, kontinuierliche, diskrete oder hybride Formalismen.
-- Zweckmäßige Abstraktion ohne physikalisches Over-Engineering.
-
-**2. Algorithmen & Numerik beherrschen**
-- Treffsichere Wahl des Lösungsverfahrens (LGS-Solver, Euler, RK4, DEVS).
-- Beherrschung von Stabilitätsgrenzen, Zeitschrittweiten und Steifigkeit.
-
-</div>
-<div>
-
-**3. Professionelle Simulationssoftware bauen**
-- Saubere Architekturmuster (Trennung von Modell, Solver und Benutzeroberfläche).
-- Multithreading mit getrennten Zyklen für Physik (1000 Hz) und Rendering (60 FPS).
-- Flüssige, aussagekräftige 2D- und 3D-Visualisierungen in C# und WPF.
-- Verständnis von Schnittstellenstandards (FMI/FMU) und Digitalen Zwillingen.
-
-</div>
-</div>
+- **Systemsimulation ist die Schlüsseltechnologie** moderner Mechatronik und Automatisierungstechnik – für gefahrloses Testen, frühe Optimierung und fehlerfreie Inbetriebnahme!
 
 ---
 
@@ -1048,21 +671,43 @@ Mit dem Abschluss dieses Kurses besitzen Sie ein fundamentales Methoden- und Sof
 
 ### Zusammenfassung: Ihr Werkzeugkasten als Ingenieur (2/2)
 
-Der durchgängige Weg von der Problemstellung zur simulationsgestützten Erkenntnis:
+Sie beherrschen nun das vollständige Handwerkszeug moderner Systemsimulation:
 
-![](./Diagramme/Simulationsprozess_Synthese.svg)
+<div class="columns top">
+<div class="two">
 
-- **Systemsimulation ist die Schlüsseltechnologie** moderner Mechatronik und Automatisierungstechnik.
-- Sie ermöglicht gefahrloses Testen, frühe Optimierung und fehlerfreie Inbetriebnahme komplexer Anlagen!
+**1. Modelle verstehen & formulieren**
+- Übersetzung realer Problemstellungen in statische, kontinuierliche, diskrete oder hybride Formalismen.
+- Zweckmäßige Abstraktion ohne Over-Engineering.
+
+**2. Algorithmen & Numerik beherrschen**
+- Treffsichere Wahl von Lösern (Cholesky, RK4, DES, Zero-Crossing) inkl. Stabilitätskontrolle.
+
+</div>
+<div class="two">
+
+**3. Professionelle Software bauen**
+- Strikte Entkopplung von `Model`, `Solver` und `UI` bei allokationsfreien Schleifen.
+- Getrennte Zyklen: Physik ($1000\,\text{Hz}$) und Rendering ($60\,\text{FPS}$).
+- Aussagekräftige 2D/3D-Visualisierung sowie Standards für Co-Simulation (FMI) und Digitale Zwillinge.
+- Verifikation durch Unit-Tests und Energie-Checks.
+
+</div>
+</div>
+
+> **Merksatz:** Ihr Werkzeugkasten reicht von der DGL bis zum Digitalen Zwilling!
 
 ---
 
-![bg right](./Titelbild.jpg)
+<!-- _class: title -->
+<!-- _paginate: false -->
+<!-- _header: "" -->
+<!-- _footer: "" -->
+
+![bg](./Titelbild.jpg)
 
 # Viel Erfolg!
 
 > *"Die Simulation ist die Kunst, die Konsequenzen von Entscheidungen zu erforschen, bevor diese in der Realität teure oder fatale Fehler verursachen."*
 
-Viel Erfolg bei Ihren zukünftigen Simulations- und Automatisierungsprojekten!
-
-Nutzen Sie die erlernten Fähigkeiten für Ihre Bachelorarbeit und Ihre zukünftigen Aufgaben als Entwickler moderner Automatisierungs- und Industriesysteme!
+Viel Erfolg bei Ihren zukünftigen Simulations- und Automatisierungsprojekten sowie Ihrer Bachelorarbeit!

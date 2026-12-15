@@ -999,10 +999,10 @@ Nach dem Fundament erarbeiten wir zuerst die Werkzeuge und dann die Modellarten:
 #### Stufe 2 – Track B: Retro Artillery Duel
 **Retro Artillery Duel mit Newton-Drag (`B.1`–`B.4`)**
 - $\ddot{\mathbf{r}} = \mathbf{g} - \frac{\rho c_{\text{w}} A}{2m} \|\mathbf{v}_{\text{rel}}\| \mathbf{v}_{\text{rel}}$
-- Stochastischer Wind $\vec{w} = [w_x, 0]^\top$
-- Nichtlineares Terrain $y_{\text{terrain}}(x)$
-- **Bodenkollision:** Schnittpunkt-Interpolation
-- **KI-Zielrechner:** Schusswinkel-Finder, Streuung & ASCII-Plot im Terminal
+- Ebener Boden ($y = 0$) & Ziel $x_{\text{ziel}} = 1960\,\text{m}$
+- Relativwind $\vec{w} = [w_x, 0]^\top$ ($\pm 15\,\text{m/s}$)
+- **Euler vs. Heun (RK2):** Schrittweiten- & Windstudie ($\Delta t \in \{0{,}01 \dots 0{,}50\}\,\text{s}$)
+- Trajektorien-Export als CSV & Konsole
 
 </div>
 </div>

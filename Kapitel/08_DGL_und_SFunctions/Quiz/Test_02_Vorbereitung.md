@@ -141,7 +141,7 @@ Bringen Sie die **vier zwingenden Ausführungsphasen eines einzelnen 3D-Frames**
 * `[[3]]` (Gruppe 1): `_camera.Apply(gl)`
 * `[[4]]` (Gruppe 1): `_rootNode.Render(gl)`
 * `[[5]]` (Gruppe 1): `gl.LoadIdentity() erst nach _camera.Apply(gl)`
-* `[[6]]` (Gruppe 1): `gl.MatrixMode(GL_PROJECTION) und gl.Perspective(...) ohne Rückwechsel`
+* `[[6]]` (Gruppe 1): `gl.MatrixMode(GL_PROJECTION) und gl.LoadIdentity() vor _rootNode.Render(gl)`
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -213,8 +213,8 @@ Welche **zwei** Aussagen begründen fachlich korrekt, weshalb in `CholeskySolver
   * *Feedback:* Richtig! Differenzen über mehr als zwölf Größenordnungen führen in 64-Bit-double zum Verlust signifikanter Nachkommastellen bei den Verschiebungen.
 * [x] **(50%)** Das bloße Nullsetzen einer Lagerzeile mit Eins auf der Diagonale verletzt ohne Spaltenelimination die Symmetrie für Cholesky.
   * *Feedback:* Richtig! Cholesky setzt zwingend eine symmetrische Matrix K_ff = K_ff^T voraus; asymmetrische Modifikationen machen die Zerlegung ungültig.
-* [ ] (-50%) Eine direkte Lösung des Gesamtsystems ohne Partitionierung gelingt nur, wenn alle Knotenkoordinaten ganzzahlig im JSON-Modell stehen.
-  * *Feedback:* Falsch. Die Lösbarkeit hängt nicht von Ganzzahligkeit ab, sondern von der mathematischen Regularität und Symmetrie nach Entfernung gelagerter DOFs.
+* [ ] (-50%) Eine direkte Lösung ohne Partitionierung ist nur bei statisch bestimmten Tragwerken möglich, da überbestimmte Systeme negativ definit sind.
+  * *Feedback:* Falsch. Auch ungelagerte statisch bestimmte Systeme sind singulär, während überbestimmte elastische Systeme nach Lagerung positiv definit bleiben.
 * [ ] (-50%) Ohne Penalty-Addition auf die Diagonale könnten einzelne Elementsteifigkeiten bei Druckstäben negativ in der Matrix erscheinen.
   * *Feedback:* Falsch. Die axiale Federsteifigkeit E*A/L ist für jeden Stab positiv; auch unter Druck bleiben die Diagonalen einer Elementmatrix positiv semidefinit.
 

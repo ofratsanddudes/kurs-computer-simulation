@@ -104,8 +104,8 @@ Ordnen Sie den vier WPF-Eigenschaften bzw. Klassen aus Kapitel 03 jeweils ihre t
 * Panel.SetZIndex(uiElement, 10) $\to$ **Steuert die Zeichenreihenfolge (Tiefenebene) im Canvas, damit Knoten und Bemaßungen vor den Stäben liegen**
 * Canvas.SetLeft(element, x - radius) und Canvas.SetTop(element, y - radius) $\to$ **Positioniert ein kreisförmiges Knoten-Ellipse-Element zentriert auf dem berechneten Screen-Punkt (x, y)**
 * RenderTransform = new RotateTransform(angleDeg, centerX, centerY) $\to$ **Dreht einen Bemaßungs-TextBlock im Screen Space exakt parallel zur Neigung des zugehörigen Stabs**
-* *(Überhang-Distraktor)* $\to$ Aktiviert den 3D-Tiefenpuffer (GL_DEPTH_TEST) der Grafikkarte für Dreiecksnetze
-* *(Überhang-Distraktor)* $\to$ Berechnet die numerische Cholesky-Zerlegung der globalen Steifigkeitsmatrix
+* *(Überhang-Distraktor)* $\to$ Aktiviert das automatische Min/Max-Downsampling für äquidistante Zeitreihen
+* *(Überhang-Distraktor)* $\to$ Berechnet den inkrementellen Mittelwert und die Varianz nach dem Welford-Algorithmus
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -120,12 +120,12 @@ Warum bleiben eine im WPF-Canvas gezeichnete Vektorlinie mit `StrokeThickness = 
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Weil WPF in geräteunabhängigen Einheiten (1/96 Zoll) rechnet und Vektorgeometrien vor der Rasterisierung automatisch mit dem Monitor-DPI-Faktor multipliziert.
   * *Feedback:* Richtig! Eine WPF-Einheit entspricht 1/96 Zoll. Bei 192 DPI (200 % Skalierung) rendert die Vektor-Engine eine Linie der Dicke 2.0 DIP automatisch mit 4 physischen Monitorpixeln.
-* [ ] (0%) Weil WPF auf 4K-Monitoren die Bildschirmauflösung der Grafikkarte beim Programmstart zwangsweise auf Full-HD (1920 x 1080) herunterstellt.
-  * *Feedback:* Falsch. WPF ändert niemals die native Bildschirmauflösung des Betriebssystems.
-* [ ] (0%) Weil Canvas-Elemente intern als komprimierte JPEG-Bitmaps gespeichert werden, die ein neuronales Netz im Grafiktreiber nachschärft.
-  * *Feedback:* Falsch. WPF Canvas speichert echte mathematische Vektorbeschreibungen, keine JPEG-Bitmaps.
-* [ ] (0%) Weil die Eigenschaft ActualWidth eines Canvas die physische Monitorbreite in Zentimetern über die Webcam des Laptops optisch vermisst.
-  * *Feedback:* Falsch. Die Umrechnung basiert rein auf dem im Betriebssystem hinterlegten DPI-Skalierungsfaktor (96 DPI Basis).
+* [ ] (0%) Weil ein WPF-Canvas alle Vektorlinien intern stets in physischen Hardware-Pixeln speichert und erst bei Fensterwechsel auf 96 DPI zurückrechnet.
+  * *Feedback:* Falsch. WPF speichert Koordinaten grundsätzlich in geräteunabhängigen Einheiten (1/96 Zoll) und skaliert sie erst beim Rasterisieren auf den Monitor.
+* [ ] (0%) Weil WPF bei High-DPI-Monitoren automatisch die Schriftgröße FontSize halbiert, damit Linien und Texte im gleichen Seitenverhältnis bleiben.
+  * *Feedback:* Falsch. FontSize und StrokeThickness bleiben in DIP unverändert und werden gemeinsam über die DPI-Matrix auf die physischen Pixel abgebildet.
+* [ ] (0%) Weil das Betriebssystem Windows jedes WPF-Fenster nach dem Rendern als fertiges 96-DPI-Rasterbild verlustfrei auf die 4K-Auflösung hochskaliert.
+  * *Feedback:* Falsch. Ein nachträgliches Hochskalieren eines 96-DPI-Rasterbilds würde Schriften und Linien unscharf machen; WPF rendert Vektoren nativ in 4K.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -140,12 +140,12 @@ Ein Studierender zeichnet die Stäbe eines Fachwerks exakt zwischen den Screen-K
 **Antwortoptionen (Single-Choice):**
 * [x] **(100%)** Canvas.SetLeft und SetTop positionieren die linke obere Ecke der Bounding-Box der Ellipse, weshalb der halbe Durchmesser (Radius 6 px) abgezogen werden muss.
   * *Feedback:* Exakt! Damit der Kreismittelpunkt auf (sx, sy) liegt, muss die linke obere Ecke der 12x12-Ellipse auf (sx - 6, sy - 6) gesetzt werden.
-* [ ] (0%) Die Klasse Ellipse besitzt in WPF einen Konstruktionsfehler und zeichnet Kreise grundsätzlich um 45 Grad phasenverschoben zum Koordinatenursprung.
-  * *Feedback:* Falsch. Ellipse arbeitet absolut präzise; Bezugspunkt aller UIElemente im Canvas ist immer deren linke obere Ecke.
-* [ ] (0%) Für Kreise müssen Width und Height in WPF negativ angegeben werden, damit der Mittelpunkt automatisch in das Zentrum der Linie wandert.
-  * *Feedback:* Falsch. Negative Breiten oder Höhen werfen in WPF sofort eine Laufzeit-Exception.
-* [ ] (0%) Die Methoden Canvas.SetLeft und SetTop erwarten die Koordinaten in Millimetern statt in Pixeln, während Line.X1 und Y1 in Pixeln arbeiten.
-  * *Feedback:* Falsch. Sowohl Line.X1/Y1 als auch Canvas.SetLeft/SetTop verwenden exakt dieselben geräteunabhängigen Einheiten (DIP).
+* [ ] (0%) Bei der Klasse Ellipse muss die Y-Koordinate im Gegensatz zu Line nicht invertiert werden, weshalb alle Kreise um den halben Canvas-Rand versetzt sind.
+  * *Feedback:* Falsch. Im WPF-Canvas gilt für alle Elemente (Line, Ellipse, TextBlock) dieselbe nach unten zeigende Y-Achse.
+* [ ] (0%) Die Eigenschaften Canvas.SetLeft und SetTop beziehen sich auf die untere rechte Ecke der Ellipse, weshalb der volle Durchmesser addiert werden muss.
+  * *Feedback:* Falsch. SetLeft und SetTop legen die linke obere Ecke fest; deshalb muss exakt der Radius (halber Durchmesser) abgezogen werden.
+* [ ] (0%) Die Positionierung einer Ellipse über Canvas.SetLeft wirkt erst nach einem erzwungenen UpdateLayout(), sodass alte Koordinaten stehen bleiben.
+  * *Feedback:* Falsch. WPF übernimmt SetLeft/SetTop sofort beim nächsten Renderpass; die Verschiebung um (r, r) entsteht allein durch die Bounding-Box-Ankerung.
 
 **Musterherleitung & Gesamt-Feedback:**
 
@@ -164,8 +164,8 @@ Welche **zwei** Software-Architekturprinzipien aus Kapitel 03 und 04 sorgen für
   * *Feedback:* Richtig! Ein Resize des Anwendungsfensters ändert nur die Projektion auf den Bildschirm (View), nicht aber den physikalischen Zustand des Digitalen Zwillings.
 * [ ] (-50%) Die Knoten-Koordinaten im physikalischen Berechnungsmodell müssen bei jedem Zoomen direkt mit dem aktuellen Pixelmaßstab überschrieben werden.
   * *Feedback:* Falsch! Würde man die Modellkoordinaten beim Zoomen mit Pixelwerten überschreiben, würden sich alle Stablängen und Steifigkeiten im Physik-Löser verfälschen.
-* [ ] (-50%) Statistische Kennwerte wie der Welford-Mittelwert dürfen nur durch Auslesen der Bildschirm-Pixelfarben aus der fertigen Grafik-Bitmap ermittelt werden.
-  * *Feedback:* Falsch! Statistik wird präzise auf den numerischen double-Rohdaten im Datenmodell berechnet, niemals aus gerasterten Bildschirm-Pixeln.
+* [ ] (-50%) Bei jeder Größenänderung des WPF-Fensters muss der Welford-Statistik-Tracker zurückgesetzt und mit den skalierten Pixelwerten neu befüllt werden.
+  * *Feedback:* Falsch! Die Welford-Statistik arbeitet ausschließlich auf den physikalischen Rohmesswerten im Datenmodell und ist völlig unabhängig von der Fenstergröße.
 
 **Musterherleitung & Gesamt-Feedback:**
 

@@ -33,6 +33,7 @@ Verbindliche Regeln für den Aufbau, das Layout und die Prüfung von MARP-Vorles
      - *Typ 2 (Szenario- & Rechen-Tabelle, `Aufgabe:`):* 1 Satz Szenario + Parameter-Tabelle + 3 nummerierte Teilfragen (`1.`–`3.`) $\to$ `Auflösung:` mit 1:1 nummerierten Ergebnissen + `> **Merksatz:**`.
      - *Typ 3 (Code-Tracing / Predict the Output, `Frage:`):* 1 Satz Kontext + kompakter C#-Codeblock + 2–3 Fragen $\to$ `Auflösung:` mit Output, Ursache, Fix + `> **Merksatz:**`.
      - *Typ 4 (Fehlerdiagnose / Bug-Hunt, `Aufgabe:`):* Fehlerhafter Code/Setup + klare Suchvorgabe $\to$ `Auflösung:` mit nummerierter Fehleranalyse, Fix + `> **Merksatz:**`.
+      - **Code & Beispiel-Durchrechnung vor `activity`:** Vor jeder In-Class-Aufgabe (`activity`) muss die zugrunde liegende Systematik (Zustände, Ereignisse/Übergänge bzw. Rechenschritte) an einem einfachen Beispiel und/oder konkretem C#-Code auf den vorangehenden Folien vollständig durchexerziert worden sein.
 6. **Ausgewogene Abschnittsgrößen (`lint:sections`):**
    - Jeder Abschnitt (`## N.M:`) umfasst mindestens **2 Inhaltsfolien** (`SECTION_TOO_SMALL`); ein-Folien-Abschnitte sind durch Zusammenlegen oder Ausbau zu vermeiden.
    - Die Inhaltsfolien sind möglichst gleichmäßig auf die Abschnitte verteilt (Max/Min-Verhältnis $\le 2:1$ bei Differenz $> 2$, `UNBALANCED_SECTIONS`).
@@ -58,6 +59,7 @@ Verbindliche Regeln für den Aufbau, das Layout und die Prüfung von MARP-Vorles
      - *Tief im Hörsaal (voller 3-Schritt-Rhythmus):* Neue mentale Modelle und klassische Fehlerquellen, die in Hausübung/Quiz zuschlagen (z. B. Race Conditions, False Sharing, Stabilitätsgrenzen).
      - *Knapp anschließen:* Bekanntes Fundament (Lineare Algebra, Mechanik, einfache C#-Syntax) nicht als „neu“ herleiten, sondern nur über eine Konventions-Brücke anbinden.
      - *Oberflächlich / Anhang (`Folien_Anhang_A_<Thema>.md`, `B`, …):* Reine API-Varianten, Boilerplate-Details oder vertiefende Randthemen im Hauptdeck nur kurz einordnen und in eindeutig mit Buchstaben (`Anhang A`, `Anhang B`, …) gekennzeichnete Anhänge auslagern. Jeder Anhang trägt `Anhang X` im Header/Titel, wird in `Folien.md` explizit als `[Anhang X: ...](./Folien_Anhang_X_....md)` verlinkt und in `Konzept.md` aufgeführt (`export_to_pdf.js` entfernt lokale `.md`-Links im PDF automatisch, damit keine toten Pfade entstehen).
+        - **Live-Folien-Autarkie (Ohne Anhang & ohne Vorwissen verständlich):** Der Hauptfoliensatz (`Folien.md`) muss im Live-Termin vollständig aus sich heraus ohne Anhänge und ohne vorherige Kenntnis der C#-Codebeispiele verständlich sein. Anhänge (`Folien_Anhang_*.md`) dienen ausschließlich der optionalen Vertiefung (oder gezielten Hausübungs-Referenz, sofern dort hinreichend erklärt).
        - **Einheitliche Anhang-Hierarchie (`h1` → `h2` → `h3`):**
          - *Titelfolie (`h1`):* `# Kapitel N (Anhang X): ...` + kurzer Einleitungssatz + 3–4 Überblicks-Bullets (ohne `##`-Untertitel).
          - *Abschnitts-Opener (`h2`):* `## X.1: ...`, `## X.2: ...` mit `![bg](./Illustrationen/...)` (passendes `Abschnitt_k.jpg` aus dem Kapitel wiederverwenden oder eigenes `Anhang_X_Abschnitt_k.jpg`) + `Dieser Abschnitt umfasst die folgenden Inhalte:` + Bullets.
@@ -68,8 +70,11 @@ Verbindliche Regeln für den Aufbau, das Layout und die Prüfung von MARP-Vorles
    - Komplexe Vorlagen-Hilfsmethoden mit abweichender Bibliotheks-Konvention tragen im Folientitel den Zusatz `*(Deep Dive – fertig in der Vorlage)*`.
 3. **„Was-passiert-wenn-nicht?“-Motivation:**
    - Jede Schutzmaßnahme, Initialisierung oder numerische Korrektur nennt den konkreten Fehlerfall beim Weglassen (*„Ohne X passiert Fehler Y $\implies$ deshalb brauchen wir X!“*).
-4. **1:1-Deckung zwischen Theorie-Formel & API-Code:**
+4. **1:1-Deckung zwischen Theorie-Formel, SVG & API-Code (Studierenden-Brille ohne Vorwissen):**
    - Wird eine Größe mathematisch als globale Konstante eingeführt (z. B. globales Raumlicht $I_a$), muss auch der gezeigte C#/API-Code (und die `Vorlage/`) exakt diese globale API nutzen – bzw. abweichende Instanz-Parameter explizit einordnen.
+   - **Keine unerklärten C#-Methoden, Klassen oder Parameter:** Jede im Code oder SVG genannte Methode/Klasse (z. B. `ISFunction`, `HandleZeroCrossing`, `ZeroOrderHold`, `QueueSimulator`) muss vor bzw. bei ihrer ersten Verwendung im Hauptdeck mit Signatur und Aufgabe eingeführt werden; Signaturen und Flag-Namen müssen über alle Folien und SVGs hinweg zu 100 % konsistent sein (keine `;`-Ketten).
+   - **Alle mathematischen Symbole vorab (idealerweise visuell) einführen:** Kein Symbol ($\mathbf{f}, \mathbf{h}, z, D, 1/s, \tilde{E}, \bar{W}_q$) darf vor seiner Erklärung auftauchen; keine Doppelbelegung desselben Symbols (z. B. $\mathbf{f}$ oder $\mu$) innerhalb eines Kapitels.
+   - **Keine kleinen App-Screenshots oder Mermaid-Exports auf Inhaltsfolien:** Statt verkleinerter WPF-/ScottPlot-Screenshots oder Mermaid-SVGs konsequent maßgeschneiderte Custom-SVGs (`sem-*`-Palette) verwenden.
 5. **Visuelle Pflicht-Illustration für Speicherpuffer, Transformationen, Winkel & Singularitäten:**
    - Zentrale Puffer-Strukturen (z. B. Color vs. Depth Buffer), Koordinatenräume/Matrizen (inkl. Vorher-Nachher-Bildwirkung), räumliche Winkeldefinitionen (z. B. Euler-Winkel) sowie **geometrische Singularitäten / Vektor-Entartungen** (z. B. kollabierendes Kreuzprodukt am Pol: *Normalfall vs. Grenzfall*) dürfen niemals nur im Fließtext oder neben Code stehen, sondern erhalten jeweils ein eigenes Kontrast-SVG.
 
@@ -84,6 +89,7 @@ Verbindliche Regeln für den Aufbau, das Layout und die Prüfung von MARP-Vorles
 | **Rahmenfolien-Klassen (`<!-- _class: ... -->`)** | `showcase` (Live-Showcase/Quiz), `recap` (`Rückblick & Brücke`), `outlook` (`Ausblick`), `activity` (Mitmach-Impuls), `solution` (Auflösung, automatisch aus Vorab-Moodle-PDF gefiltert), `summary` (`Zusammenfassung`), `appendix` (kompakte 0,5-Min.-Highlight-Folie für optionale Anhänge nach der Zusammenfassung), `homework` (`Hausübung Termin XX`) – geprüft durch `lint:sections` |
 | **Mehrspaltiges Layout (`<div class="columns">`)** | Klassen `one` bis `six` sind **relative `flex-grow`-Breitengewichte** (keine Spaltennummern!):<br>• 50 % / 50 %: `two` + `two`<br>• 40 % / 60 %: `two` + `three`<br>• 33 % / 67 %: `one` + `two` |
 | **Bildsyntax** | Immer reine Markdown-Syntax `![](./Diagramme/Name_Mit_Unterstrich.svg)` ohne `w:`, `h:`, `center` und ohne `%20`-Leerzeichen. |
+| **Code-Schriftgröße & CSS** | `<style scoped>` und Inline-`font-size`-Overrides sind **verboten** (alleinige Design-Quelle ist `Themen/fhooe.css`, Code $\ge 14\,\text{px}$); zu lange Code-Blöcke oder Texte aufteilen statt CSS-skalieren. |
 
 ---
 

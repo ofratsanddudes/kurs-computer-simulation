@@ -17,7 +17,7 @@ internal class Program
         Console.WriteLine("Wählen Sie einen Modus:");
         Console.WriteLine("  1: Stufe 1 (Basisaufgabe: Schiefer Wurf im Vakuum)");
         Console.WriteLine("  2: Stufe 2 (Track A: Hydraulikzylinder-Endlagendämpfung)");
-        Console.WriteLine("  3: Stufe 2 (Track B: Artillery Duel mit Wind & Drag)");
+        Console.WriteLine("  3: Stufe 2 (Track B: Retro Artillery Duel mit Wind & Drag)");
         Console.Write("Auswahl [Standard: 1]: ");
 
         string? input = Console.ReadLine();
@@ -125,15 +125,15 @@ internal class Program
     }
 
     /// <summary>
-    /// Stufe 2: Track B - Artillery Duel mit Newton-Drag & Wind (Gerüst).
+    /// Stufe 2: Track B - Retro Artillery Duel mit Newton-Drag & Windstudie (Gerüst).
     /// </summary>
     private static void RunTrackB_ArtilleryGame()
     {
         Console.WriteLine("\n--- [Stufe 2 Track B] Retro Artillery Duel ---");
         Console.WriteLine("// TODO: [Stufe 2 Track B] Implementieren Sie:");
-        Console.WriteLine("   1. BallisticEngine mit quadratischem Newton-Luftwiderstand und Relativwind w_x.");
-        Console.WriteLine("   2. Geländekollision über Höhe über Grund h_k = y_k - y_terrain(x_k) samt Interpolation.");
-        Console.WriteLine("   3. KI-Schusswinkelsucher auf +-1.5 m Treffgenauigkeit am Ziel (x = 1400 m, y = 31.83 m).");
-        Console.WriteLine("   4. 5 Wind-Runden mit w_x in [-15, +15] m/s samt ASCII-Plot (80x25) oder CSV-Export.");
+        Console.WriteLine("   1. BallisticModel mit quadratischem Newton-Luftwiderstand und Relativwind w_x.");
+        Console.WriteLine("   2. EulerSolver vs. HeunSolver samt Bodenkontakt-Interpolation (y = 0 m) aus Stufe 1.");
+        Console.WriteLine("   3. Schrittweiten- & Windparameter-Studie für dt in {0.01s, 0.10s, 0.50s} und w_x in {-15, 0, +15} m/s.");
+        Console.WriteLine("   4. CSV-Export nach simulation_ballistics.csv und ASCII-Übersichtstabelle der Zielablage zu x_ziel = 1960 m.");
     }
 }

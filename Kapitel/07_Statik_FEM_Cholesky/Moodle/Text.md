@@ -9,4 +9,4 @@ Heute erwecken wir die Vektor-Fachwerke aus Termin 03 statisch zum Leben! Wir le
 * 🎤 **Showcase T06:** Zwei ausgewählte Teams präsentieren ihre Multithreading-Benchmarks und Speedup-Messungen am Beamer.
 * **Stufe 1 (Basisaufgabe):** Berechnung der Stabnormalkräfte und Visualisierung von Auflager- und Kraftpfeilen am 3-Knoten-Dreiecksträger, Modellierung eines 5-Knoten-Auslegerkrans mit analytischen Referenzwerten sowie Singularitäts-Test und Verifikation über automatisierte Unit-Tests.
 * 🏭 **Stufe 2 – Track A (Industrie):** *Portalkran-Verformung unter Wanderlast* – Verschiebung mit Überhöhung, Spannungs-Farbcodierung, rechnerischer Euler-Knicknachweis und Nachweis des globalen Kräftegleichgewichts.
-* 🎮 **Stufe 2 – Track B (Game):** *„Bridge Constructor Physics Engine“* – Kontinuierliche Cholesky-Berechnung bei LKW-Überfahrt mit Stabbruch bei Grenzlast und animiertem Einsturz.
+* 🎮 **Stufe 2 – Track B (Game):** *„Bridge Constructor: LKW-Überfahrt & Überlast-Analyse“* – Kontinuierliche Cholesky-Berechnung bei LKW-Überfahrt mit Echtzeit-Auslastungsampel, Zugfestigkeits- und Euler-Knick-Alarm sowie Sicherheitsfaktor-Auswertung.
