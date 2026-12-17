@@ -123,12 +123,10 @@ namespace DiscreteEventSimulation.Models
                     double nextArrival = currentTime + expArrival.Sample();
                     fel.Enqueue(new SimEvent(SimEventType.Arrival, nextArrival, EntityId: ++totalArrivals));
 
-                    // TODO [Stufe 1 - Aufgabe 1.1]:
-                    // Aktuell prüft der Code `totalInSystem >= Capacity` (Gesamtsystem-Kapazität inkl. Server).
-                    // Laut Aufgabenblatt bezeichnet K jedoch die reine Wartepuffer-Kapazität (`waitingQueue.Count >= Capacity`).
-                    // Ändern Sie die Bedingung auf `waitingQueue.Count >= Capacity` und testen Sie K = 10!
-                    int totalInSystem = waitingQueue.Count + busyServers;
-                    if (totalInSystem >= Capacity)
+                    // Aufgabe 1.1: K begrenzt nur den Wartepuffer, nicht das Gesamtsystem.
+                    // Ist ein Server frei, wird die Einheit immer angenommen (sie wartet ja nicht).
+                    // Maximale Anzahl im System damit c + K.
+                    if (waitingQueue.Count >= Capacity)
                     {
                         // Puffer voll -> Einheit geht verloren (Blocking / Reject)
                         blockedCustomers++;

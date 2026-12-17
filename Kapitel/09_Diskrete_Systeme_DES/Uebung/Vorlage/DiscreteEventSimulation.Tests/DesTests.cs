@@ -81,5 +81,33 @@ namespace DiscreteEventSimulation.Tests
             Assert.AreEqual(0.80, wq, 1e-6);
             Assert.AreEqual(1.00, w, 1e-6);
         }
+
+        [TestMethod]
+        public void TestLogNormalBoxMullerPositiveAndMean()
+        {
+            // Aufgabe 1.4: Parameter wie in der GUI (Mittelwert 1/mu = 0,20 min, sigma = 0,40 min)
+            double mean = 0.20;
+            double stdDev = 0.40;
+            var dist = new LogNormalDistribution(mean, stdDev, seed: 2024);
+
+            int n = 10_000;
+            double sum = 0.0;
+            double sumSq = 0.0;
+            for (int i = 0; i < n; i++)
+            {
+                double x = dist.Sample();
+                Assert.IsTrue(x > 0.0 && double.IsFinite(x), $"Stichprobe {i} ist nicht strikt positiv: {x}");
+                sum += x;
+                sumSq += x * x;
+            }
+
+            double sampleMean = sum / n;
+            double relError = Math.Abs(sampleMean - mean) / mean;
+            Assert.IsTrue(relError < 0.05, $"Log-Normal-Mittelwert weicht ab: {sampleMean:F4} vs {mean:F4} ({relError:P2})");
+
+            // Kontrolle, dass wirklich gestreut wird (Platzhalter "return Mean" hätte s = 0)
+            double sampleStd = Math.Sqrt(sumSq / n - sampleMean * sampleMean);
+            Assert.IsTrue(sampleStd > 0.5 * stdDev, $"Streuung zu klein: s = {sampleStd:F4}");
+        }
     }
 }

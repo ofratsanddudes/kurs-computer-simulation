@@ -39,14 +39,12 @@ namespace DiscreteEventSimulation.Random
         /// </summary>
         public double Sample()
         {
-            // TODO [Stufe 1 - Aufgabe 1.2]:
-            // Implementieren Sie hier die Box-Muller-Transformation für Z ~ N(0, 1)
-            // und geben Sie X = Math.Exp(MuLog + SigmaLog * z) zurück:
-            //   double u1 = 1.0 - _random.NextDouble();
-            //   double u2 = 1.0 - _random.NextDouble();
-            //   double z = Math.Sqrt(-2.0 * Math.Log(u1)) * Math.Cos(2.0 * Math.PI * u2);
-            //   return Math.Exp(MuLog + SigmaLog * z);
-            return Mean; // Platzhalter (deterministische Bedienzeit M/D/1 bis Aufgabe 1.2 gelöst ist)
+            // Aufgabe 1.2: Box-Muller-Transformation
+            // u1, u2 in (0, 1], damit ln(u1) endlich bleibt
+            double u1 = 1.0 - _random.NextDouble();
+            double u2 = 1.0 - _random.NextDouble();
+            double z = Math.Sqrt(-2.0 * Math.Log(u1)) * Math.Cos(2.0 * Math.PI * u2);   // Z ~ N(0, 1)
+            return Math.Exp(MuLog + SigmaLog * z);                                      // X > 0
         }
     }
 }

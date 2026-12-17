@@ -146,22 +146,21 @@ namespace DiscreteEventSimulation
             var (lambda, mu, servers, capacity, _, logNormalStd) = ReadParameters();
             double tMaxReplication = 10_000.0;
 
-            // TODO [Stufe 1 - Aufgabe 1.3]:
-            // Erhöhen Sie die Anzahl der Replikationen auf R = 100 und parallelisieren Sie
-            // die Schleife mittels `Parallel.For(0, replications, r => ...)`!
-            // Nutzen Sie den deterministischen Seed `42 + r * 104729` (vgl. Kapitel 09, Abschnitt 9.4).
-            int replications = 5;
+            // Aufgabe 1.3: R = 100 unabhängige Replikationen parallel über die TPL.
+            // Jede Replikation hat ihr eigenes QueueSystem und eigene Random-Instanzen (über den Seed),
+            // es gibt also keinen geteilten Zustand. Jeder Thread schreibt nur in "seinen" Index r.
+            int replications = 100;
             double[] meanWPerRun = new double[replications];
             double[] meanLqPerRun = new double[replications];
 
-            for (int r = 0; r < replications; r++)
+            Parallel.For(0, replications, r =>
             {
-                int seed = 42 + r * 104729;
+                int seed = 42 + r * 104729;   // Prime-Stride-Seed: reproduzierbar, Läufe unabhängig
                 var qs = new QueueSystem(lambda, mu, servers, capacity, logNormalStd);
                 var runRes = qs.Simulate(tMaxReplication, seed);
                 meanWPerRun[r] = runRes.MeanSystemTimeW;
                 meanLqPerRun[r] = runRes.MeanQueueLengthLq;
-            }
+            });
 
             // Mittelwert, Stichprobenstandardabweichung s_W und 95%-Konfidenzintervall berechnen
             double sampleMeanW = meanWPerRun.Average();
