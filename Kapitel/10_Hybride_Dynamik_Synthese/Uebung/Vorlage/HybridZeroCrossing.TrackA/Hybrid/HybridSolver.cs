@@ -14,10 +14,6 @@ namespace HybridZeroCrossing.TrackA.Hybrid
         /// <summary>Notbremse gegen Endlosschleifen. Wird bei funktionierendem Zeno-Schutz nie erreicht.</summary>
         public int MaxEventsPerStep { get; set; } = 50;
 
-        public int BisectionCalls { get; private set; }
-        public int BisectionIterations { get; private set; }
-        public int MaxEventsInOneStep { get; private set; }
-
         /// <summary>
         /// Integriert das hybride Modell von t über h. Events werden an <paramref name="eventLog"/> angehängt.
         /// </summary>
@@ -47,10 +43,7 @@ namespace HybridZeroCrossing.TrackA.Hybrid
                         double h0 = remaining;
                         double alpha = Bisection.FindRoot(
                             a => model.Indicators(Rk4(model, tStart, xStart, a * h0))[index],
-                            z0[i], out int iterations);
-
-                        BisectionCalls++;
-                        BisectionIterations += iterations;
+                            z0[i]);
 
                         if (alpha < alphaFirst)
                         {
@@ -106,7 +99,6 @@ namespace HybridZeroCrossing.TrackA.Hybrid
                 // 4. Schleife integriert den Restschritt (1 - alpha*) · h im neuen Modus weiter
             }
 
-            MaxEventsInOneStep = Math.Max(MaxEventsInOneStep, eventsThisStep);
             return xCur;
         }
 

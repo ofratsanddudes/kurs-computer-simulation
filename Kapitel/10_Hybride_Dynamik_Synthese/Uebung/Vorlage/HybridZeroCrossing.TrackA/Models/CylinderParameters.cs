@@ -20,7 +20,7 @@ namespace HybridZeroCrossing.TrackA.Models
         public double ZenoVelocity { get; set; } = 0.015;       // eps_v [m/s]
         public double SensorWindow { get; set; } = 0.001;       // Schaltfenster S0/S1 [m]
 
-        /// <summary>Kopie mit <paramref name="factor"/>-fachem Versorgungsdruck (Stresstest der Leitfrage 1).</summary>
+        /// <summary>Kopie mit <paramref name="factor"/>-fachem Versorgungsdruck (Stresstest, Leitfrage 1).</summary>
         public CylinderParameters WithSupplyFactor(double factor)
         {
             var copy = (CylinderParameters)MemberwiseClone();

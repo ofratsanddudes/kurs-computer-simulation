@@ -20,7 +20,6 @@ namespace HybridZeroCrossing.Models
         public double Radius { get; set; } = 0.1;                // [m]
         public double Restitution { get; set; } = 0.8;           // Stoßzahl e in [0, 1]
         public double SamplePeriod { get; set; } = 0.05;         // Periodische Abtastzeit Ts [s] (DiscreteSampleTime)
-        public double ZenoVelocityThreshold { get; set; } = 0.01; // Zeno-Schutz: |v^-| < eps_v -> Liegen [m/s]
 
         public int Dimension => 2;
         public ContactState State { get; set; } = ContactState.FreeFlight;
@@ -109,51 +108,11 @@ namespace HybridZeroCrossing.Models
             x[0] = Radius; // Exakt auf Kontaktfläche positionieren
 
             double vBefore = x[1];
-
-            // Zeno-Schutz: Aufprall zu langsam -> kein weiterer Stoß, Übergang in "Liegen"
-            if (Math.Abs(vBefore) < ZenoVelocityThreshold)
-            {
-                EnterRestingOnGround(x);
-                return true;
-            }
-
             // Elastischer Rückstoß: v^+ = -e * v^-
             x[1] = -Restitution * vBefore;
             double eAfter = ComputeTotalEnergy(x);
             LastEnergyRatio = eBefore > 1e-9 ? eAfter / eBefore : 0.0;
             return false;
-        }
-
-        /// <summary>
-        /// Zeno-Schutz: Ball liegt am Boden (y = R, v = 0), ComputeDerivatives liefert ab jetzt 0.
-        /// Nur ein Kick (ApplyVerticalImpulse) bringt ihn zurück in den Freiflug.
-        /// </summary>
-        private void EnterRestingOnGround(double[] x)
-        {
-            x[0] = Radius;
-            x[1] = 0.0;
-            State = ContactState.RestingOnGround;
-        }
-
-        /// <summary>
-        /// Integriert nach einem Stoß (Zustand auf der Kontaktfläche) die Restzeit dtRest.
-        /// Liegt der Ball danach wieder unter der Kontaktfläche, war der ganze Rückprallbogen kürzer
-        /// als der Restschritt: Auf- und Abstieg im selben Schritt erzeugen keinen Vorzeichenwechsel,
-        /// den die Bisektion finden könnte. Das ist das Zeno-Chattering -> Übergang in "Liegen".
-        /// </summary>
-        private double[] ContinueAfterImpact(double t, double[] xAfterReset, double dtRest)
-        {
-            if (State == ContactState.RestingOnGround || dtRest <= 1e-9)
-            {
-                return xAfterReset;
-            }
-
-            double[] xNext = BisectionRootFinder.IntegrateSubstep(this, t, xAfterReset, dtRest);
-            if (ZeroCrossingIndicator(xNext) < 0.0)
-            {
-                EnterRestingOnGround(xNext);
-            }
-            return xNext;
         }
 
         /// <summary>
@@ -183,35 +142,34 @@ namespace HybridZeroCrossing.Models
             double zStart = ZeroCrossingIndicator(x);
             double zNext = ZeroCrossingIndicator(xNextCandidate);
 
-            // 2. Prüfen auf Kontakt / Zero-Crossing
-            //    Entscheidend ist z am Schrittende, nicht die Bewegungsrichtung am Schrittanfang:
-            //    Auch ein Ball, der zu Schrittbeginn noch steigt, kann innerhalb von h den Boden erreichen.
-            if (zNext <= 0.0)
+            // 2. Prüfen auf Kontakt / Zero-Crossing bei Abwärtsbewegung
+            if (zNext <= 0.0 && x[1] <= 0.0)
             {
                 if (zStart <= 1e-7)
                 {
-                    x = (double[])x.Clone(); // Eingangszustand des Aufrufers nicht verändern
-                    if (x[1] > 0.0)
-                    {
-                        // Liegt auf der Kontaktfläche, steigt, ist aber nach h schon wieder darunter:
-                        // Rückprallbogen kürzer als ein Schritt -> Zeno-Chattering -> Liegen
-                        bounced = true;
-                        EnterRestingOnGround(x);
-                        return x;
-                    }
-
-                    // Liegt bereits auf/unter Kontaktschwelle und bewegt sich nach unten
+                    // Liegt bereits auf/unter Kontaktschwelle
                     ApplyDiscreteReset(ref x);
                     bounced = true;
-                    return ContinueAfterImpact(t, x, h);
+                    if (State == ContactState.RestingOnGround) return x;
+                    return BisectionRootFinder.IntegrateSubstep(this, t, x, h);
                 }
 
-                // Echter Vorzeichenwechsel z_k > 0, z_k+1 <= 0 im Intervall -> Bisektion aufrufen
+                // Zero-Crossing im Intervall detektiert -> Bisektion aufrufen
                 var root = BisectionRootFinder.FindRoot(this, t, x, h);
                 bounced = true;
 
-                // 3. Restzeitschritt (1 - alpha*) * h nach dem Stoß fortsetzen (inkl. Zeno-Prüfung)
-                return ContinueAfterImpact(root.ImpactTime, root.StateAfterReset, root.RemainingStep);
+                if (State == ContactState.RestingOnGround)
+                {
+                    return root.StateAfterReset;
+                }
+
+                // 3. Restzeitschritt nach dem Stoß fortsetzen
+                if (root.RemainingStep > 1e-9)
+                {
+                    return BisectionRootFinder.IntegrateSubstep(this, root.ImpactTime, root.StateAfterReset, root.RemainingStep);
+                }
+
+                return root.StateAfterReset;
             }
 
             return xNextCandidate;
@@ -223,51 +181,32 @@ namespace HybridZeroCrossing.Models
         public double[] StepWithDiscreteSampleTime(double t, double[] x, double dt, out bool bounced, out bool sampled)
         {
             sampled = false;
-            bounced = false;
 
-            // [Stufe 1 - Aufgabe 1.2] Periodische Takt-Klemmung (DiscreteSampleTime) mit ZeroOrderHold.
-            // Der globale Schritt dt wird am Soll-Takt NextSampleTime geteilt:
-            //   dt_step = min(dt, t_next - t)  ->  ZOH  ->  dt_rest = dt - dt_step
-            // Als Schleife formuliert, damit auch dt > Ts (mehrere Takte pro Schritt) korrekt bleibt.
-            double tCur = t;
-            double dtRemaining = dt;
-            double[] xNext = x;
+            // [Stufe 1 - Aufgabe 1.2] Takt-Klemmung (DiscreteSampleTime) mit ZeroOrderHold
+            // 1. Zeitschritt auf den nächsten Abtastzeitpunkt klemmen
+            double timeStep = Math.Min(dt, NextSampleTime - t);
+            if (timeStep < 0.0) timeStep = 0.0;
+            double dtRemaining = dt - timeStep;
 
-            // Absicherung: liegt der Soll-Takt bereits in der Vergangenheit (z. B. nach Umschalten
-            // aus dem ungeklemmten Modus), wird er auf das nächste zukünftige Raster gehoben.
-            while (NextSampleTime < tCur - 1e-9)
+            // 2. Hybrider Teilschritt bis zum Takt
+            double[] xNext = StepWithBisection(t, x, timeStep, out bounced);
+
+            // 3. Takt exakt getroffen -> Zero-Order Hold
+            double sampleError = Math.Abs((t + timeStep) - NextSampleTime);
+            if (sampleError < 1e-9)
             {
+                ZeroOrderHold(DiscreteStates, xNext);
+                sampled = true;
+                SampleCount++;
+                if (sampleError > MaxSampleTimeError) MaxSampleTimeError = sampleError;
                 NextSampleTime += SamplePeriod;
             }
 
-            while (dtRemaining > 1e-9)
+            // 4. Restschritt, damit das globale Zeitraster dt erhalten bleibt
+            if (dtRemaining > 1e-9)
             {
-                // 1. Takt-Klemmung auf den nächsten Abtastzeitpunkt
-                double timeStep = Math.Min(dtRemaining, NextSampleTime - tCur);
-                if (timeStep < 0.0) timeStep = 0.0;
-
-                // 2. Hybrider Teilschritt (inkl. Zero-Crossing-Bisektion)
-                if (timeStep > 0.0)
-                {
-                    xNext = StepWithBisection(tCur, xNext, timeStep, out bool bouncedPart);
-                    bounced |= bouncedPart;
-                }
-
-                tCur += timeStep;
-                dtRemaining -= timeStep;
-
-                // 3. Exakte Takt-Auslösung -> Zero-Order Hold
-                double sampleError = Math.Abs(tCur - NextSampleTime);
-                if (sampleError < 1e-9)
-                {
-                    ZeroOrderHold(DiscreteStates, xNext);
-                    sampled = true;
-                    SampleCount++;
-                    if (sampleError > MaxSampleTimeError) MaxSampleTimeError = sampleError;
-                    NextSampleTime += SamplePeriod;
-                }
-                // 4. Restschritt: die Schleife integriert dtRemaining ab tCur weiter,
-                //    damit das globale Zeitraster dt exakt erhalten bleibt.
+                xNext = StepWithBisection(t + timeStep, xNext, dtRemaining, out bool bouncedRest);
+                bounced |= bouncedRest;
             }
 
             return xNext;

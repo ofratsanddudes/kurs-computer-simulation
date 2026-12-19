@@ -31,6 +31,7 @@ namespace HybridZeroCrossing
         public MainWindow()
         {
             InitializeComponent();
+            ApplyDarkTheme(EnergyPlot.Plot);
             System.Windows.Media.CompositionTarget.Rendering += OnRendering;
             Closed += (s, e) => System.Windows.Media.CompositionTarget.Rendering -= OnRendering;
 
@@ -158,8 +159,7 @@ namespace HybridZeroCrossing
             sigE.MarkerSize = 0;
             sigE.LegendText = "Gesamtenergie E_tot(t) [J]";
 
-            // [Stufe 1 - Aufgabe 1.3] Kontinuierliche Ballhöhe und ZOH-Abtastkurve (beide mit Faktor 10 skaliert,
-            // damit sie auf derselben Achse wie die Energie in J gut lesbar sind)
+            // [Stufe 1 - Aufgabe 1.3] Ballhöhe und ZOH-Abtastkurve, beide mit Faktor 10 skaliert
             double[] ys = _heightLog.Select(y => 10.0 * y).ToArray();
             double[] yzoh = _zohHeightLog.Select(y => 10.0 * y).ToArray();
 
@@ -173,7 +173,6 @@ namespace HybridZeroCrossing
             sigZoh.Color = Colors.ForestGreen;
             sigZoh.LineWidth = 1.5f;
             sigZoh.MarkerSize = 0;
-            sigZoh.ConnectStyle = ConnectStyle.StepHorizontal; // Halteglied: Wert bleibt bis zum nächsten Takt stehen
             sigZoh.LegendText = "ZOH-Abtastung 10·y_ZOH(t) [m]";
 
             EnergyPlot.Plot.Title("Hybride Energie-Stufenfunktion E_tot(t) & Trajektorie");
@@ -182,6 +181,18 @@ namespace HybridZeroCrossing
             EnergyPlot.Plot.ShowLegend();
             EnergyPlot.Plot.Axes.AutoScale();
             EnergyPlot.Refresh();
+        }
+
+        /// <summary>Dark Mode für ScottPlot (bleibt nach Plot.Clear() erhalten).</summary>
+        private static void ApplyDarkTheme(Plot plot)
+        {
+            plot.FigureBackground.Color = Color.FromHex("#252526");
+            plot.DataBackground.Color = Color.FromHex("#1E1E1E");
+            plot.Axes.Color(Color.FromHex("#D7D7D7"));
+            plot.Grid.MajorLineColor = Color.FromHex("#3A3A3A");
+            plot.Legend.BackgroundColor = Color.FromHex("#2D2D2D");
+            plot.Legend.FontColor = Color.FromHex("#E0E0E0");
+            plot.Legend.OutlineColor = Color.FromHex("#4A4A4A");
         }
 
         private void UpdateVisuals()

@@ -157,11 +157,5 @@ namespace HybridZeroCrossing.TrackA.Models
             Mode = PistonMode.Moving; // x bleibt am Anschlag, v = 0, die Nettokraft zeigt jetzt weg
             return new HybridEvent(t, HybridEventKind.Release, where, 0.0, 0.0, residual, reason);
         }
-
-        /// <summary>Setzt den Mechanik-Modus direkt (für Tests und Szenarien, nicht für die Simulation).</summary>
-        public void SetMode(PistonMode mode) => Mode = mode;
-
-        /// <summary>Kinetische Energie 0.5·m·v² [J].</summary>
-        public double KineticEnergy(double[] x) => 0.5 * P.Mass * x[1] * x[1];
     }
 }
