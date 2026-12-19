@@ -30,17 +30,35 @@ namespace HybridZeroCrossing.ZeroCrossing
             double tol = 1e-10,
             int maxIterations = 60)
         {
-            // TODO [Stufe 1 - Aufgabe 1.1]:
-            // Implementieren Sie die Vorzeichenwechsel-Bisektion auf alpha in [0, 1]:
-            // 1. Setzen Sie alphaLeft = 0.0, alphaRight = 1.0, zLeft = zStart.
-            // 2. Iterieren Sie bis i < maxIterations && (alphaRight - alphaLeft) > tol:
-            //    - alphaMid = 0.5 * (alphaLeft + alphaRight)
-            //    - zMid = evalZ(alphaMid)
-            //    - Falls Math.Abs(zMid) < 1e-12: return alphaMid;
-            //    - Falls zLeft * zMid <= 0.0: alphaRight = alphaMid;
-            //      sonst: alphaLeft = alphaMid; zLeft = zMid;
-            // 3. Geben Sie 0.5 * (alphaLeft + alphaRight) zurück.
-            return 0.5;
+            // [Stufe 1 - Aufgabe 1.1] Vorzeichenwechsel-Bisektion auf alpha in [0, 1]
+            // Invariante: z(alphaLeft) und z(alphaRight) haben verschiedene Vorzeichen,
+            // die Nullstelle alpha* liegt also immer in [alphaLeft, alphaRight].
+            double alphaLeft = 0.0;
+            double alphaRight = 1.0;
+            double zLeft = zStart;
+
+            for (int i = 0; i < maxIterations && (alphaRight - alphaLeft) > tol; i++)
+            {
+                double alphaMid = 0.5 * (alphaLeft + alphaRight);
+                double zMid = evalZ(alphaMid);
+
+                if (Math.Abs(zMid) < 1e-12)
+                {
+                    return alphaMid; // Nullstelle (praktisch) exakt getroffen
+                }
+
+                if (zLeft * zMid <= 0.0)
+                {
+                    alphaRight = alphaMid; // Vorzeichenwechsel liegt in der linken Hälfte
+                }
+                else
+                {
+                    alphaLeft = alphaMid;  // Vorzeichenwechsel liegt in der rechten Hälfte
+                    zLeft = zMid;
+                }
+            }
+
+            return 0.5 * (alphaLeft + alphaRight);
         }
 
         /// <summary>

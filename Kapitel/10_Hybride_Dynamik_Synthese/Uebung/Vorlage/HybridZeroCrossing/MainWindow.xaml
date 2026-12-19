@@ -52,8 +52,6 @@
                     <Line x:Name="GroundLine" Stroke="#50FA7B" StrokeThickness="4"/>
                     <!-- Ball -->
                     <Ellipse x:Name="BallVisual" Width="40" Height="40" Fill="#FF5555" Stroke="#F8F8F2" StrokeThickness="2"/>
-                    <!-- Interaktiver Bumper (Stoßkörper / Hindernis) -->
-                    <Rectangle x:Name="BumperVisual" Width="80" Height="14" Fill="#BD93F9" RadiusX="4" RadiusY="4"/>
                 </Canvas>
             </Border>
 

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Threading;
 using HybridZeroCrossing.Hybrid;
 using HybridZeroCrossing.Models;
 using ScottPlot;
@@ -12,7 +11,12 @@ namespace HybridZeroCrossing
     public partial class MainWindow : Window
     {
         private readonly BouncingContactModel _model = new();
-        private readonly DispatcherTimer _timer = new();
+        // Echtzeit-Takt: CompositionTarget.Rendering läuft synchron zur Bildwiederholrate des Monitors.
+        // Die Simulation rechnet so viele feste Schritte h, wie seit dem letzten Frame Echtzeit vergangen ist.
+        private TimeSpan _lastRenderTime = TimeSpan.Zero;
+        private double _timeAccumulator = 0.0;       // noch nicht simulierte Echtzeit [s]
+        private double _plotAccumulator = 0.0;       // Zeit seit dem letzten Plot-Update [s]
+        private const double PlotInterval = 0.05;    // Plot mit 20 Hz statt in jedem Frame
 
         private double[] _state = new double[2]; // [y, v]
         private double _simTime = 0.0;
@@ -27,16 +31,16 @@ namespace HybridZeroCrossing
         public MainWindow()
         {
             InitializeComponent();
-            _timer.Interval = TimeSpan.FromMilliseconds(16); // ~60 FPS
-            _timer.Tick += Timer_Tick;
+            System.Windows.Media.CompositionTarget.Rendering += OnRendering;
+            Closed += (s, e) => System.Windows.Media.CompositionTarget.Rendering -= OnRendering;
 
             Loaded += (s, e) => ResetSimulation();
         }
 
         private void ResetSimulation()
         {
-            _timer.Stop();
             _isRunning = false;
+            _timeAccumulator = 0.0;
             StartPauseBtn.Content = "Start";
 
             double h0 = HeightSlider?.Value ?? 5.0;
@@ -65,18 +69,9 @@ namespace HybridZeroCrossing
 
         private void StartPause_Click(object sender, RoutedEventArgs e)
         {
-            if (_isRunning)
-            {
-                _timer.Stop();
-                _isRunning = false;
-                StartPauseBtn.Content = "Start";
-            }
-            else
-            {
-                _timer.Start();
-                _isRunning = true;
-                StartPauseBtn.Content = "Pause";
-            }
+            _isRunning = !_isRunning;
+            _timeAccumulator = 0.0;
+            StartPauseBtn.Content = _isRunning ? "Pause" : "Start";
         }
 
         private void Kick_Click(object sender, RoutedEventArgs e)
@@ -91,13 +86,43 @@ namespace HybridZeroCrossing
             ResetSimulation();
         }
 
-        private void Timer_Tick(object? sender, EventArgs e)
+        private void OnRendering(object? sender, EventArgs e)
         {
-            int mode = MethodSelector.SelectedIndex;
+            // Rendering kann mehrmals pro Frame feuern -> nur bei neuem Frame-Zeitstempel weiterrechnen
+            TimeSpan now = ((System.Windows.Media.RenderingEventArgs)e).RenderingTime;
+            if (now == _lastRenderTime) return;
+            double frameDt = _lastRenderTime == TimeSpan.Zero ? 0.0 : (now - _lastRenderTime).TotalSeconds;
+            _lastRenderTime = now;
+            if (!_isRunning) return;
 
+            // Nach Fenster-Verschieben o. Ä. keine riesigen Nachhol-Sprünge
+            _timeAccumulator += Math.Min(frameDt, 0.1);
+
+            int mode = MethodSelector.SelectedIndex;
             // Im naiven Modus größere Schrittweite h = 0.048 s testen, damit die Bodenpenetration deutlich sichtbar wird
             double h = mode == 2 ? 0.048 : 0.016;
 
+            bool stepped = false;
+            while (_timeAccumulator >= h)
+            {
+                _timeAccumulator -= h;
+                SimulationStep(mode, h);
+                stepped = true;
+            }
+            if (!stepped) return;
+
+            UpdateVisuals();
+
+            _plotAccumulator += Math.Min(frameDt, 0.1);
+            if (_plotAccumulator >= PlotInterval)
+            {
+                _plotAccumulator = 0.0;
+                UpdatePlot();
+            }
+        }
+
+        private void SimulationStep(int mode, double h)
+        {
             if (mode == 0)
             {
                 _state = _model.StepWithDiscreteSampleTime(_simTime, _state, h, out _, out _);
@@ -117,9 +142,6 @@ namespace HybridZeroCrossing
             _energyLog.Add(_model.ComputeTotalEnergy(_state));
             _heightLog.Add(_state[0]);
             _zohHeightLog.Add(_model.DiscreteStates[0]);
-
-            UpdateVisuals();
-            UpdatePlot();
         }
 
         private void UpdatePlot()
@@ -136,15 +158,27 @@ namespace HybridZeroCrossing
             sigE.MarkerSize = 0;
             sigE.LegendText = "Gesamtenergie E_tot(t) [J]";
 
-            // TODO [Stufe 1 - Aufgabe 1.3]:
-            // Plotten Sie zusätzlich die kontinuierliche Ballhöhe (`_heightLog`, skaliert mit `* 10.0`, Colors.DodgerBlue)
-            // sowie die taktgekoppelte ZOH-Abtastkurve (`_zohHeightLog`, skaliert mit `* 10.0`, Colors.ForestGreen)
-            // als weitere Kurven in `EnergyPlot.Plot.Add.Scatter(...)`, damit Festschritt vs. Bisektion und
-            // ungeklemmte vs. taktgeklemmte Abtastung direkt im Plot vergleichbar werden!
+            // [Stufe 1 - Aufgabe 1.3] Kontinuierliche Ballhöhe und ZOH-Abtastkurve (beide mit Faktor 10 skaliert,
+            // damit sie auf derselben Achse wie die Energie in J gut lesbar sind)
+            double[] ys = _heightLog.Select(y => 10.0 * y).ToArray();
+            double[] yzoh = _zohHeightLog.Select(y => 10.0 * y).ToArray();
+
+            var sigY = EnergyPlot.Plot.Add.Scatter(ts, ys);
+            sigY.Color = Colors.DodgerBlue;
+            sigY.LineWidth = 1.5f;
+            sigY.MarkerSize = 0;
+            sigY.LegendText = "Ballhöhe 10·y(t) [m] (kontinuierlich)";
+
+            var sigZoh = EnergyPlot.Plot.Add.Scatter(ts, yzoh);
+            sigZoh.Color = Colors.ForestGreen;
+            sigZoh.LineWidth = 1.5f;
+            sigZoh.MarkerSize = 0;
+            sigZoh.ConnectStyle = ConnectStyle.StepHorizontal; // Halteglied: Wert bleibt bis zum nächsten Takt stehen
+            sigZoh.LegendText = "ZOH-Abtastung 10·y_ZOH(t) [m]";
 
             EnergyPlot.Plot.Title("Hybride Energie-Stufenfunktion E_tot(t) & Trajektorie");
             EnergyPlot.Plot.XLabel("Simulationszeit t [s]");
-            EnergyPlot.Plot.YLabel("Energie E_tot [J]");
+            EnergyPlot.Plot.YLabel("E_tot [J]  |  10·y [m]");
             EnergyPlot.Plot.ShowLegend();
             EnergyPlot.Plot.Axes.AutoScale();
             EnergyPlot.Refresh();
@@ -180,10 +214,6 @@ namespace HybridZeroCrossing
 
             Canvas.SetLeft(BallVisual, ballCenterXPixels - ballRadiusPixels);
             Canvas.SetTop(BallVisual, ballCenterYPixels - ballRadiusPixels);
-
-            // Bumper in der rechten Canvas-Hälfte
-            Canvas.SetLeft(BumperVisual, canvasW * 0.7);
-            Canvas.SetTop(BumperVisual, groundY - (2.5 * meterToPixel));
 
             // Telemetrie
             TimeText.Text = $"Zeit t: {_simTime:F2} s";

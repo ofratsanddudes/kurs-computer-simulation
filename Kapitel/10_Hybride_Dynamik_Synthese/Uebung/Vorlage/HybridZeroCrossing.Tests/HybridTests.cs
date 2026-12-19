@@ -1,5 +1,6 @@
 using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using HybridZeroCrossing.Hybrid;
 using HybridZeroCrossing.Models;
 using HybridZeroCrossing.ZeroCrossing;
 
@@ -63,10 +64,10 @@ namespace HybridZeroCrossing.Tests
                     var root = BisectionRootFinder.FindRoot(model, t, x, dt, epsilonZ: 1e-6);
                     hitDetected = true;
 
-                    // TODO [Stufe 1 - Aufgabe 1.4]: Kommentieren Sie die folgenden Assertions nach Bearbeitung von Aufgabe 1.1 ein:
-                    // Assert.IsTrue(Math.Abs(root.IndicatorResidual) < 1e-6,
-                    //     $"Bisektionsgenauigkeit unzureichend: Residuum = {root.IndicatorResidual:E3}");
-                    // Assert.AreEqual(model.Radius, root.StateBeforeReset[0], 1e-6, "Kontaktposition y vor Reset ungenau!");
+                    // [Stufe 1 - Aufgabe 1.4] Assertions nach Aufgabe 1.1 aktiviert:
+                    Assert.IsTrue(Math.Abs(root.IndicatorResidual) < 1e-6,
+                        $"Bisektionsgenauigkeit unzureichend: Residuum = {root.IndicatorResidual:E3}");
+                    Assert.AreEqual(model.Radius, root.StateBeforeReset[0], 1e-6, "Kontaktposition y vor Reset ungenau!");
                     Assert.IsTrue(root.RemainingStep >= 0.0 && root.RemainingStep <= dt);
                     break;
                 }
@@ -103,9 +104,9 @@ namespace HybridZeroCrossing.Tests
                     double ratio = eKinAfter / eKinBefore;
                     double expectedRatio = model.Restitution * model.Restitution; // 0.8^2 = 0.64
 
-                    // TODO [Stufe 1 - Aufgabe 1.4]: Kommentieren Sie die folgende Assertion nach Bearbeitung von Aufgabe 1.1 ein:
-                    // Assert.AreEqual(expectedRatio, ratio, 1e-5,
-                    //     $"Kinetisches Energieverhältnis {ratio} weicht von e^2 = {expectedRatio} ab!");
+                    // [Stufe 1 - Aufgabe 1.4] Assertion nach Aufgabe 1.1 aktiviert:
+                    Assert.AreEqual(expectedRatio, ratio, 1e-5,
+                        $"Kinetisches Energieverhältnis {ratio} weicht von e^2 = {expectedRatio} ab!");
                     Assert.IsTrue(eKinBefore > 0.0 && ratio >= 0.0);
                     return;
                 }
@@ -141,11 +142,46 @@ namespace HybridZeroCrossing.Tests
 
             Assert.IsTrue(model.SampleCount >= 1, "Es muss mindestens ein Abtasttakt ausgelöst worden sein.");
 
-            // TODO [Stufe 1 - Aufgabe 1.4]: Kommentieren Sie die folgenden Assertions nach Bearbeitung von Aufgabe 1.2 ein
-            // und bestätigen Sie via `dotnet test`, dass alle 5 Unit-Tests grün sind:
-            // Assert.AreEqual(3, model.SampleCount, "In 0.16 s müssen exakt 3 Takte (0.05, 0.10, 0.15 s) getroffen werden.");
-            // Assert.IsTrue(model.MaxSampleTimeError < 1e-9,
-            //     $"Taktfehler zu groß: {model.MaxSampleTimeError:E3} s (erwartet < 1e-9 s durch Math.Min-Klemmung).");
+            // [Stufe 1 - Aufgabe 1.4] Assertions nach Aufgabe 1.2 aktiviert:
+            Assert.AreEqual(3, model.SampleCount, "In 0.16 s müssen exakt 3 Takte (0.05, 0.10, 0.15 s) getroffen werden.");
+            Assert.IsTrue(model.MaxSampleTimeError < 1e-9,
+                $"Taktfehler zu groß: {model.MaxSampleTimeError:E3} s (erwartet < 1e-9 s durch Math.Min-Klemmung).");
+        }
+
+        [TestMethod]
+        public void TestZenoRestWithoutPenetrationAndKickWakeup()
+        {
+            // Eigener Test (Zeno-Schutz): Der Ball darf nach t_inf weder durch den Boden "zittern" noch einsinken.
+            // Er muss in RestingOnGround übergehen, und ein Kick (+6 m/s) muss ihn wieder in den Freiflug bringen.
+            var model = new BouncingContactModel { Radius = 0.1, Restitution = 0.8, SamplePeriod = 0.05 };
+            model.Reset(initialHeight: 5.0, initialVelocity: 0.0);
+            double[] x = new double[] { 5.0, 0.0 };
+            double dt = 0.016, t = 0.0;
+            double tInf = BouncingContactModel.TheoreticalZenoLimitTime(5.0, 0.1, 9.81, 0.8); // 8.995 s
+
+            while (t < tInf + 1.0)
+            {
+                x = model.StepWithDiscreteSampleTime(t, x, dt, out _, out _);
+                t += dt;
+                Assert.IsTrue(x[0] >= model.Radius - 1e-6, $"Bodenpenetration bei t = {t:F3} s: y = {x[0]:F6} m");
+            }
+
+            Assert.AreEqual(ContactState.RestingOnGround, model.State, "Zeno-Schutz hat nicht in den Ruhezustand geschaltet.");
+            Assert.IsTrue(model.MaxPenetration < 1e-6, $"Max. Penetration {model.MaxPenetration * 1000:F3} mm");
+            Assert.IsTrue(model.BounceCount < 100, $"Zu viele Stöße ({model.BounceCount}) -> Chattering");
+
+            model.ApplyVerticalImpulse(ref x, 6.0);
+            Assert.AreEqual(ContactState.FreeFlight, model.State);
+
+            double yMax = x[0];
+            for (int k = 0; k < 100; k++)
+            {
+                x = model.StepWithDiscreteSampleTime(t, x, dt, out _, out _);
+                t += dt;
+                yMax = Math.Max(yMax, x[0]);
+            }
+            double yMaxTheory = 0.1 + 6.0 * 6.0 / (2.0 * 9.81); // R + v^2 / (2g) = 1.935 m
+            Assert.AreEqual(yMaxTheory, yMax, 1e-3, "Kick-Höhe stimmt nicht mit v²/(2g) überein.");
         }
     }
 }
