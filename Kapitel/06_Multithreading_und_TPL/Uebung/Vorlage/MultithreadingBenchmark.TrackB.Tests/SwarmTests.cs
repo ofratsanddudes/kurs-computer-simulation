@@ -12,9 +12,10 @@ namespace MultithreadingBenchmark.TrackB.Tests
         [TestMethod]
         public void SequentialAndParallel_ProduceIdenticalStates()
         {
-            // Double-Buffering: Ergebnis darf nicht von der Thread-Anzahl abhängen
-            var seq = new SwarmSimulation(5_000, seed: 7);
-            var par = new SwarmSimulation(5_000, seed: 7);
+            // Double-Buffering: Ergebnis darf nicht von der Thread-Anzahl abhängen.
+            // Rauschen aus, sonst sind die Läufe absichtlich verschieden (Kopplung bleibt aktiv).
+            var seq = new SwarmSimulation(5_000, seed: 7) { JitterAcceleration = 0.0 };
+            var par = new SwarmSimulation(5_000, seed: 7) { JitterAcceleration = 0.0 };
 
             for (int k = 0; k < 30; k++)
             {
@@ -101,7 +102,7 @@ namespace MultithreadingBenchmark.TrackB.Tests
         [TestMethod]
         public void Agent_MovesTowardsTarget()
         {
-            var sim = new SwarmSimulation(1, obstacles: Array.Empty<CircleObstacle>());
+            var sim = new SwarmSimulation(1, obstacles: Array.Empty<CircleObstacle>()) { JitterAcceleration = 0.0 };
             sim.StateCurrent[0] = new Agent(100, 500, 0, 0, AgentType.Walker);
             sim.SetTarget(900, 500);
 
@@ -111,6 +112,52 @@ namespace MultithreadingBenchmark.TrackB.Tests
             double d1 = Math.Sqrt((900 - a.X) * (900 - a.X) + (500 - a.Y) * (500 - a.Y));
 
             Assert.IsTrue(d1 < d0 - 10, $"Abstand zum Ziel nicht verringert: {d1}");
+        }
+
+        [TestMethod]
+        public void Jitter_IsBoundedAndRandom()
+        {
+            // Nur Rauschen aktiv: |Δv| je Achse <= a_jitter * dt, und zwei Läufe unterscheiden sich
+            var sim = new SwarmSimulation(2_000, obstacles: Array.Empty<CircleObstacle>())
+            {
+                AttractionGain = 0, SwirlGain = 0, RepulsionGain = 0, Damping = 0, CouplingFactor = 0,
+                JitterAcceleration = 50.0
+            };
+            Agent[] before = (Agent[])sim.StateCurrent.Clone();
+            sim.Step(Dt, 4);
+
+            double bound = 50.0 * Dt + 1e-12;
+            bool anyChange = false;
+            for (int i = 0; i < before.Length; i++)
+            {
+                // Agenten am Kartenrand ausnehmen (dort dreht die Reflexion die Geschwindigkeit um)
+                if (before[i].X < 10 || before[i].X > 990 || before[i].Y < 10 || before[i].Y > 990) continue;
+
+                double dvx = sim.StateCurrent[i].Vx - before[i].Vx;
+                double dvy = sim.StateCurrent[i].Vy - before[i].Vy;
+                Assert.IsTrue(Math.Abs(dvx) <= bound && Math.Abs(dvy) <= bound, $"Agent {i}: Rauschen zu groß");
+                if (dvx != 0.0 || dvy != 0.0) anyChange = true;
+            }
+            Assert.IsTrue(anyChange, "Rauschen hat nichts bewirkt");
+        }
+
+        [TestMethod]
+        public void Coupling_UsesOldNeighborVelocity()
+        {
+            // Zwei weit entfernte Agenten, nur Kopplung aktiv:
+            // v0' = 0 + 0,05 * (10 - 0) = 0,5   und   v1' = 10 + 0,05 * (0 - 10) = 9,5
+            // Beide nutzen die alten Werte aus StateCurrent -> Double-Buffering wirkt.
+            var sim = new SwarmSimulation(2, obstacles: Array.Empty<CircleObstacle>())
+            {
+                AttractionGain = 0, SwirlGain = 0, RepulsionGain = 0, Damping = 0, JitterAcceleration = 0
+            };
+            sim.StateCurrent[0] = new Agent(200, 500, 0, 0, AgentType.Walker);
+            sim.StateCurrent[1] = new Agent(800, 500, 10, 0, AgentType.Walker);
+
+            sim.Step(Dt, 2);
+
+            Assert.AreEqual(0.5, sim.StateCurrent[0].Vx, 1e-12);
+            Assert.AreEqual(9.5, sim.StateCurrent[1].Vx, 1e-12);
         }
 
         [TestMethod]

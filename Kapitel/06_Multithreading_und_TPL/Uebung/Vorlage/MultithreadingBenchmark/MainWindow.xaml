@@ -3,7 +3,30 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Termin 06: Multithreading, TPL &amp; Reaktive WPF-Entkopplung (Amdahl-Dashboard)"
         Height="760" Width="1180"
+        WindowState="Maximized"
         Background="#1E1E1E" Foreground="#E0E0E0">
+    <Window.Resources>
+        <!-- Farbige Buttons: gesperrt nur abgedunkelt statt weiß -->
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="2" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
     <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -27,7 +50,7 @@
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="BtnResetParticles" Content="Partikel zurücksetzen" Click="BtnResetParticles_Click" Padding="12,6" Margin="0,0,8,0"/>
-                    <Button x:Name="BtnRunScaling" Content="Amdahl-Skalierungsreihe (1..P Kerne)" Click="BtnRunScaling_Click" Padding="12,6" FontWeight="SemiBold" Background="#0E639C" Foreground="White"/>
+                    <Button x:Name="BtnRunScaling" Style="{StaticResource ActionButton}" Content="Amdahl-Skalierungsreihe (1..P Kerne)" Click="BtnRunScaling_Click" Padding="12,6" FontWeight="SemiBold" Background="#0E639C" Foreground="White"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -36,13 +59,13 @@
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="420"/>
+                <ColumnDefinition Width="540"/>
             </Grid.ColumnDefinitions>
 
             <!-- Left: WriteableBitmap 2D Particle Viewport -->
             <Border Grid.Column="0" Background="#0E1117" CornerRadius="4" BorderBrush="#3F3F46" BorderThickness="1" Margin="0,0,10,0">
                 <Grid>
-                    <Image x:Name="ParticleImage" Stretch="Fill" MouseDown="ParticleImage_MouseDown" Cursor="Cross"/>
+                    <Image x:Name="ParticleImage" Stretch="Uniform" MouseDown="ParticleImage_MouseDown" Cursor="Cross"/>
                     <Border HorizontalAlignment="Left" VerticalAlignment="Top" Background="#CC1E1E1E" CornerRadius="4" Padding="8,5" Margin="10">
                         <TextBlock Text="Linksklick ins Bild: Gravitations-Attraktor (rotes Fadenkreuz) verschieben" FontSize="11" Foreground="#CCCCCC"/>
                     </Border>
@@ -52,7 +75,7 @@
             <!-- Right: Controls, Telemetry & Amdahl Table -->
             <Border Grid.Column="1" Background="#252526" CornerRadius="4" Padding="14" BorderBrush="#3F3F46" BorderThickness="1">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
+                    <StackPanel Margin="0,0,10,0">
                         <TextBlock Text="1. Simulations- &amp; Thread-Steuerung" FontWeight="Bold" FontSize="14" Foreground="#FFFFFF" Margin="0,0,0,10"/>
 
                         <CheckBox x:Name="ChkUseParallel" Content="TPL Parallel.For aktivieren (sonst sequentielle for-Schleife)"
@@ -73,9 +96,9 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Button x:Name="BtnStart" Grid.Column="0" Content="▶ Simulation starten (200 Schritte)"
+                            <Button x:Name="BtnStart" Style="{StaticResource ActionButton}" Grid.Column="0" Content="▶ Simulation starten (200 Schritte)"
                                     Click="BtnStart_Click" Padding="8,8" Margin="0,0,4,0" FontWeight="Bold" Background="#2E7D32" Foreground="White"/>
-                            <Button x:Name="BtnCancel" Grid.Column="1" Content="⏹ Not-Aus (Cancel)"
+                            <Button x:Name="BtnCancel" Style="{StaticResource ActionButton}" Grid.Column="1" Content="⏹ Not-Aus (Cancel)"
                                     Click="BtnCancel_Click" Padding="8,8" Margin="4,0,0,0" FontWeight="Bold" Background="#C62828" Foreground="White" IsEnabled="False"/>
                         </Grid>
 
@@ -102,6 +125,15 @@
                         <DataGrid x:Name="ScalingGrid" AutoGenerateColumns="False" IsReadOnly="True" Height="210"
                                   Background="#1E1E1E" Foreground="#E0E0E0" RowBackground="#252526" AlternatingRowBackground="#2D2D30"
                                   GridLinesVisibility="Horizontal" HeadersVisibility="Column" BorderBrush="#3F3F46">
+                            <DataGrid.ColumnHeaderStyle>
+                                <Style TargetType="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="#2D2D30"/>
+                                    <Setter Property="Foreground" Value="#E0E0E0"/>
+                                    <Setter Property="BorderBrush" Value="#3F3F46"/>
+                                    <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                                    <Setter Property="Padding" Value="6,4"/>
+                                </Style>
+                            </DataGrid.ColumnHeaderStyle>
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Threads p" Binding="{Binding Threads}" Width="75"/>
                                 <DataGridTextColumn Header="Dauer [ms]" Binding="{Binding ElapsedMilliseconds, StringFormat=F2}" Width="90"/>

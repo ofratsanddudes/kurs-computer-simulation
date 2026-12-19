@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -299,6 +300,48 @@ namespace MultithreadingBenchmark.TrackB
         }
 
         private void BtnReset_Click(object sender, RoutedEventArgs e) => ResetSimulation();
+
+        /// <summary>Speichert das Fenster als PNG in den docs-Ordner des Projekts (für das README).</summary>
+        private void BtnSavePng_Click(object sender, RoutedEventArgs e)
+        {
+            string name = !_isRunning ? "skalierung.png"
+                : _useParallel && _threads > 1 ? "dashboard_parallel.png"
+                : "dashboard_sequentiell.png";
+
+            var root = (FrameworkElement)Content;
+            int w = (int)ActualWidth, h = (int)ActualHeight;
+            var visual = new DrawingVisual();
+            using (DrawingContext dc = visual.RenderOpen())
+            {
+                dc.DrawRectangle(Background, null, new Rect(0, 0, w, h));
+                dc.DrawRectangle(new VisualBrush(root), null, new Rect(root.Margin.Left, root.Margin.Top, root.ActualWidth, root.ActualHeight));
+            }
+            var bmp = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+            bmp.Render(visual);
+
+            string dir = FindDocsFolder();
+            Directory.CreateDirectory(dir);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bmp));
+            using (var fs = File.Create(Path.Combine(dir, name)))
+            {
+                encoder.Save(fs);
+            }
+            TxtStatus.Text = $"{name} gespeichert in {dir}";
+        }
+
+        /// <summary>Sucht vom Ausgabeordner (bin/...) aufwärts den Projektordner und liefert dessen docs-Unterordner.</summary>
+        private static string FindDocsFolder()
+        {
+            var dir = new DirectoryInfo(AppContext.BaseDirectory);
+            while (dir != null)
+            {
+                if (File.Exists(Path.Combine(dir.FullName, "MultithreadingBenchmark.TrackB.csproj")))
+                    return Path.Combine(dir.FullName, "docs");
+                dir = dir.Parent;
+            }
+            return Path.Combine(AppContext.BaseDirectory, "docs");
+        }
 
         private void ResetSimulation()
         {

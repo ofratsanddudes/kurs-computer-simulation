@@ -14,6 +14,8 @@ namespace MultithreadingBenchmark.TrackB.Simulation
     ///   Zielverfolgung   a = k_att * e_r                (Einheitsvektor zum Ziel)
     ///   Wirbel           a = k_sw * R_sw/(R_sw + d) * e_t  (tangential)
     ///   Abstoßung        a = k_rep * (1 - d_ij/R) * e_ij   für d_ij &lt; R
+    ///   Rauschen         a = U(-a_jit, +a_jit) je Achse  (Random.Shared)
+    ///   Kopplung         v += 0,05 * (v_(i+1) mod N - v_i)
     ///   Dämpfung         v *= (1 - c * dt),  |v| &lt;= v_max(Typ)
     /// Integration: semi-implizites Euler (Euler-Cromer).
     /// </summary>
@@ -31,6 +33,8 @@ namespace MultithreadingBenchmark.TrackB.Simulation
         public double VMaxWalker { get; set; } = 40.0;        // [m/s]
         public double VMaxRunner { get; set; } = 110.0;       // [m/s]
         public int MaxNeighbors { get; set; } = 24;           // Nachbarschaftsstichprobe (Kostenbremse)
+        public double JitterAcceleration { get; set; } = 50.0; // Schwarm-Rauschen a_jitter [m/s²]
+        public double CouplingFactor { get; set; } = 0.05;    // Kopplung an StateCurrent[(i + 1) % N]
 
         /// <summary>Abstoßungsradius = Zellgröße des Spatial Grid (fix nach Konstruktion).</summary>
         public double RepulsionRadius { get; }
@@ -272,10 +276,23 @@ namespace MultithreadingBenchmark.TrackB.Simulation
                 }
             }
 
-            // 3) Integration + Dämpfung + Geschwindigkeitsbegrenzung
+            // 3) Stochastisches Schwarm-Rauschen in [-a_jitter, +a_jitter].
+            //    Random.Shared ist thread-sicher (eigener Generator je Thread, kein Lock).
+            if (JitterAcceleration > 0.0)
+            {
+                ax += (2.0 * Random.Shared.NextDouble() - 1.0) * JitterAcceleration;
+                ay += (2.0 * Random.Shared.NextDouble() - 1.0) * JitterAcceleration;
+            }
+
+            // 4) Schwarm-Kopplung: 5 % Angleichung an die Geschwindigkeit des zyklischen Nachbarn (nur lesen aus current)
+            Agent nb = current[(i + 1) % current.Length];
+            double vx0 = a.Vx + CouplingFactor * (nb.Vx - a.Vx);
+            double vy0 = a.Vy + CouplingFactor * (nb.Vy - a.Vy);
+
+            // 5) Integration (Euler-Cromer) + Dämpfung + Geschwindigkeitsbegrenzung
             double damp = Math.Max(0.0, 1.0 - Damping * dt);
-            double vx = (a.Vx + dt * ax) * damp;
-            double vy = (a.Vy + dt * ay) * damp;
+            double vx = (vx0 + dt * ax) * damp;
+            double vy = (vy0 + dt * ay) * damp;
 
             double vmax = MaxSpeed(a.Type);
             double v2 = vx * vx + vy * vy;
@@ -289,7 +306,7 @@ namespace MultithreadingBenchmark.TrackB.Simulation
             double x = a.X + dt * vx;
             double y = a.Y + dt * vy;
 
-            // 4) Ränder: Reflexion
+            // 6) Ränder: Reflexion
             if (x < 0) { x = -x; vx = -vx; }
             else if (x > WorldSize) { x = 2 * WorldSize - x; vx = -vx; }
             if (y < 0) { y = -y; vy = -vy; }
@@ -297,7 +314,7 @@ namespace MultithreadingBenchmark.TrackB.Simulation
             x = Math.Clamp(x, 0, WorldSize);
             y = Math.Clamp(y, 0, WorldSize);
 
-            // 5) Kreishindernisse: auf Oberfläche zurückschieben, Normalkomponente spiegeln
+            // 7) Kreishindernisse: auf Oberfläche zurückschieben, Normalkomponente spiegeln
             foreach (var o in Obstacles)
             {
                 double px = x - o.X, py = y - o.Y;

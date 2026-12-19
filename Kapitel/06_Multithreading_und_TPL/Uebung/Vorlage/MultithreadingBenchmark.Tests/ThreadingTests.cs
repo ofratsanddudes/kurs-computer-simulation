@@ -70,8 +70,16 @@ namespace MultithreadingBenchmark.Tests
             ParallelRunner.Warmup(particleCount: 500, steps: 1);
         }
 
-        // TODO [Stufe 1 - Aufgabe 1.4]:
-        // Ergänzen Sie hier den Unit-Test TestCustomAmdahlReference(), der ParallelRunner.AmdahlSpeedup(p: 4, s: 0.25)
-        // sowie die Umkehrfunktion EstimateSerialFraction(...) auf ±1e-6 gegen die Golden Reference (2.285714) prüft!
+        [TestMethod]
+        public void TestCustomAmdahlReference()
+        {
+            // Aufgabe 1.4: S(4) = 1 / (0.25 + 0.75/4) = 1 / 0.4375 = 2.285714
+            double speedup = ParallelRunner.AmdahlSpeedup(p: 4, s: 0.25);
+            Assert.AreEqual(2.285714, speedup, 1e-6);
+
+            // Umkehrung: aus S(4) wieder s = 0.25
+            double s = ParallelRunner.EstimateSerialFraction(speedup, 4);
+            Assert.AreEqual(0.25, s, 1e-6);
+        }
     }
 }

@@ -34,7 +34,7 @@ namespace MultithreadingBenchmark
         private readonly uint[] _pixelBuffer;
         private double _baselineSequentialStepMs = 0.0;
 
-        // TODO [Stufe 1 - Aufgabe 1.2]: CancellationTokenSource für den kooperativen Not-Aus verwalten
+        // Aufgabe 1.2: CancellationTokenSource für den kooperativen Not-Aus
         private CancellationTokenSource? _cts;
 
         public MainWindow()
@@ -107,53 +107,65 @@ namespace MultithreadingBenchmark
             TxtStatus.Text = "Partikelfeld auf Ausgangszustand (Seed 42) zurückgesetzt.";
         }
 
-        private void BtnStart_Click(object sender, RoutedEventArgs e)
+        private async void BtnStart_Click(object sender, RoutedEventArgs e)
         {
             const int totalSteps = 200;
             bool useParallel = ChkUseParallel.IsChecked == true;
             int threads = (int)SliderThreads.Value;
 
-            // =========================================================================
-            // TODO [Stufe 1 - Aufgabe 1.1 & 1.2]: UI-Freeze beheben!
-            // Aktuell läuft die Simulationsschleife SYNCHRON im WPF-UI-Thread.
-            // Dadurch friert das gesamte Fenster (inklusive ProgressBar und Not-Aus-Button)
-            // während der 200 Zeitschritte komplett ein!
-            //
-            // Ihr Arbeitsauftrag:
-            // 1. Machen Sie die Ereignismethode asynchron: private async void BtnStart_Click(...)
-            // 2. Erzeugen Sie _cts = new CancellationTokenSource() und aktivieren Sie BtnCancel.IsEnabled = true.
-            // 3. Erstellen Sie eine Instanz von Progress<SimulationProgress>(p => UpdateUiProgress(p)).
-            // 4. Lagern Sie die for-Schleife in await Task.Run(() => { ... }, _cts.Token) aus!
-            // 5. Übergeben Sie _cts.Token an StepParallel / StepSequential und rufen Sie alle 5 Schritte
-            //    progress.Report(...) auf (nicht in jedem Schritt, um den UI-Thread nicht zu fluten!).
-            // 6. Fangen Sie OperationCanceledException sauber im try/catch-Block ab.
-            // =========================================================================
+            // Aufgabe 1.1 & 1.2: Schleife im Hintergrund, Fortschritt über IProgress, Not-Aus über CancellationToken
+            var cts = new CancellationTokenSource();
+            _cts = cts;
+            CancellationToken token = cts.Token;
 
             BtnStart.IsEnabled = false;
-            TxtStatus.Text = "Berechnung läuft (Achtung: noch synchron auf dem UI-Thread!)...";
+            BtnCancel.IsEnabled = true;
+            TxtStatus.Text = "Berechnung läuft im Hintergrund...";
 
-            var sw = new Stopwatch();
-            for (int step = 1; step <= totalSteps; step++)
+            // Progress<T> wird auf dem UI-Thread erzeugt und ruft UpdateUiProgress daher auf dem UI-Thread auf
+            IProgress<SimulationProgress> progress = new Progress<SimulationProgress>(p => UpdateUiProgress(p));
+
+            try
             {
-                sw.Restart();
-                if (useParallel)
+                await Task.Run(() =>
                 {
-                    _field.StepParallel(Dt, threads);
-                }
-                else
-                {
-                    _field.StepSequential(Dt);
-                }
-                sw.Stop();
+                    var sw = new Stopwatch();
+                    for (int step = 1; step <= totalSteps; step++)
+                    {
+                        token.ThrowIfCancellationRequested();
 
-                if (step % 5 == 0 || step == totalSteps)
-                {
-                    UpdateUiProgress(new SimulationProgress(step, totalSteps, sw.Elapsed.TotalMilliseconds, useParallel, threads));
-                }
+                        sw.Restart();
+                        if (useParallel)
+                        {
+                            _field.StepParallel(Dt, threads, token);
+                        }
+                        else
+                        {
+                            _field.StepSequential(Dt, token);
+                        }
+                        sw.Stop();
+
+                        // nur alle 5 Schritte melden, damit die Message-Queue des UI-Threads nicht geflutet wird
+                        if (step % 5 == 0 || step == totalSteps)
+                        {
+                            progress.Report(new SimulationProgress(step, totalSteps, sw.Elapsed.TotalMilliseconds, useParallel, threads));
+                        }
+                    }
+                }, token);
+
+                TxtStatus.Text = $"Simulation abgeschlossen ({totalSteps} Schritte).";
             }
-
-            BtnStart.IsEnabled = true;
-            TxtStatus.Text = $"Simulation abgeschlossen ({totalSteps} Schritte).";
+            catch (OperationCanceledException)
+            {
+                TxtStatus.Text = "Simulation durch Benutzer (Not-Aus) abgebrochen.";
+            }
+            finally
+            {
+                cts.Dispose();
+                _cts = null;
+                BtnStart.IsEnabled = true;
+                BtnCancel.IsEnabled = false;
+            }
         }
 
         private void UpdateUiProgress(SimulationProgress p)
@@ -173,18 +185,13 @@ namespace MultithreadingBenchmark
 
         private void BtnCancel_Click(object sender, RoutedEventArgs e)
         {
-            // TODO [Stufe 1 - Aufgabe 1.2]:
-            // Lösen Sie hier den kooperativen Abbruch über _cts?.Cancel() aus!
+            // Aufgabe 1.2: kooperativer Abbruch
+            _cts?.Cancel();
         }
 
-        private void BtnRunScaling_Click(object sender, RoutedEventArgs e)
+        private async void BtnRunScaling_Click(object sender, RoutedEventArgs e)
         {
-            // =========================================================================
-            // TODO [Stufe 1 - Aufgabe 1.3]:
-            // Führen Sie die Amdahl-Skalierungsreihe (ParallelRunner.RunScalingSeries)
-            // asynchron über await Task.Run(...) aus, damit das UI während der Messreihe
-            // über 1 .. P Kerne reaktionsfähig bleibt!
-            // =========================================================================
+            // Aufgabe 1.3: Skalierungsreihe im Hintergrund, damit das UI reaktionsfähig bleibt
             int maxCores = Environment.ProcessorCount;
             var threadCounts = new List<int>();
             for (int p = 1; p <= maxCores; p *= 2)
@@ -196,10 +203,19 @@ namespace MultithreadingBenchmark
                 threadCounts.Add(maxCores);
             }
 
-            TxtStatus.Text = "Berechne Amdahl-Skalierungsreihe...";
-            var results = ParallelRunner.RunScalingSeries(ParticleCount, steps: 15, dt: Dt, threadCounts.ToArray());
-            ScalingGrid.ItemsSource = results;
-            TxtStatus.Text = $"Skalierungsreihe für {results.Count} Thread-Stufen abgeschlossen.";
+            BtnRunScaling.IsEnabled = false;
+            TxtStatus.Text = "Berechne Amdahl-Skalierungsreihe im Hintergrund...";
+            try
+            {
+                var results = await Task.Run(() =>
+                    ParallelRunner.RunScalingSeries(ParticleCount, steps: 15, dt: Dt, threadCounts.ToArray()));
+                ScalingGrid.ItemsSource = results;
+                TxtStatus.Text = $"Skalierungsreihe für {results.Count} Thread-Stufen abgeschlossen.";
+            }
+            finally
+            {
+                BtnRunScaling.IsEnabled = true;
+            }
         }
 
         // TODO [Stufe 2 - Track A / Track B]:
